@@ -20,8 +20,8 @@ const pc = v => G.atlas.pc(v);
 const SHELF = ['far', 'fit', 'broad'], FIT = 'fit';
 /* why a cartridge is the wrong one */
 const WHY = {
-  far: r => 'Wrong ' + r.wrong + '. The machine can only hand out the labels on its cartridge.',
-  broad: r => 'Too broad to help. It cannot tell ' + r.blind + '.',
+  far: r => G.fmtText("{0}不对。机器只能给出卡带里收录的标签。", [r.wrong]),
+  broad: r => G.fmtText("分类太粗，帮不上忙。它根本分不清{0}。", [r.blind]),
 };
 /* CARTS: the cartridges. FILED: the names on file if the name desk was not played, which is what the
    evidence supports, with one left broad. ALIAS: what a gene is better known as.
@@ -34,11 +34,11 @@ function read() {
   FILED = w.name.filed; ALIAS = o.alias; TAKEN = o.take.role;
   CASES = {};
   CASES[o.take.role] = { take: true, genes: o.take.genes, note: 'o-ref',
-    right: 'Taken. The machine reads thousands of genes at once, and can be more exact than a file.',
-    wrong: 'Its name is narrower than the one on file, and the markers back it.' };
+    right: "已采纳。机器能一次性读取数千个基因，有时能比手工归档更精准。",
+    wrong: "机器给出的名称比档案里的更精细，而且标记基因也支持这一判断。" };
   CASES[o.keep.role] = { take: false, genes: o.keep.genes, note: 'o-conf',
-    right: 'Kept. Its reference has no ' + o.keep.missing + ', so it gave the nearest label it had, and sounded sure.',
-    wrong: 'Read the cartridge again. What is not on it, the machine cannot say.' };
+    right: G.fmtText("已保留。它的参考图谱里没有{0}，于是便套用了手头最接近的标签，而且听起来还笃定得很。", [o.keep.missing]),
+    wrong: "再看看卡带说明。卡带里没有收录的类型，机器是说不出来的。" };
 }
 
 let phase, load, beats, say, after, f, rows, names, mine, op, ref, ci, shown, pt, diffs, di, settled, btn, mistakes, res, rsel, lastSync, slot, dusty;
@@ -53,7 +53,7 @@ function afterPrint() {
   const cart = CARTS[ci], why = WHY[cart.id];
   if (why) { mistakes++; G.state.tries.oracle++; G.save(); G.sfx('bad'); tell(why(cart), 'cart'); return; }
   G.book.goal('ref', true); G.sfx('ok');
-  tell('This one fits. Now settle each name that differs.', 'settle');
+  tell("这张卡带匹配。现在来逐一裁定有分歧的名称吧。", 'settle');
 }
 function tell(text, next) { say = new G.Beats([{ say: text }]); after = next; phase = 'said'; }
 function advance() {
@@ -73,7 +73,7 @@ function settle(take) {
   if (!k || take === k.take) {
     settled[c] = take ? 'machine' : 'mine'; if (take) names[c] = op[c].label;
     G.sfx('ok'); if (k) G.book.unlock(k.note);
-    tell(k ? k.right : 'Settled.', 'next'); return;
+    tell(k ? k.right : "已敲定。", 'next'); return;
   }
   mistakes++; G.state.tries.oracle++; G.save(); G.sfx('bad');
   tell(k.wrong, 'again');
@@ -95,30 +95,30 @@ function sync() {
 function showBook() {
   const r = '<span class="p" data-b="oref"></span>', w = G.sys.who.oracle;
   G.book.show({
-    floor: 'The Bureau · Station 3-4', room: 'The Oracle', aim: 'Get a second opinion from an automatic annotator, then check it against the marker genes.',
+    floor: "身份鉴定局 · 站点 3-4", room: "神谕机", aim: "让自动注释工具给出第二意见，再用标记基因加以核验。",
     codeFirst: true, file: 'js/stages/who/oracle.js',
     goals: [
-      { id: 'ref', text: 'Choose the reference that fits the sample' },
-      { id: 'check', text: 'Settle every disagreement from the marker genes' },
+      { id: 'ref', text: "选择与样本匹配的参考图谱" },
+      { id: 'check', text: "依据标记基因裁定每一处分歧" },
     ],
     notes: [
-      { id: 'o-what', open: true, html: 'Automatic annotation transfers labels from a <b>reference</b>: cells that somebody has already named. Some tools train a classifier on it (CellTypist), some compare each cell with reference profiles (SingleR), and some map your cells onto the reference and take the labels of their neighbours (Azimuth, scArches).' },
-      { id: 'o-toy', open: true, html: 'The machine in this game is the simplest kind. Each cell takes the label of the reference profile it correlates with best, and a cluster takes the label most of its cells got. VOTES is the share of its cells that got that label.' },
-      { id: 'o-ref', html: 'A reference should match your tissue, species and technology, and be labelled at the level of detail your question needs. A well-matched one can refine a broad label.' },
-      { id: 'o-conf', html: 'A cell type that is missing from the reference gets the nearest label, often with a high score. So do doublets and damaged cells. Some tools can decline to answer: SingleR prunes weak calls, and CellTypist reports a confidence score for each cell.' },
-      { id: 'o-llm', html: 'Some newer tools need no reference atlas. CyteType sends each cluster\'s marker genes and a description of your study to a team of AI agents, and returns a name, a Cell Ontology term, the evidence for it and an independent review.' },
+      { id: 'o-what', open: true, html: "自动注释会从一个<b>参考图谱</b>（即已被前人命名好的细胞数据）中迁移标签。有的工具会基于参考图谱训练分类器（CellTypist），有的将每个待测细胞与参考表达谱逐一比对（SingleR），还有的则把你的细胞映射到参考图谱上，借用其最近邻的标签（Azimuth、scArches）。" },
+      { id: 'o-toy', open: true, html: "本游戏中的机器属于最简单的一类：每个细胞都会取相关性最高的参考表达谱标签，而整个细胞簇则采用簇内多数细胞所得的标签。“得票率”表示获得该标签的细胞在簇内所占的比例。" },
+      { id: 'o-ref', html: "参考图谱应当与你的组织、物种和测序技术相匹配，其标签粒度也要契合研究问题所需。匹配得当的参考图谱，往往能把原本笼统的标签进一步细化。" },
+      { id: 'o-conf', html: "如果参考图谱中缺少某种细胞类型，它就会被强行分配到最相近的标签上，而且得分往往还不低；双细胞和受损细胞也是如此。部分工具允许“拒答”：SingleR 会剔除低置信度判定，CellTypist 则会为每个细胞报告置信度得分。" },
+      { id: 'o-llm', html: "一些较新的工具无需依赖参考图谱。CyteType 会将每个细胞簇的标记基因与你的研究背景描述发送给一组 AI 智能体，并返回细胞名称、细胞本体（Cell Ontology）术语、支持证据以及一份独立复核报告。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'Four ways to get a second opinion. The <b>highlighted name</b> is the cartridge in the machine: in real code that is the model or the reference you pass in.',
+      title: "用代码完成同一步",
+      intro: "获取第二意见的四种方式。<b>高亮名称</b>对应插入机器的卡带——在真实代码中，它就是你传入的预训练模型或参考图谱。",
       tabs: [
-        { id: 'ct', label: 'Python · CellTypist', html:
+        { id: 'ct', label: "Python · CellTypist", html:
           '<pre class="code"><span class="k">import</span> celltypist\n\n' +
           '<span class="c"># reference in the game: ' + r + '\n# expects log1p of counts scaled to 10,000 per cell</span>\n' +
           'pred = celltypist.<span class="k">annotate</span>(\n    adata,\n    model=<span class="s">"' + w.model + '"</span>,\n    majority_voting=True,\n)\nadata = pred.<span class="k">to_adata</span>()\n\n' +
           '<span class="c"># a label per cell, and how sure the model was</span>\n' +
           'adata.obs[[<span class="s">"majority_voting"</span>, <span class="s">"conf_score"</span>]]</pre>' },
-        { id: 'sr', label: 'R · SingleR', html:
+        { id: 'sr', label: "R · SingleR", html:
           '<pre class="code"><span class="k">library</span>(SingleR)\n' + w.singler.load + '\n' +
           '<span class="c"># reference in the game: ' + r + '</span>\n' +
           'ref &lt;- ' + w.singler.ref + '\n' +
@@ -126,14 +126,14 @@ function showBook() {
           'pred &lt;- <span class="k">SingleR</span>(test = sce, ref = ref,\n    labels = ' + w.singler.labels + ')\n\n' +
           '<span class="c"># NA means no label was good enough</span>\n' +
           '<span class="k">table</span>(pred$pruned.labels, useNA = <span class="s">"ifany"</span>)</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           '<span class="c"># reference in the game: ' + r + '\n# map the query onto the reference, then copy labels</span>\n' +
           'anchors &lt;- <span class="k">FindTransferAnchors</span>(\n    reference = ref, query = obj, dims = 1:30)\n' +
           'pred &lt;- <span class="k">TransferData</span>(\n    anchorset = anchors,\n    refdata = ref$cell_type, dims = 1:30)\n\n' +
           '<span class="c"># adds predicted.id and prediction.score.max</span>\n' +
           'obj &lt;- <span class="k">AddMetaData</span>(obj, metadata = pred)</pre>' },
-        { id: 'cy', label: 'Python · CyteType', html:
+        { id: 'cy', label: "Python · CyteType", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n<span class="k">from</span> cytetype <span class="k">import</span> CyteType\n\n' +
           '<span class="c"># once, in a shell: cytetype setup\n# no reference atlas: the marker genes of each\n# cluster and your study context are the input</span>\n' +
           'sc.tl.<span class="k">rank_genes_groups</span>(\n    adata, groupby=<span class="s">"leiden"</span>,\n    method=<span class="s">"wilcoxon"</span>,\n    key_added=<span class="s">"rank_genes_leiden"</span>)\n\n' +
@@ -153,8 +153,8 @@ G.scenes.oracle = {
     G.params.oref = CARTS[0].name.toLowerCase();
     phase = 'load'; load = 0; ci = 0; slot = 0; dusty = true; ref = null; op = null; diffs = null; di = 0; settled = {}; btn = 0; mistakes = 0; res = null; rsel = 1; say = null; lastSync = null; f = null; shown = 0;
     beats = new G.Beats([
-      { say: 'A second opinion. The machine gives each cell the label of the reference cell type it most resembles.' },
-      { spot: [5, 15, VW - 10, 113], say: 'It needs a reference. Insert the cartridge that fits your sample.' },
+      { say: "听听第二意见。这台机器会为每个细胞贴上与其最相似的参考细胞类型标签。" },
+      { spot: [5, 15, VW - 10, 113], say: "它需要一份参考图谱。插入适合你样本的卡带吧。" },
     ]);
     showBook();
   },
@@ -198,29 +198,29 @@ G.scenes.oracle = {
   },
   draw() {
     R(0, 0, VW, VH, '#150f0d');
-    if (phase === 'load') { G.roomHeader('3-4  THE ORACLE', C.mint, true); T('WARMING UP THE VALVES...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("3-4 神谕机", C.mint, true); T("电子管预热中……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     const carts = phase === 'intro' || phase === 'cart' || phase === 'slot';
     if (carts) drawCarts(); else drawTable();
-    G.roomHeader('3-4  THE ORACLE', C.mint, true);
+    G.roomHeader("3-4 神谕机", C.mint, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, 'An automatic label is where annotation starts. The markers decide where it ends.', true, rsel, 'START AGAIN', 'KEEP THESE NAMES');
+      const act = G.resultDraw(y0, "自动标签只是注释的起点，标记基因才决定最终的归宿。", true, rsel, "重新开始", "保留这些名称");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
       return;
     }
     G.strip(y0);
     if (carts) {
-      T(G.kt('LEFT, RIGHT: OTHER CARTRIDGE', 'TAP A CARTRIDGE TO READ IT'), 12, y0 + 20, C.steel);
-      if (G.button('insert', 218, y0 + 8, 94, 28, 'INSERT', { primary: true, focus: phase === 'cart' }) && phase === 'cart') insert();
+      T(G.kt("左右键：切换卡带", "点击卡带查看说明"), 12, y0 + 20, C.steel);
+      if (G.button('insert', 218, y0 + 8, 94, 28, "插入", { primary: true, focus: phase === 'cart' }) && phase === 'cart') insert();
     } else if (phase === 'settle' || (phase === 'said' && (after === 'again' || after === 'next'))) {
       const c = diffs[di], g = facts(c), live = phase === 'settle';
-      T('CLUSTER ' + (c + 1), 12, y0 + 5, at().COLS[c], { f: 'smb' });
+      T(G.fmtText("簇 {0}{1}", [c + 1, '']), 12, y0 + 5, at().COLS[c], { f: 'smb' });
       Object.keys(g).forEach((n, i) => { T(ALIAS[n] || n, 12, y0 + 16 + i * 9, C.fog); T(pc(g[n]), 104, y0 + 16 + i * 9, C.white, { a: 'right' }); });
-      if (G.button('mine', 116, y0 + 8, 84, 28, 'KEEP MY FILE', { primary: true, focus: btn === 0 && live }) && live) { btn = 0; settle(false); }
-      if (G.button('theirs', 206, y0 + 8, 108, 28, "TAKE THE MACHINE'S", { primary: true, focus: btn === 1 && live }) && live) { btn = 1; settle(true); }
+      if (G.button('mine', 116, y0 + 8, 84, 28, "保留我的归档", { primary: true, focus: btn === 0 && live }) && live) { btn = 0; settle(false); }
+      if (G.button('theirs', 206, y0 + 8, 108, 28, "采纳机器结果", { primary: true, focus: btn === 1 && live }) && live) { btn = 1; settle(true); }
     } else {
-      T('REFERENCE', 12, y0 + 7, C.white); T(at().REFS[ref].name, 12, y0 + 18, C.mint, { f: 'smb' });
-      if (phase === 'print' && Math.floor(G.t * 4) % 2) T('PRINTING...', 12, y0 + 34, C.amber);
+      T("参考图谱", 12, y0 + 7, C.white); T(at().REFS[ref].name, 12, y0 + 18, C.mint, { f: 'smb' });
+      if (phase === 'print' && Math.floor(G.t * 4) % 2) T("正在打印……", 12, y0 + 34, C.amber);
     }
     if (phase === 'intro') beats.draw();
     if (phase === 'said') say.draw();
@@ -249,15 +249,15 @@ function drawCarts() {
     /* the machine's screen */
     G.panel(8, 58, 304, 69, { border: C.mint, fill: '#0a1418' });
     const bad = dusty && slot > 0.25 && slot < 1.3, dots = '.'.repeat(1 + Math.floor(slot * 6) % 3);
-    T(bad ? 'NO SIGNAL' : 'READING ' + refd.name + dots, 160, 84, bad ? (Math.floor(slot * 8) % 2 ? C.coral : '#5a1f2a') : C.mint, { a: 'center', f: 'smb' });
-    if (bad && slot > 0.75) T('(YOU BLOW ON IT)', 160, 98, C.steel, { a: 'center' });
+    T(bad ? "无信号" : G.fmtText("正在读取 {0}{1}", [refd.name, dots]), 160, 84, bad ? (Math.floor(slot * 8) % 2 ? C.coral : '#5a1f2a') : C.mint, { a: 'center', f: 'smb' });
+    if (bad && slot > 0.75) T("（你对着卡带吹了吹气）", 160, 98, C.steel, { a: 'center' });
     return;
   }
   G.panel(8, 58, 304, 69, { border: C.amber, fill: C.paper });
   T(refd.name, 15, 61, C.ink, { f: 'smb' });
   k.made.forEach((l, n) => T(l, 15, 72 + n * 8, '#4a4038'));
   R(14, 90, 292, 1, '#b8b09a');
-  T('KNOWS ' + refd.labels.length + ' CELL TYPES', 15, 92, '#7a5c36');
+  T(G.fmtText("收录 {0} 种细胞类型", [refd.labels.length]), 15, 92, '#7a5c36');
   refd.labels.forEach((l, n) => T(l, 15 + (n % 2) * 148, 101 + Math.floor(n / 2) * 8, C.ink));
 }
 
@@ -265,7 +265,7 @@ function drawCarts() {
 function drawTable() {
   const x = 5, w = VW - 10;
   G.panel(x, 14, w, 114, { border: C.slate, fill: '#0e1630' });
-  T('ON FILE', x + 34, 17, C.mist); T('THE MACHINE SAYS', x + 164, 17, C.mist); T('VOTES', x + w - 5, 17, C.mist, { a: 'right' });
+  T("已归档", x + 34, 17, C.mist); T("机器判定", x + 164, 17, C.mist); T("得票率", x + w - 5, 17, C.mist, { a: 'right' });
   R(x + 4, 27, w - 8, 1, C.slate);
   rows.forEach((c, r) => {
     const y = 31 + r * 12, o = op[c], same = o.label === mine[c], cur = (phase === 'settle' || (phase === 'said' && (after === 'again' || after === 'next'))) && diffs[di] === c;
@@ -282,6 +282,6 @@ function drawTable() {
     if (same || st) { R(x + 152, y + 4, 2, 2, C.mint); R(x + 154, y + 5, 1, 2, C.mint); R(x + 155, y + 2, 2, 4, C.mint); }
     else if (Math.floor(G.t * 3) % 2 || !cur) T('?', x + 152, y, C.amber, { f: 'smb' });
   });
-  if (phase === 'result') { G.stars(x + 6, 118, res.stars); T(mistakes + (mistakes === 1 ? ' WRONG TURN' : ' WRONG TURNS'), x + w - 5, 118, C.steel, { a: 'right' }); }
+  if (phase === 'result') { G.stars(x + 6, 118, res.stars); T(mistakes + (mistakes === 1 ? " 次走岔" : " 次走岔"), x + w - 5, 118, C.steel, { a: 'right' }); }
 }
 })();

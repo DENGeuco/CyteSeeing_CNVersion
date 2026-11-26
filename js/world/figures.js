@@ -8,8 +8,8 @@ const hash = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + (c || 0) 
 
 const FIGS = G.FIGS = {
   umap: {
-    title: 'FIG. 1   A MAP, NOT A RESULT',
-    cap: '2,700 blood cells on a map. The islands are real. The distances between them are mostly decoration.',
+    title: "图 1   地图，而非结果",
+    cap: "图上画着 2,700 个血细胞。一座座细胞岛是真的，岛与岛之间的距离基本纯属装饰。",
     draw(t) {
       const rnd = G.rng(3);
       [{ x: 70, y: 34, c: C.cyan, n: 46, sx: 22, sy: 11, l: 'T CELLS' }, { x: 150, y: 22, c: C.lilac, n: 26, sx: 12, sy: 8, l: 'B CELLS' },
@@ -22,20 +22,20 @@ const FIGS = G.FIGS = {
         T(k.l, X + k.x, Y + k.y + k.sy + 3, k.c, { a: 'center' });
       });
       R(X + 8, Y + H - 9, 26, 1, C.steel); R(X + 8, Y + H - 35, 1, 26, C.steel);
-      T('UMAP 1', X + 38, Y + H - 13, C.steel); T('UMAP 2', X + 4, Y + H - 46, C.steel);
+      T("UMAP 1", X + 38, Y + H - 13, C.steel); T("UMAP 2", X + 4, Y + H - 46, C.steel);
     },
   },
   smoothie: {
-    title: 'FIG. 2   THE FRUIT ANALOGY',
-    cap: 'Bulk RNA-seq is a smoothie. Single-cell is a fruit salad. Same fruit, but now you can find the one bad grape.',
+    title: "图 2   水果类比",
+    cap: "bulk RNA-seq 是一杯果昔，单细胞测序是一盘水果沙拉。同样的水果，但现在你能挑出那颗坏葡萄了。",
     draw(t) {
       /* the blender */
       R(X + 46, Y + 8, 42, 5, C.steel); R(X + 49, Y + 13, 36, 52, C.fog); R(X + 51, Y + 15, 32, 48, '#0e1630');
       R(X + 51, Y + 30, 32, 33, '#7a566c'); R(X + 51, Y + 30, 32, 2, '#96708a');
       for (let i = 0; i < 5; i++) { const by = 60 - ((t * 14 + i * 9) % 28); R(X + 55 + i * 6, Y + by, 2, 2, 'rgba(255,255,255,.4)'); }
       R(X + 44, Y + 65, 46, 13, C.slate); R(X + 62, Y + 69, 10, 5, C.amber);
-      T('BULK RNA-SEQ', X + 67, Y + 83, C.mist, { a: 'center' });
-      T('VS', X + 136, Y + 36, C.amber, { a: 'center', f: 'lg' });
+      T("BULK RNA-SEQ", X + 67, Y + 83, C.mist, { a: 'center' });
+      T("VS", X + 136, Y + 36, C.amber, { a: 'center', f: 'lg' });
       /* the bowl */
       const fruit = [[184, 38, C.cyan, 8], [195, 33, C.lilac, 8], [206, 39, C.amber, 8], [217, 32, C.mint, 8], [227, 39, C.pink, 8], [190, 44, C.amber, 7], [212, 45, C.cyan, 7], [222, 46, C.lilac, 7], [201, 27, C.pink, 6]];
       fruit.forEach((f, i) => G.cell(X + f[0], Y + f[1] + Math.round(Math.sin(t * 2 + i) * 0.6), f[2], f[3]));
@@ -44,12 +44,12 @@ const FIGS = G.FIGS = {
       R(X + 176, Y + 52, 66, 3, C.fog);
       for (let i = 0; i < 14; i++) R(X + 178 + i, Y + 55 + i, 62 - i * 2, 1, i % 4 === 3 ? '#aab6cf' : '#c9d3e8');
       R(X + 198, Y + 69, 22, 3, '#aab6cf');
-      T('SINGLE-CELL', X + 209, Y + 83, C.mist, { a: 'center' });
+      T("单细胞", X + 209, Y + 83, C.mist, { a: 'center' });
     },
   },
   scope: {
-    title: 'FIG. 3   COUNTING DAY',
-    cap: 'Trypan blue: 92% viable. The other 8% are planning to become your mitochondrial cluster.',
+    title: "图 3   细胞计数日",
+    cap: "台盼蓝染色：92% 活率。另外 8% 正盘算着成为你的线粒体簇。",
     draw(t) {
       const cx = X + 66, cy = Y + 48, r = 44;
       G.disc(cx, cy, r + 3, '#33415f'); G.disc(cx, cy, r, '#d3e8e3');
@@ -67,19 +67,19 @@ const FIGS = G.FIGS = {
       const ph = (t % 6) / 6, sep = Math.min(4, ph * 7);
       G.disc(cx - 8 - sep, cy + 18, 3, '#f4fbf9'); G.ring(cx - 8 - sep, cy + 18, 3, '#58808a');
       G.disc(cx - 8 + sep, cy + 18, 3, '#f4fbf9'); G.ring(cx - 8 + sep, cy + 18, 3, '#58808a');
-      T('HAEMOCYTOMETER', X + 132, Y + 14, C.mist);
-      T('LIVE', X + 132, Y + 32, C.mint); T('46', X + 236, Y + 32, C.mint, { a: 'right', f: 'smb' });
-      T('DEAD', X + 132, Y + 44, '#7ba3f5'); T('4', X + 236, Y + 44, '#7ba3f5', { a: 'right', f: 'smb' });
+      T("血细胞计数板", X + 132, Y + 14, C.mist);
+      T("活细胞", X + 132, Y + 32, C.mint); T('46', X + 236, Y + 32, C.mint, { a: 'right', f: 'smb' });
+      T("死细胞", X + 132, Y + 44, '#7ba3f5'); T('4', X + 236, Y + 44, '#7ba3f5', { a: 'right', f: 'smb' });
       R(X + 132, Y + 56, 104, 1, C.slate);
-      T('VIABILITY', X + 132, Y + 61, C.white); T('92%', X + 236, Y + 61, C.white, { a: 'right', f: 'smb' });
-      T('COUNTED TWICE.', X + 132, Y + 78, C.steel); T('TRUSTED ONCE.', X + 132, Y + 87, C.steel);
+      T("活率", X + 132, Y + 61, C.white); T('92%', X + 236, Y + 61, C.white, { a: 'right', f: 'smb' });
+      T("数过两遍。", X + 132, Y + 78, C.steel); T("只信一次。", X + 132, Y + 87, C.steel);
     },
   },
   flowcell: {
-    title: 'FIG. 4   SEQUENCING BY SYNTHESIS',
-    cap: 'Each spot is one fragment, copied into a cluster. One flash, one base. Repeat a few hundred million times.',
+    title: "图 4   边合成边测序",
+    cap: "每个光点都是一条扩增成簇的片段。闪一次光，读一个碱基，重复几亿次即可。",
     draw(t) {
-      const cyc = Math.floor(t * 2.2), fl = (t * 2.2) % 1, base = [C.mint, C.cyan, C.amber, C.coral], dim = ['#27543d', '#1c5360', '#5e4720', '#5c2826'], L = 'ACGT';
+      const cyc = Math.floor(t * 2.2), fl = (t * 2.2) % 1, base = [C.mint, C.cyan, C.amber, C.coral], dim = ['#27543d', '#1c5360', '#5e4720', '#5c2826'], L = "ACGT";
       R(X + 8, Y + 6, W - 16, 56, C.slate); R(X + 9, Y + 7, W - 18, 54, '#070b18');
       for (let j = 0; j < 6; j++) for (let i = 0; i < 31; i++) {
         const b = Math.floor(hash(i, j, cyc) * 4), px = X + 16 + i * 8, py = Y + 13 + j * 8;
@@ -88,14 +88,14 @@ const FIGS = G.FIGS = {
       G.ring(X + 16 + 12 * 8, Y + 13 + 3 * 8, 4, C.white);
       let read = '';
       for (let k = Math.max(0, cyc - 21); k <= cyc; k++) read += L[Math.floor(hash(12, 3, k) * 4)];
-      T('CYCLE ' + String(cyc % 150 + 1).padStart(3, '0'), X + 10, Y + 68, C.white, { f: 'smb' });
+      T(G.fmtText("循环 {0}", [String(cyc % 150 + 1).padStart(3, '0')]), X + 10, Y + 68, C.white, { f: 'smb' });
       for (let b = 0; b < 4; b++) { R(X + 100 + b * 30, Y + 69, 6, 6, base[b]); T(L[b], X + 109 + b * 30, Y + 68, base[b], { f: 'smb' }); }
-      T('READ  ' + read, X + 10, Y + 82, C.fog);
+      T(G.fmtText("读段 {0}", [read]), X + 10, Y + 82, C.fog);
     },
   },
   trace: {
-    title: 'FIG. 5   THE cDNA TRACE',
-    cap: 'One broad hump: good. A sharp spike near 100 bp: primer dimers, and a long afternoon.',
+    title: "图 5   cDNA 峰图",
+    cap: "一个宽缓的主峰：状态很好。100 bp 附近冒出个尖峰：引物二聚体，准备加班一整下午吧。",
     draw(t) {
       const x0 = X + 22, x1 = X + W - 14, by = Y + 76, f = u => {
         const g = (c, w) => Math.exp(-((u - c) * (u - c)) / (2 * w * w));
@@ -112,15 +112,15 @@ const FIGS = G.FIGS = {
       [['35', 0.06], ['100', 0.2], ['300', 0.33], ['1000', 0.5], ['3000', 0.68], ['10K', 0.94]].forEach(k => {
         const tx = x0 + (x1 - x0) * k[1]; R(tx, by, 1, 3, C.steel); T(k[0], tx, by + 5, C.steel, { a: 'center' });
       });
-      T('FU', X + 5, Y + 8, C.steel); T('BP', x1 + 2, by + 5, C.steel);
-      if (sweep >= 1) { T('MARKER', x0 + 16, Y + 12, C.steel); T('YOUR cDNA', x0 + (x1 - x0) * 0.56, Y + 24, C.mint, { a: 'center' }); T('MARKER', x1 - 12, Y + 20, C.steel, { a: 'right' }); }
+      T("FU", X + 5, Y + 8, C.steel); T("BP", x1 + 2, by + 5, C.steel);
+      if (sweep >= 1) { T("内标", x0 + 16, Y + 12, C.steel); T("你的 cDNA", x0 + (x1 - x0) * 0.56, Y + 24, C.mint, { a: 'center' }); T("内标", x1 - 12, Y + 20, C.steel, { a: 'right' }); }
     },
   },
   matrix: {
-    title: 'FIG. 6   THE COUNT MATRIX',
-    cap: 'Mostly zeros: each cell shows a small part of what it expresses. ACTB did not get the memo.',
+    title: "图 6   计数矩阵",
+    cap: "放眼望去几乎全是零：每个细胞只露出它表达谱的冰山一角。唯独 ACTB 显然没收到通知。",
     draw(t) {
-      const genes = ['ACTB', 'CD3E', 'LYZ', 'MS4A1', 'NKG7', 'CD14', 'IL7R', 'GNLY'], rnd = G.rng(21), cols = 26, shade = ['#16224a', C.teal, C.cyan, C.fog, C.white];
+      const genes = ["ACTB", "CD3E", "LYZ", "MS4A1", "NKG7", "CD14", "IL7R", "GNLY"], rnd = G.rng(21), cols = 26, shade = ['#16224a', C.teal, C.cyan, C.fog, C.white];
       let zeros = 0;
       const scan = Math.floor(t * 5) % (cols + 6);
       genes.forEach((g, j) => {
@@ -131,13 +131,13 @@ const FIGS = G.FIGS = {
           R(X + 56 + i * 8, Y + 8 + j * 9, 7, 8, i === scan ? (v ? C.amber : '#2a3966') : shade[v]);
         }
       });
-      T('26 OF YOUR CELLS  >', X + 56, Y + 83, C.steel);
-      T('ZEROS ' + Math.round(100 * zeros / (genes.length * cols)) + '%', X + W - 6, Y + 83, C.white, { a: 'right', f: 'smb' });
+      T("你的 26 个细胞  >", X + 56, Y + 83, C.steel);
+      T(G.fmtText("零值 {0}%", [Math.round(100 * zeros / (genes.length * cols))]), X + W - 6, Y + 83, C.white, { a: 'right', f: 'smb' });
     },
   },
   volcano: {
-    title: 'FIG. 7   THE VOLCANO',
-    cap: 'Ten thousand cells are not ten thousand replicates. Test donors, not cells. Reviewer 2 knows.',
+    title: "图 7   火山图",
+    cap: "一万个细胞不等于一万个重复样本。检验要以供体为单位，而不是细胞。审稿人 2 可清楚得很。",
     draw(t) {
       const cx = X + W / 2, by = Y + 80, rnd = G.rng(33);
       R(X + 30, by, W - 60, 1, C.steel); R(X + 30, Y + 6, 1, by - Y - 6, C.steel);
@@ -149,18 +149,18 @@ const FIGS = G.FIGS = {
         if (px < X + 32 || px > X + W - 32) continue;
         R(px, by - yv - 1, tw ? 3 : 2, tw ? 3 : 2, sig ? (lfc > 0 ? C.coral : C.cyan) : '#4a5b86');
       }
-      T('ISG15', cx + 62, Y + 8, C.coral); T('IFI6', cx + 84, Y + 22, C.coral);
-      T('-LOG10 P', X + 34, Y + 6, C.steel); T('LOG2 FOLD CHANGE', cx, by + 5, C.steel, { a: 'center' });
-      T('DOWN', X + 36, by - 12, C.cyan); T('UP', X + W - 36, by - 12, C.coral, { a: 'right' });
+      T("ISG15", cx + 62, Y + 8, C.coral); T("IFI6", cx + 84, Y + 22, C.coral);
+      T("-LOG10 P", X + 34, Y + 6, C.steel); T("LOG2 差异倍数", cx, by + 5, C.steel, { a: 'center' });
+      T("下调", X + 36, by - 12, C.cyan); T("上调", X + W - 36, by - 12, C.coral, { a: 'right' });
     },
   },
   gel: {
-    title: 'FIG. 8   A GEL, KEPT FOR SENTIMENTAL REASONS',
-    cap: 'An agarose gel from 2011. Lane 4 is a smear. Nobody talks about lane 4.',
+    title: "图 8   一块出于情怀留着的胶",
+    cap: "一块 2011 年的琼脂糖凝胶。第 4 泳道跑成了一片拖尾。谁也不提第 4 泳道。",
     draw(t) {
       const gx = X + 40, gw = W - 80, glow = Math.floor(t * 9) % 11 === 0 ? '#1f1838' : '#1a1430';
       R(gx, Y + 4, gw, H - 8, '#2a2150'); R(gx + 1, Y + 5, gw - 2, H - 10, glow);
-      const names = ['L', '1', '2', '3', '4', '5', '6', 'NTC'], band = '#ffb37c', faint = '#b9744f';
+      const names = ['L', '1', '2', '3', '4', '5', '6', "NTC"], band = '#ffb37c', faint = '#b9744f';
       const lanes = [[14, 22, 30, 39, 49, 60, 72], [34], [34, 58], [33], null, [35], [34, 46], []];
       names.forEach((n, i) => {
         const lx = gx + 12 + i * 23;
@@ -173,36 +173,36 @@ const FIGS = G.FIGS = {
     },
   },
   dogma: {
-    title: 'FIG. 9   THE CENTRAL DOGMA, EXTENDED',
-    cap: 'DNA makes RNA makes protein makes papers makes grants makes more sequencing.',
+    title: "图 9   中心法则（扩展版）",
+    cap: "DNA 造 RNA，RNA 造蛋白质，蛋白质出论文，论文拿经费，经费做更多测序。",
     draw(t) {
       const ink = '#1b2340', red = '#d2453f';
       R(X + 6, Y + 2, W - 12, H - 6, '#9aa6c2'); R(X + 8, Y + 4, W - 16, H - 10, '#eef1f6');
       const box = (x, y, s, w) => { R(x, y, w, 15, ink); R(x + 1, y + 1, w - 2, 13, '#eef1f6'); T(s, x + w / 2, y + 3, ink, { a: 'center', f: 'smb' }); };
       const arrow = (x0, y0, x1, y1) => { G.line(x0, y0, x1, y1, red); const dx = Math.sign(x1 - x0), dy = Math.sign(y1 - y0); if (dx) { R(x1 - dx * 3, y1 - 2, 1, 5, red); R(x1 - dx * 2, y1 - 1, 1, 3, red); } else { R(x1 - 2, y1 - dy * 3, 5, 1, red); R(x1 - 1, y1 - dy * 2, 3, 1, red); } };
-      box(X + 24, Y + 14, 'DNA', 38); box(X + 106, Y + 14, 'RNA', 38); box(X + 188, Y + 14, 'PROTEIN', 62);
+      box(X + 24, Y + 14, 'DNA', 38); box(X + 106, Y + 14, 'RNA', 38); box(X + 188, Y + 14, "蛋白质", 62);
       arrow(X + 64, Y + 21, X + 104, Y + 21); arrow(X + 146, Y + 21, X + 186, Y + 21);
-      box(X + 194, Y + 56, 'PAPER', 50); box(X + 100, Y + 56, 'GRANT', 50);
+      box(X + 194, Y + 56, "论文", 50); box(X + 100, Y + 56, "经费", 50);
       arrow(X + 219, Y + 31, X + 219, Y + 54); arrow(X + 192, Y + 63, X + 152, Y + 63);
       G.line(X + 98, Y + 63, X + 43, Y + 63, red); arrow(X + 43, Y + 63, X + 43, Y + 31);
-      T('MORE SEQUENCING', X + 48, Y + 44, red);
+      T("更多测序", X + 48, Y + 44, red);
       /* a helix doodle and the oldest joke on any whiteboard */
       for (let i = 0; i < 9; i++) { const s = Math.sin(i * 0.9 + t * 2); R(X + 16 + s * 3, Y + 34 + i * 2, 1, 1, ink); R(X + 16 - s * 3, Y + 34 + i * 2, 1, 1, red); }
-      T('DO NOT ERASE (2019)', X + W - 14, Y + 78, '#7a86a6', { a: 'right' });
+      T("请勿擦除（2019）", X + W - 14, Y + 78, '#7a86a6', { a: 'right' });
     },
   },
 };
 
 FIGS.elbow = {
-  title: 'FIG. 10   THE ELBOW',
-  cap: 'A scree plot. The elbow is where extra components stop adding much. People tend to find it wherever they need it.',
+  title: "图 10   拐点",
+  cap: "一张碎石图。拐点指的是再增加主成分也没什么新信息的位置——不过大家总能在自己想要的地方找到它。",
   draw(t) {
     const h = [40, 21, 8, 6, 4, 3, 3, 2, 2, 2, 1, 1], x0 = X + 62, by = Y + 78;
     R(x0 - 6, by, 188, 1, C.steel); R(x0 - 6, Y + 8, 1, by - Y - 8, C.steel);
     h.forEach((v, i) => { R(x0 + i * 15, by - v * 1.6, 11, v * 1.6, i < 4 ? C.teal : '#4a5b86'); T(String(i + 1), x0 + i * 15 + 5, by + 3, C.steel, { a: 'center' }); });
-    T('VARIANCE', X + 6, Y + 8, C.steel); T('COMPONENT', x0 + 84, by + 12, C.steel, { a: 'center' });
+    T("方差", X + 6, Y + 8, C.steel); T("主成分", x0 + 84, by + 12, C.steel, { a: 'center' });
     /* three people, three elbows */
-    [[2, 'HERE'], [4, 'NO, HERE'], [7, 'SURELY HERE']].forEach((e, i) => {
+    [[2, 'HERE'], [4, 'NO, HERE'], [7, "肯定在这儿"]].forEach((e, i) => {
       if (Math.floor(t * 0.8) % 3 !== i && !G.reduced) return;
       const ex = x0 + e[0] * 15 + 5, ey = by - h[e[0]] * 1.6 - 6;
       R(ex, ey - 12, 1, 12, C.amber); R(ex - 2, ey - 3, 5, 1, C.amber); R(ex - 1, ey - 2, 3, 1, C.amber);

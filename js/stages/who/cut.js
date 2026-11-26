@@ -42,36 +42,36 @@ function sync() {
 function showBook() {
   const r = '<span class="p" data-b="res"></span>';
   G.book.show({
-    floor: 'The Bureau · Station 3-1', room: 'The Cut', aim: 'Cut the neighbour graph into clusters that hide no group and invent no split.',
+    floor: "身份鉴定局 · 站点 3-1", room: "分群切分", aim: "将近邻图切分为细胞簇，做到既不掩盖真实群体，也不凭空制造拆分。",
     codeFirst: true, file: 'js/stages/who/cut.js',
     goals: [
-      { id: 'hid', text: 'No cluster hides a group with genes of its own' },
-      { id: 'inv', text: 'Every split has genes behind it' },
+      { id: 'hid', text: "没有任何簇内部藏着拥有独有基因的群体" },
+      { id: 'inv', text: "每一次拆分都有差异基因支持" },
     ],
     notes: [
-      { id: 'c-what', open: true, html: 'Clustering works on the <b>neighbour graph</b>, not on the map. The usual algorithm is <b>Leiden</b>: it looks for groups of cells with more links inside the group than chance would give.' },
-      { id: 'c-res', open: true, html: 'There is no correct <b>resolution</b>. The default is 1 in Scanpy and 0.8 in Seurat, whose tutorial suggests 0.4 to 1.2 for about 3,000 cells and more for larger data. CyteArc\'s recipe compares 0.5, 0.75, 1.0 and 1.25 for you. Try several.' },
-      { id: 'c-genes', html: 'In this game a split has genes behind it when at least 3 genes differ 3-fold and separate most cells of one side from most of the other (AUC of 0.85 or more).' },
-      { id: 'c-tech', html: 'Before trusting a split, check that it does not simply follow a technical measure, such as sequencing depth or the share of ribosomal reads.' },
-      { id: 'c-toy', html: 'The game runs <b>Louvain</b>, the method Leiden grew out of. Both maximise the same score, modularity with a resolution. Leiden adds a step that keeps every cluster well connected, so use Leiden on real data.' },
+      { id: 'c-what', open: true, html: "聚类是在<b>近邻图</b>上进行的，而不是在二维降维图上。常用的算法是 <b>Leiden</b>：它会寻找组内连边数高于随机预期的细胞群体。" },
+      { id: 'c-res', open: true, html: "并不存在唯一“正确”的<b>分辨率</b>。Scanpy 的默认值为 1，Seurat 为 0.8；Seurat 教程建议约 3,000 个细胞的数据使用 0.4 到 1.2，数据量更大时可适当调高。CyteArc 的流程会帮你自动对比 0.5、0.75、1.0 和 1.25，不妨多试几个值。" },
+      { id: 'c-genes', html: "在本游戏中，如果至少有 3 个基因的表达差异达到 3 倍以上，且能将两侧的大多数细胞清晰分开（AUC 达到 0.85 及以上），就认为这次拆分背后有真实的基因差异支撑。" },
+      { id: 'c-tech', html: "在采信某次拆分之前，务必先检查它是否只是由技术指标驱动的，例如测序深度或核糖体基因读段占比。" },
+      { id: 'c-toy', html: "本游戏运行的是 <b>Louvain</b> 算法——Leiden 正是由它发展而来。两者优化的是同一个目标分数，即带分辨率参数的模块度；而 Leiden 额外增加了一步精修，能保证每个细胞簇内部都保持良好连通，因此分析真实数据时请优先使用 Leiden。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'The <b>highlighted value</b> is the resolution on the dial. The last lines of each tab are the fix by hand: clustering one cluster again.',
+      title: "用代码完成同一步",
+      intro: "<b>高亮数值</b>对应旋钮上当前的分辨率。每个标签页的最后几行演示了手动调整：对单个细胞簇再次聚类。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># clusters come from the neighbour graph</span>\n' +
           'sc.tl.<span class="k">leiden</span>(\n    adata,\n    resolution=' + r + ',\n    key_added=<span class="s">"leiden"</span>,\n    flavor=<span class="s">"igraph"</span>,\n    n_iterations=2,\n)\n\n' +
           '<span class="c"># zoom into cluster 2 only (sub-clustering)</span>\n' +
           'sc.tl.<span class="k">leiden</span>(\n    adata,\n    resolution=0.5,\n    restrict_to=(<span class="s">"leiden"</span>, [<span class="s">"2"</span>]),\n    key_added=<span class="s">"leiden_sub"</span>,\n    flavor=<span class="s">"igraph"</span>,\n    n_iterations=2,\n)</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           '<span class="c"># algorithm 4 is Leiden</span>\n' +
           'obj &lt;- <span class="k">FindClusters</span>(obj,\n    resolution = ' + r + ',\n    algorithm = 4)\n\n' +
           '<span class="c"># zoom into cluster 2 only (sub-clustering)</span>\n' +
           'obj &lt;- <span class="k">FindSubCluster</span>(obj,\n    cluster = <span class="s">"2"</span>,\n    graph.name = <span class="s">"RNA_snn"</span>,\n    resolution = 0.5,\n    algorithm = 4)</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># Leiden on the graph from the Cloud</span>\n' +
           'clusters = ds.clusters.<span class="k">leiden</span>(\n    graph, resolution=' + r + ')\n\n' +
           '<span class="c"># how strongly each cell belongs to its cluster:\n# the share of its neighbours with the same label</span>\n' +
@@ -87,13 +87,13 @@ function showBook() {
 function verdict() {
   const a = audit(di);
   if (phase === 'result') {
-    return fix === 'zoom' ? 'Zooming into one cluster is called sub-clustering. This split is real: the genes on the right tell its two parts apart.'
-      : 'Nothing was lost by merging: no gene told those two apart. Cutting fine and then merging is a common way to work.';
+    return fix === 'zoom' ? "对单个细胞簇放大细分称为子聚类。这次拆分是真实的：右侧的基因能将它的两部分明确区分开。"
+      : "合并后没有损失任何有效信息：本来就没有基因能把这两个簇分开。先精细切分再按需合并，是实战中很常见的策略。";
   }
-  if (res.pass) return a.hidden ? 'One dial cannot do better. A finer cut finds the hidden group, but splits another cluster on noise. Fix it by hand.'
-    : 'One dial cannot do better. A coarser cut removes the false split, but hides a real group again. Fix it by hand.';
-  if (a.weak.length) return 'Too fine. Clusters joined by a red line differ only by noise.';
-  return 'Too coarse. Each boxed group has genes of its own, and deserves its own cluster.';
+  if (res.pass) return a.hidden ? "单靠一个旋钮已经做到头了。切得更细虽然能找出隐藏的群体，却会把另一个簇按噪声强行拆开。手动调整吧。"
+    : "单靠一个旋钮已经做到头了。切得更粗虽然消除了虚假拆分，却又会把一个真实群体重新掩盖起来。手动调整吧。";
+  if (a.weak.length) return "切得太细了。用红线相连的细胞簇之间仅存在噪声差异。";
+  return "切得太粗了。每个方框标出的群体都有自己独有的基因，理应单独成簇。";
 }
 function lock() {
   const a = audit(di), pass = issues(a) <= 1;
@@ -108,7 +108,7 @@ function toFix() {
   phase = 'fix'; res = null; tool = 0;
   /* start on the smallest cluster, so the player has to find the one that matters */
   sel = a.part.k - 1;
-  tip = new G.Beats([{ spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'ZOOM IN clusters one cluster again, on its own links. MERGE joins two. Choose a cluster, then a tool.' }]);
+  tip = new G.Beats([{ spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: "“放大”会基于单个簇自身的连边再次聚类；“合并”会将两个簇合二为一。先选一个簇，再选工具。" }]);
 }
 
 /* ---------- fixing by hand ---------- */
@@ -118,15 +118,15 @@ function apply() {
     const s = at().split(cells);
     if (s.parts.length > 1) { final = { genes: s.genes, cells: s.parts[1] }; fix = 'zoom'; finish(); return; }
     mistakes++; G.sfx('bad');
-    tip = new G.Beats([{ say: a.hidden ? 'Cluster ' + (sel + 1) + ' has nothing more in it. Try the one with the box.'
-      : 'Nothing is hidden at this setting. The problem is the red line.' }]);
+    tip = new G.Beats([{ say: a.hidden ? G.fmtText("簇 {0}{1} 里已经没有隐藏群体了。试试带方框的那个簇。", [sel + 1, ''])
+      : "当前设置下没有隐藏的群体。问题出在红线连着的地方。" }]);
     return;
   }
   const w = a.weak.find(q => q[0] === sel || q[1] === sel);
   if (w) { final = { genes: [], cells: a.mem[w[0]].concat(a.mem[w[1]]) }; fix = 'merge'; finish(); return; }
   mistakes++; G.sfx('bad');
-  tip = new G.Beats([{ say: a.weak.length ? 'Cluster ' + (sel + 1) + ' has genes of its own, so it stays. Merge the two joined by the red line.'
-    : 'Every cluster here has genes of its own, so none should be merged. The problem is the boxed group.' }]);
+  tip = new G.Beats([{ say: a.weak.length ? G.fmtText("簇 {0}{1} 有自己独有的基因，应当保留。请合并红线相连的那两个簇。", [sel + 1, ''])
+    : "这里的每个簇都有自己独有的基因，都不该合并。问题出在带方框标出的群体上。" }]);
 }
 function finish() {
   const stars = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
@@ -150,9 +150,9 @@ G.scenes.cut = {
     phase = 'load'; load = 0; aud = []; cols = []; seen = []; di = 0; mistakes = 0; res = null; rsel = 0; sel = 0; tool = 0; fix = null; final = null; lastSync = null; pulse = -9; tip = null;
     G.params.res = fmt(DIAL()[0]);
     beats = new G.Beats([
-      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'Clustering cuts the neighbour graph into groups of cells. The dial below sets how fine the cut is.' },
-      { spot: [SX, 30, SW, 54], say: 'A cut that is too coarse hides a group inside a cluster. One that is too fine splits a cluster where no gene differs.' },
-      { say: 'Get both counts as low as the dial allows, then press LOCK.' },
+      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: "聚类会把近邻图切分成若干细胞群体。下方的旋钮用来调节切分的精细程度。" },
+      { spot: [SX, 30, SW, 54], say: "切得太粗，会把一个真实群体藏进某个簇里；切得太细，则会把没有基因差异的簇硬拆开。" },
+      { say: "转动旋钮把两项问题计数都降到最低，然后按“锁定”。" },
     ]);
     showBook();
   },
@@ -198,32 +198,32 @@ G.scenes.cut = {
   },
   draw() {
     R(0, 0, VW, VH, '#150f0d');
-    if (phase === 'load') { G.roomHeader('3-1  THE CUT', C.cyan, true); T('PINNING 258 CELLS TO THE BOARD...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("3-1 分群切分", C.cyan, true); T("正在将 258 个细胞钉上案情板……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     drawMap(); drawSide();
-    G.roomHeader('3-1  THE CUT', C.cyan, true);
+    G.roomHeader("3-1 分群切分", C.cyan, true);
     const y0 = 130;
     if (phase === 'locked') {
-      const act = G.resultDraw(y0, verdict(), res.pass, rsel, 'CHANGE THE SETTING', 'FIX IT BY HAND', res.pass ? 'CLOSE ENOUGH' : null);
+      const act = G.resultDraw(y0, verdict(), res.pass, rsel, "更改设置", "手动调整", res.pass ? "差不多了" : null);
       if (act === 'keep') toFix(); else if (act === 'retry') restart();
       return;
     }
     if (phase === 'result') {
-      const act = G.resultDraw(y0, verdict(), true, rsel, 'START AGAIN', 'KEEP THESE CLUSTERS');
+      const act = G.resultDraw(y0, verdict(), true, rsel, "重新开始", "保留这些簇");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
       return;
     }
     G.strip(y0);
     if (phase === 'fix') {
       const a = audit(di);
-      T('CLUSTER ' + (sel + 1), 12, y0 + 5, cols[di][sel], { f: 'smb' }); T(a.mem[sel].length + ' CELLS', 12, y0 + 15, C.fog);
-      T(G.kt('LEFT, RIGHT: CLUSTER', 'TAP A CLUSTER,'), 12, y0 + 28, C.steel); T(G.kt('UP, DOWN: TOOL', 'THEN A TOOL'), 12, y0 + 37, C.steel);
-      if (G.button('zoom', 150, y0 + 8, 76, 28, 'ZOOM IN', { primary: true, focus: tool === 0 && !tip }) && !tip) { tool = 0; apply(); }
-      if (G.button('merge', 234, y0 + 8, 76, 28, 'MERGE', { primary: true, focus: tool === 1 && !tip }) && !tip) { tool = 1; apply(); }
+      T(G.fmtText("簇 {0}{1}", [sel + 1, '']), 12, y0 + 5, cols[di][sel], { f: 'smb' }); T(G.fmtText("{0} 个细胞", [a.mem[sel].length]), 12, y0 + 15, C.fog);
+      T(G.kt("左右键：选簇", "先点击细胞簇，"), 12, y0 + 28, C.steel); T(G.kt("上下键：选工具", "再选工具"), 12, y0 + 37, C.steel);
+      if (G.button('zoom', 150, y0 + 8, 76, 28, "放大", { primary: true, focus: tool === 0 && !tip }) && !tip) { tool = 0; apply(); }
+      if (G.button('merge', 234, y0 + 8, 76, 28, "合并", { primary: true, focus: tool === 1 && !tip }) && !tip) { tool = 1; apply(); }
       if (tip) tip.draw();
       return;
     }
     drawDial(y0);
-    if (G.button('lock', 250, y0 + 8, 62, 28, 'LOCK', { primary: true }) && phase === 'dial') lock();
+    if (G.button('lock', 250, y0 + 8, 62, 28, "锁定", { primary: true }) && phase === 'dial') lock();
     if (phase === 'dial' && issues(audit(di)) <= 1) G.cue(281, y0 + 7, true);
     if (phase === 'intro') beats.draw();
   },
@@ -231,7 +231,7 @@ G.scenes.cut = {
 
 function drawDial(y0) {
   const n = DIAL().length, cx = 30, cy = y0 + 27, ang = i => (-210 + i * 240 / (n - 1)) * Math.PI / 180;
-  T('RESOLUTION', 56, y0 + 6, C.white);
+  T("分辨率", 56, y0 + 6, C.white);
   T(fmt(DIAL()[di]), 56, y0 + 15, C.cyan, { f: 'lg' });
   G.disc(cx, cy, 15, '#2a1d16'); G.disc(cx, cy, 12, '#4a3626'); G.disc(cx, cy, 9, '#6b4630');
   for (let i = 0; i < n; i++) { const a = ang(i); R(Math.round(cx + Math.cos(a) * 18) - 1, Math.round(cy + Math.sin(a) * 18) - 1, 2, 2, i === di ? C.cyan : seen[i] ? C.fog : C.steel); }
@@ -239,7 +239,7 @@ function drawDial(y0) {
   /* smaller and larger, for fingers and for people who like buttons */
   if (G.button('res-dn', 132, y0 + 10, 24, 24, '-', {}) && phase === 'dial') setDial(di - 1);
   if (G.button('res-up', 162, y0 + 10, 24, 24, '+', {}) && phase === 'dial') setDial(di + 1);
-  T(G.kt('LEFT, RIGHT: TURN THE DIAL', 'TAP - OR + TO TURN THE DIAL'), 56, y0 + 38, C.steel);
+  T(G.kt("左右键：转动旋钮", "点击 - 或 + 转动旋钮"), 56, y0 + 38, C.steel);
 }
 
 function drawMap() {
@@ -272,25 +272,25 @@ function drawSide() {
   const x = SX, wd = SW, a = audit(di);
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
   if (phase === 'result') {
-    T('CLUSTERS', x + 6, 18, C.mist); T('8', x + wd - 6, 15, C.mint, { a: 'right', f: 'lg' });
+    T("细胞簇", x + 6, 18, C.mist); T('8', x + wd - 6, 15, C.mint, { a: 'right', f: 'lg' });
     R(x + 5, 31, wd - 10, 1, C.slate);
-    T('GENES APART', x + 6, 35, C.fog); T(String(final.genes.length), x + wd - 6, 35, C.amber, { a: 'right', f: 'smb' });
+    T("差异基因", x + 6, 35, C.fog); T(String(final.genes.length), x + wd - 6, 35, C.amber, { a: 'right', f: 'smb' });
     final.genes.slice(0, 8).forEach((g, i) => T(at().genes[g.j].name, x + 6 + (i % 2) * 58, 49 + Math.floor(i / 2) * 9, C.amber));
     R(x + 5, 102, wd - 10, 1, C.slate);
-    G.stars(x + 6, 110, res.stars); T(mistakes + (mistakes === 1 ? ' SLIP' : ' SLIPS'), x + wd - 6, 110, C.steel, { a: 'right' });
+    G.stars(x + 6, 110, res.stars); T(mistakes + (mistakes === 1 ? " 次失误" : " 次失误"), x + wd - 6, 110, C.steel, { a: 'right' });
     return;
   }
-  T('CLUSTERS', x + 6, 18, C.mist); T(String(a.part.k), x + wd - 6, 15, C.white, { a: 'right', f: 'lg' });
+  T("细胞簇", x + 6, 18, C.mist); T(String(a.part.k), x + wd - 6, 15, C.white, { a: 'right', f: 'lg' });
   R(x + 5, 31, wd - 10, 1, C.slate);
   /* each count carries the mark that shows it on the map: a dashed box, a red line */
   for (let i = 0; i < 3; i++) { R(x + 6 + i * 4, 37, 2, 1, C.amber); R(x + 6 + i * 4, 45, 2, 1, C.amber); } R(x + 6, 39, 1, 2, C.amber); R(x + 6, 42, 1, 2, C.amber); R(x + 15, 39, 1, 2, C.amber); R(x + 15, 42, 1, 2, C.amber);
-  T('HIDDEN GROUPS', x + 21, 37, C.fog); T(String(a.hidden), x + wd - 6, 35, a.hidden ? C.amber : C.mint, { a: 'right', f: 'smb' });
+  T("隐藏群体", x + 21, 37, C.fog); T(String(a.hidden), x + wd - 6, 35, a.hidden ? C.amber : C.mint, { a: 'right', f: 'smb' });
   R(x + 5, 57, wd - 10, 1, C.slate);
   R(x + 6, 67, 10, 2, C.coral);
-  T('FALSE SPLITS', x + 21, 63, C.fog); T(String(a.weak.length), x + wd - 6, 61, a.weak.length ? C.coral : C.mint, { a: 'right', f: 'smb' });
+  T("虚假拆分", x + 21, 63, C.fog); T(String(a.weak.length), x + wd - 6, 61, a.weak.length ? C.coral : C.mint, { a: 'right', f: 'smb' });
   R(x + 5, 83, wd - 10, 1, C.slate);
   /* the settings tried so far: how many clusters each gave, and what was wrong with it */
-  T('SETTINGS TRIED', x + 6, 87, C.fog);
+  T("已试设置", x + 6, 87, C.fog);
   const n = DIAL().length, bw = Math.floor((wd - 12) / n);
   for (let i = 0; i < n; i++) {
     const bx = x + 6 + i * bw, q = aud[i];

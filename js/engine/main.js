@@ -73,8 +73,8 @@ if (document.fullscreenEnabled && stage.requestFullscreen) { fullBtn.hidden = fa
 const copyBtn = document.getElementById('btn-copy');
 copyBtn.addEventListener('click', () => {
   const el = document.getElementById('nb-meth');
-  const done = () => { copyBtn.textContent = 'Copied'; setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800); };
-  const select = () => { const r = document.createRange(); r.selectNodeContents(el); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); copyBtn.textContent = 'Selected'; setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800); };
+  const done = () => { copyBtn.textContent = "已复制"; setTimeout(() => { copyBtn.textContent = "复制"; }, 1800); };
+  const select = () => { const r = document.createRange(); r.selectNodeContents(el); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); copyBtn.textContent = "已选中"; setTimeout(() => { copyBtn.textContent = "复制"; }, 1800); };
   try { navigator.clipboard.writeText(el.textContent).then(done, select); } catch (e) { select(); }
 });
 
@@ -84,9 +84,9 @@ let armed = 0;
 reset.addEventListener('click', () => {
   /* two clicks, because this wipes the save */
   if (Date.now() - armed < 4000) {
-    armed = 0; reset.textContent = 'Restart game';
+    armed = 0; reset.textContent = "重新开始游戏";
     G.resetSave(); G.go('title');
-  } else { armed = Date.now(); reset.textContent = 'Click again to wipe'; setTimeout(() => { if (armed) { armed = 0; reset.textContent = 'Restart game'; } }, 4000); }
+  } else { armed = Date.now(); reset.textContent = "再次点击清空存档"; setTimeout(() => { if (armed) { armed = 0; reset.textContent = "重新开始游戏"; } }, 4000); }
 });
 
 function boot() {
@@ -94,7 +94,7 @@ function boot() {
   document.getElementById('link-repo').href = G.REPO;
   document.querySelector('.logo').textContent = G.NAME.toUpperCase();
   const b = document.getElementById('btn-sound');
-  b.textContent = G.state.sound ? 'Sound on' : 'Sound off';
+  b.textContent = G.state.sound ? "声音：开" : "声音：关";
   b.setAttribute('aria-pressed', G.state.sound ? 'true' : 'false');
   fit();
   G.start('title');

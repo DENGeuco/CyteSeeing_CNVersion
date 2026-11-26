@@ -38,17 +38,17 @@ function act() {
 }
 function turn() {
   held = -1; G.state.tries.clock++; G.save();
-  if (!sorted()) { slips++; ageSlip = true; G.sfx('bad'); lights(); tell('Not that way round. ' + W.older + ', so more of its wagons stand at the far end.', 'rank'); return; }
+  if (!sorted()) { slips++; ageSlip = true; G.sfx('bad'); lights(); tell(G.fmtText("顺序反了。{0}，因此它有更多车厢停在远端。", [W.older]), 'rank'); return; }
   turned = true; flipT = G.t; G.sfx('ok'); lights();
-  tell((ageSlip ? '' : W.older + ', and stands further along. ') + 'The order runs the way real time does.', 'ask1');
+  tell(G.fmtText("{0}排序方向与真实时间一致。", [ageSlip ? '' : G.fmtText("{0}，位置也更靠远端。", [W.older])]), 'ask1');
 }
 /* the two stretches from left to right: A and B. crowdIs: which of the two answers names the crowded one. */
 const marked = () => [str.crowd, str.sparse].sort((a, b) => a.lo - b.lo), crowdIs = () => (str.crowd.lo < str.sparse.lo ? 0 : 1);
 function answer1(k) {
-  if (k === 2) { G.sfx('ok'); tell('Right. Wagons crowd where cells wait, or divide, or were caught in numbers. One snapshot cannot tell these apart.', 'ask2'); lights(); return; }
+  if (k === 2) { G.sfx('ok'); tell("没错。车厢扎堆，可能是细胞停留在那里、在那里分裂，或者恰好被捕获了更多。单凭一次快照无法把这些区分开。", 'ask2'); lights(); return; }
   slips++; timeSlip = true; G.sfx('bad'); lights();
-  tell(k === crowdIs() ? 'A crowd may be cells that wait, or cells that divide there, or more of them caught. One snapshot cannot say which.'
-    : 'Few wagons may mean that cells pass quickly, or only that few were caught. One snapshot cannot say which.', 'ask2');
+  tell(k === crowdIs() ? "车厢扎堆，可能是细胞停留较久、在那里发生分裂，或者只是被捕获的数量更多。单凭一次快照无法判断是哪一种。"
+    : "车厢稀少，可能是细胞飞快通过了这段状态，也可能只是捕获到的细胞少。单凭一次快照无法判断是哪一种。", 'ask2');
 }
 function answer2(k) {
   if (k === 0) { slips++; kinSlip = true; G.sfx('bad'); } else G.sfx('ok');
@@ -59,11 +59,11 @@ function advance() {
   say = null;
   if (after === 'rank') { phase = 'rank'; return; }
   if (after === 'ask1') {
-    const full = 'AB'[crowdIs()], bare = 'AB'[1 - crowdIs()];
-    beats = new G.Beats([{ spot: band(str.crowd), say: 'Two stretches of the line are marked, A and B, of the same length. ' + full + ' is crowded with wagons.' }, { spot: band(str.sparse), say: bare + ' is nearly empty. Which of the two takes a cell longer to pass through?' }]);
+    const full = "AB"[crowdIs()], bare = "AB"[1 - crowdIs()];
+    beats = new G.Beats([{ spot: band(str.crowd), say: G.fmtText("线路上标出了两段等长路段，分别为 A 和 B。路段 {0} 挤满了车厢。", [full]) }, { spot: band(str.sparse), say: G.fmtText("路段 {0} 则几乎空无一车。细胞通过这两段中的哪一段需要更长时间？", [bare]) }]);
     phase = 'brief1'; G.book.unlock('c-age'); return;
   }
-  if (after === 'ask2') { beats = new G.Beats([{ spot: [PX, PY, PW, PH], say: W.mark }, { say: 'The two stand on one line. Will the ringed cell become one of the bracketed ones?' }]); phase = 'brief2'; G.book.unlock('c-dens'); return; }
+  if (after === 'ask2') { beats = new G.Beats([{ spot: [PX, PY, PW, PH], say: W.mark }, { say: "两者位于同一条线路上。画圈的那个细胞，会变成括号标出的那些细胞之一吗？" }]); phase = 'brief2'; G.book.unlock('c-dens'); return; }
   res = { stars: slips === 0 ? 3 : slips === 1 ? 2 : 1 }; phase = 'result'; rsel = 1; ['c-kin', 'c-toy'].forEach(n => G.book.unlock(n)); lights(); G.sfx('star');
 }
 /* the frame of a stretch ends above the words under the trains */
@@ -84,32 +84,32 @@ function restart() { slips = 0; ageSlip = timeSlip = kinSlip = false; res = null
 
 function showBook() {
   G.book.show({
-    floor: 'The Marshalling Yard · Station 5-4', room: 'The clock', aim: 'Check the line against real time, and find what it cannot tell.',
+    floor: "编组站 · 5-4 站", room: "时钟", aim: "用真实时间检验这条线路，并弄清它无法回答哪些问题。",
     file: 'js/stages/order/clock.js',
     goals: [
-      { id: 'age', text: 'The trains are put in order of age from their wagons' },
-      { id: 'time', text: 'A crowded stretch is not taken for a long one' },
-      { id: 'kin', text: 'One line of states is not taken for a line of descent' },
+      { id: 'age', text: "根据车厢分布将列车按胎龄排序" },
+      { id: 'time', text: "不把拥挤的路段当成耗时长的路段" },
+      { id: 'kin', text: "不把状态排序当成亲代-子代谱系" },
     ],
     notes: [
-      { id: 'c-not', open: true, html: '<b>Pseudotime is not time.</b> It measures how far a cell\'s expression has moved from the root. A stretch of it is long where many genes change and short where few do, however long the cells take over it.' },
-      { id: 'c-age', html: 'Samples taken at known times are the plainest check of direction: later samples should hold more cells late in the order. The time a sample was collected is also one of the two grounds the authors of Slingshot give for choosing where a line starts.' },
-      { id: 'c-dens', html: 'How many cells sit on a stretch depends on how long cells stay there, on whether they divide or die there, and on how the tissue was sampled. For any one snapshot, several different histories would have left the same cells behind, so durations and rates cannot be read from it alone.' },
+      { id: 'c-not', open: true, html: "<b>拟时序不是真实时间。</b>它衡量的是细胞的基因表达相对于起点变化了多远。基因变化剧烈的区间，拟时序跨度就长；基因变化平缓的区间，拟时序跨度就短——无论细胞实际耗时多久。" },
+      { id: 'c-age', html: "在已知时间点采集的样本是验证轨迹方向最直接的依据：较晚采集的样本中，应有更多细胞处于排序后端。样本采集时间也是 Slingshot 作者提出的选择轨迹起点的两大依据之一。" },
+      { id: 'c-dens', html: "某一段区间内聚集了多少细胞，取决于细胞在此停留的时长、是否在此增殖或凋亡，以及组织采样的偏好。对于任何单次快照，多种截然不同的动态过程都可能留下完全相同的细胞分布，因此单靠快照无法读出持续时间和转化速率。" },
       { id: 'c-kin', html: W.layers },
-      { id: 'c-toy', html: 'In this game a train is one sample, and a column of wagons is the cells of that sample in one twenty-fourth of the line. The two marked stretches are the fullest and the emptiest of their length that do not overlap.' },
+      { id: 'c-toy', html: "在本游戏中，一列火车代表一个样本，每一列堆叠的车厢代表该样本落在轨迹二十四分之一区间内的细胞。标出的两段等长路段，是互不重叠的区间中最拥挤与最稀疏的两段。" },
     ],
     term: {
-      title: 'Same check, in code',
-      intro: 'Set the pseudotime of the cells beside what is known about <b>when</b> each sample was taken.',
+      title: "用代码完成同一检查",
+      intro: "将细胞的拟时序与每个样本已知的<b>采集时间</b>并列对照。",
       tabs: [
-        { id: 'py', label: 'Python · Scanpy', html:
+        { id: 'py', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># where the cells of each sample sit:\n# older tissue should lie further along</span>\n' +
           'adata.obs.<span class="k">groupby</span>(<span class="s">"age"</span>)[\n    <span class="s">"dpt_pseudotime"</span>].<span class="k">describe</span>()\n' +
           'sc.pl.<span class="k">violin</span>(adata, <span class="s">"dpt_pseudotime"</span>,\n    groupby=<span class="s">"age"</span>)\n\n' +
           '<span class="c"># how many cells each stretch holds:\n# a count, and not a duration</span>\n' +
           'adata.obs[<span class="s">"dpt_pseudotime"</span>].plot.<span class="k">hist</span>(\n    bins=24)</pre>' },
-        { id: 'r', label: 'R · Slingshot', html:
+        { id: 'r', label: "R · Slingshot", html:
           '<pre class="code"><span class="c"># sce: what slingshot() returned</span>\n' +
           'pt &lt;- sce$slingPseudotime_1\n\n' +
           '<span class="c"># older tissue should lie further along</span>\n' +
@@ -123,7 +123,7 @@ function showBook() {
 }
 
 /* the buttons of the two questions */
-const Q1 = [{ x: 10, w: 92, t: 'STRETCH A' }, { x: 108, w: 92, t: 'STRETCH B' }, { x: 206, w: 106, t: 'CANNOT BE TOLD' }], Q2 = [{ x: 36, w: 116, t: 'YES' }, { x: 168, w: 116, t: 'NO' }];
+const Q1 = [{ x: 10, w: 92, t: "路段 A" }, { x: 108, w: 92, t: "路段 B" }, { x: 206, w: 106, t: "无法判断" }], Q2 = [{ x: 36, w: 116, t: "是" }, { x: 168, w: 116, t: "否" }];
 G.scenes.clock = {
   phase: () => phase,
   dbg: { rows: () => rows.slice(), truth: () => L().byProgress().slice(), cur: () => cur, held: () => held, slips: () => slips, psel: () => psel, right: () => ({ q1: 2, q2: 1 }),
@@ -132,9 +132,9 @@ G.scenes.clock = {
     phase = 'load'; load = 0; slips = 0; ageSlip = timeSlip = kinSlip = false; res = null; rsel = 0; say = null; after = null;
     W = G.sys.order.clock;
     beats = new G.Beats([
-      { spot: [PX, PY, PW, PH], say: 'Three trains, one for each sample. Every wagon is a cell, standing at its pseudotime, with the root on the left.' },
-      { spot: [PX + 1, PY + 2, 58, PH - 12], say: 'The ages are face down. From where the wagons stand, put the trains in order of age, the youngest at the top.' },
-      { say: () => G.kt('Pick up a train with SPACE, and put it down on the train to swap it with.', 'Tap a train, then the train to swap it with.') + ' Then turn the labels.' },
+      { spot: [PX, PY, PW, PH], say: "三列火车，各对应一个样本。每节车厢代表一个细胞，按其拟时序停靠在轨道上，起点在左侧。" },
+      { spot: [PX + 1, PY + 2, 58, PH - 12], say: "胎龄标签背面朝上盖着。根据车厢的分布位置，把列车按胎龄排好顺序，胎龄最小的放在最上面。" },
+      { say: () => G.fmtText("{0}然后翻开标签。", [G.kt("按空格键选中一列火车，再放到另一列火车上即可互换位置。", "先点击一列火车，再点击要与之交换的火车。")]) },
     ]);
     showBook();
   },
@@ -159,29 +159,29 @@ G.scenes.clock = {
   },
   draw() {
     R(0, 0, VW, VH, '#0f1118');
-    if (phase === 'load') { G.roomHeader('5-4  THE CLOCK', C.lilac, true); T('COUPLING THE WAGONS...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("5-4 时钟", C.lilac, true); T("正在编挂车厢……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     drawTrains();
-    G.roomHeader('5-4  THE CLOCK', C.lilac, true);
+    G.roomHeader("5-4 时钟", C.lilac, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act2 = G.resultDraw(y0, 'Pseudotime puts states in order. How long a state lasts, and which cell descends from which, one snapshot cannot give.', true, rsel, 'START AGAIN', 'KEEP THE CHECK');
+      const act2 = G.resultDraw(y0, "拟时序能把细胞状态排成顺序。但每个状态持续多久、哪个细胞源自哪个细胞，单凭一次快照无从得知。", true, rsel, "重新开始", "保留检验结果");
       if (act2 === 'keep') keep(); else if (act2 === 'retry') restart();
-      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
+      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }
     G.strip(y0);
     if (phase === 'q1' || phase === 'q2') {
       /* the question stays in the strip, under the trains it is about */
       const q = phase === 'q1' ? Q1 : Q2;
-      T(phase === 'q1' ? 'WHICH STRETCH TAKES A CELL LONGER?' : 'WILL THE RINGED CELL BECOME ONE OF THE BRACKETED CELLS?', 10, y0 + 4, C.white);
+      T(phase === 'q1' ? "细胞通过哪一段路段耗时更长？" : "画圈的细胞会变成括号标出的细胞之一吗？", 10, y0 + 4, C.white);
       q.forEach((b, i) => { if (G.button('q' + i, b.x, y0 + 15, b.w, 21, b.t, { focus: psel === i }) && G.t - askT > 0.4) { if (phase === 'q1') answer1(i); else answer2(i); } });
-      T(G.kt('LEFT, RIGHT: CHOOSE   SPACE: ANSWER', 'TAP YOUR ANSWER'), 10, y0 + 40, C.steel);
+      T(G.kt("左右键：选择   空格：作答", "点击选择答案"), 10, y0 + 40, C.steel);
       return;
     }
     const live = phase === 'rank';
-    T('YOUNGEST AT THE TOP', 10, y0 + 6, turned ? C.mint : C.fog); T('SWAPS', 10, y0 + 17, C.steel); T(String(swaps), 46, y0 + 17, C.white);
-    T(G.kt('UP, DOWN: TRAIN', 'TAP A TRAIN, THEN'), 10, y0 + 31, C.steel); T(G.kt('SPACE: PICK UP, SWAP', 'THE ONE TO SWAP WITH'), 10, y0 + 40, C.steel);
-    if (G.button('turn', 206, y0 + 8, 106, 28, 'TURN THE LABELS', { primary: true, focus: live && cur === 3, disabled: turned }) && live) { cur = 3; turn(); }
+    T("最小胎龄在上", 10, y0 + 6, turned ? C.mint : C.fog); T("交换次数", 10, y0 + 17, C.steel); T(String(swaps), 46, y0 + 17, C.white);
+    T(G.kt("上下键：选列车", "先点一列火车，再点"), 10, y0 + 31, C.steel); T(G.kt("空格：拿起 / 交换", "要互换的那一列"), 10, y0 + 40, C.steel);
+    if (G.button('turn', 206, y0 + 8, 106, 28, "翻开标签", { primary: true, focus: live && cur === 3, disabled: turned }) && live) { cur = 3; turn(); }
     if (live && sorted() && cur !== 3) G.cue(259, y0 + 7, true);
     if (phase === 'intro' || phase === 'brief1' || phase === 'brief2') beats.draw();
     if (phase === 'said') say.draw();
@@ -205,9 +205,9 @@ function drawTrains() {
     if (held === r) { G.corners([PX + 2, y + 1, PW - 5, ROWH - 4], C.amber); R(PX + 2, y + 1, 3, ROWH - 4, C.amber); }
     else if (on) G.corners([PX + 2, y + 1, PW - 5, ROWH - 4], Math.floor(G.t * 4) % 2 ? C.white : C.fog);
   });
-  T('ROOT', X0, PY + PH - 10, C.steel); T('FAR END', X0 + AW, PY + PH - 10, C.steel, { a: 'right' });
+  T("起点", X0, PY + PH - 10, C.steel); T("远端", X0 + AW, PY + PH - 10, C.steel, { a: 'right' });
   /* clear of the corners that mark the train in hand */
-  if (ranking) { T('YOUNGEST', PX + 8, PY + 6, C.steel); T('OLDEST', PX + 8, PY + PH - 10, C.steel); }
+  if (ranking) { T("胎龄最小", PX + 8, PY + 6, C.steel); T("胎龄最大", PX + 8, PY + PH - 10, C.steel); }
   /* the two stretches: a frame down all three trains, with its letter */
   if (marks1) marked().forEach((st, i) => {
     const b = band(st), q = [st, 'AB'[i]];

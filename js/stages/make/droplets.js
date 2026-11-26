@@ -12,17 +12,17 @@ const JX = 126, CY = 62, EXIT_X = 236, TUBE_X = 250;
 
 /* Mika's walk through the chip, in three boxes. The animation on screen follows the step: see stream(). */
 const BEATS = [
-  { say: 'Your cells flow into the chip from the left, one by one. Gel beads come in from the top, each with its own barcode.' },
-  { say: 'Oil pinches the stream into droplets. One cell with one bead gets one barcode. Two cells in one droplet is a doublet.' },
-  { spot: [0, 111, VW, 69], say: 'Collect 8,000 single cells, with 4% doublets or fewer. Set the load and the lanes that share it, then press RUN.' },
+  { say: "你的细胞会从左侧逐个流入芯片，凝胶微珠从上方进入，每颗微珠都带着独一无二的条形码。" },
+  { say: "油相会把液流切割成一个个微小液滴。一个细胞配一颗微珠，就拿到一个条形码；两个细胞挤进同一个液滴，就成了双细胞。" },
+  { spot: [0, 111, VW, 69], say: "目标：收集至少 8,000 个单细胞，且双细胞率不超过 4%。设置好上样量和分摊上样的通道数，然后点击“运行”。" },
 ];
 
 const POKE = [
-  { r: [4, 50, 26, 26], say: ['CELLS: 92% VIABLE, 100% NERVOUS.', 'CELLS: SINGLE FILE, PLEASE.'] },
-  { r: [53, 15, 22, 22], say: ['BEADS: EACH KNOWS ONLY ITS OWN BARCODE.', 'BEADS: MILLIONS OF OLIGOS, ONE OPINION.'] },
-  { r: [116, 15, 20, 38], say: ['OIL: KEEPS EVERYONE IN THEIR OWN BUBBLE.', 'OIL: THE REAGENT NOBODY THANKS.'] },
-  { r: [116, 72, 20, 36], say: ['OIL: KEEPS EVERYONE IN THEIR OWN BUBBLE.', 'OIL: THE REAGENT NOBODY THANKS.'] },
-  { r: [238, 40, 24, 68], say: ['TUBE: DO NOT DROP. NO, SERIOUSLY.', 'TUBE: A WEEK OF WORK IN 100 MICROLITRES.'] },
+  { r: [4, 50, 26, 26], say: ["细胞：92% 活率，100% 紧张。", "细胞：请排好单列，一个一个来。"] },
+  { r: [53, 15, 22, 22], say: ["微珠：每颗珠子都只认得自己的条形码。", "微珠：数百万条寡核苷酸，只有一个声音。"] },
+  { r: [116, 15, 20, 38], say: ["油相：让每个细胞都安分待在自己的小泡泡里。", "油相：永远没人致谢的试剂。"] },
+  { r: [116, 72, 20, 36], say: ["油相：让每个细胞都安分待在自己的小泡泡里。", "油相：永远没人致谢的试剂。"] },
+  { r: [238, 40, 24, 68], say: ["离心管：千万别摔。真的，不开玩笑。", "离心管：整整一周的心血，全在这 100 微升里。"] },
 ];
 let pokeN = 0;
 let phase, beats, now, total, lanes, sel, planned, lastPlan, cells, beads, drops, landed, run, res, rnd, rsel, dblSeen, say;
@@ -53,37 +53,37 @@ function stream() {
 /* what Mika says of a run: one box */
 function verdict() {
   const o = res.o, j = res.j;
-  if (!j.okRate && j.okCells) return 'Enough cells, but too many doublets: about 0.8% for every 1,000 cells in a lane. Share the load between more lanes.';
-  if (j.okRate && !j.okCells) return 'Few doublets, but not enough cells. Load more. If the doublets climb, share the load between more lanes.';
-  if (!j.pass) return 'Too few cells and too many doublets. Load more cells, and share them between more lanes.';
-  if (j.stars === 3) return 'Enough cells and few doublets: the lanes kept the rate down. The ' + G.fmt(o.doublets) + ' doublets you did make stay in the data until room 1-5.';
-  return 'It works, but two lanes would have been enough. Every lane is another kit.';
+  if (!j.okRate && j.okCells) return "细胞数量够了，但双细胞太多：单个通道里每多 1,000 个细胞，双细胞率就会涨大约 0.8%。把上样量分摊到更多通道里吧。";
+  if (j.okRate && !j.okCells) return "双细胞率压住了，但细胞数量不够。多上点样；如果双细胞率跟着往上涨，就多开几个通道分摊。";
+  if (!j.pass) return "细胞数既不够，双细胞率又太高。增加细胞上样量，并分摊到更多通道里。";
+  if (j.stars === 3) return G.fmtText("细胞数够了，双细胞也少：多通道分摊稳稳压住了双细胞率。不过已经混进去的 {0} 个双细胞会一直留在数据里，直到 1-5 室才处理。", [G.fmt(o.doublets)]);
+  return "这样确实能达标，但其实两条通道就够了——每多开一条通道，就得多烧一套试剂盒的钱。";
 }
 function resetStream() { planned = []; cells = []; beads = []; drops = []; lastPlan = now; dblSeen = 0; }
 
 function showBook() {
   G.book.show({
-    floor: 'Core facility · Room 1-1', room: 'The droplet bay', aim: 'Load the chip so that you get enough single cells without too many doublets.', file: 'js/stages/make/droplets.js',
+    floor: "核心设施 · 1-1 室", room: "液滴舱", aim: "合理安排芯片上样，既要拿到足够多的单细胞，又不能产生太多双细胞。", file: 'js/stages/make/droplets.js',
     goals: [
-      { id: 'cells', text: 'At least 8,000 singlets' },
-      { id: 'rate', text: 'Doublets at 4% or less' },
-      { id: 'lanes', text: 'Use as few lanes as you can' },
+      { id: 'cells', text: "至少收集 8,000 个单细胞" },
+      { id: 'rate', text: "双细胞率不超过 4%" },
+      { id: 'lanes', text: "尽量少用通道" },
     ],
     notes: [
-      { id: 'd-bead', open: true, html: 'A droplet needs <b>one bead and one cell</b>. Beads are packed so most droplets get one. Cells are dilute, so most droplets get none.' },
-      { id: 'd-rule', html: 'Rule of thumb on a standard 10x chip: about <b>0.8% doublets per 1,000 cells recovered</b>. 10,000 cells in one lane means about 8%. The rate is set by how many cells go into a lane, not by the instrument: the same cells over two lanes give half the rate.' },
-      { id: 'd-later', html: 'Doublets that get through are found later, in code, with tools such as <b>scDblFinder</b> or <b>Scrublet</b>. Run them on each lane by itself, never on lanes pooled together.' },
+      { id: 'd-bead', open: true, html: "理想的液滴里需要<b>一颗微珠加一个细胞</b>。微珠装填得很密，因此大多数液滴都能分到一颗；细胞悬液则较稀，所以绝大多数液滴里其实没有细胞。" },
+      { id: 'd-rule', html: "标准 10x 芯片的经验法则：<b>每回收 1,000 个细胞，双细胞率约增加 0.8%</b>。单通道回收 10,000 个细胞时，双细胞率大约是 8%。决定双细胞率的是单通道的上样细胞数，而不是仪器本身：同样多的细胞分到两条通道里跑，双细胞率就能减半。" },
+      { id: 'd-later', html: "混进文库的双细胞会在后续生信分析中用 <b>scDblFinder</b> 或 <b>Scrublet</b> 等工具识别剔除。注意一定要按单条通道分别运行，切勿先合并多个通道再检测。" },
     ],
     term: {
-      title: 'What happens to the library next',
-      intro: 'No code at the bench. Once the lanes are sequenced, one command turns the reads into a count matrix:',
-      tabs: [{ id: 'cr', label: 'Cell Ranger', html:
+      title: "文库接下来会经历什么",
+      intro: "在湿实验台边不用写代码。等各通道测序完成后，只需一条命令就能把测序读段变成表达计数矩阵：",
+      tabs: [{ id: 'cr', label: "Cell Ranger", html:
         '<pre class="code"><span class="c"># one run per lane</span>\n' +
         '<span class="k">cellranger count</span> --id=lane1 \\\n' +
         '  --transcriptome=refdata-gex-GRCh38-2024-A \\\n' +
         '  --fastqs=fastqs/ --sample=tissue_lane1 \\\n' +
         '  --create-bam=false</pre>' }],
-      tip: 'Other tools do the same job: STARsolo, alevin-fry, kallisto | bustools.',
+      tip: "其他工具也能完成同样的比对定量工作：STARsolo、alevin-fry、kallisto | bustools。",
     },
   });
 }
@@ -91,7 +91,7 @@ function showBook() {
 G.scenes.droplets = {
   phase: () => phase,
   /* for the tests: what the desk is set to */
-  dbg: { load: () => G.fmt(total) + ' over ' + lanes + ': ' + G.fmt(each()) + ' per lane' },
+  dbg: { load: () => G.fmtText("共 {0}，分 {1} 通道：每通道 {2}", [G.fmt(total), lanes, G.fmt(each())]) },
   enter() {
     rnd = G.rng(42);
     now = 0; total = 9000; lanes = 1; sel = 0; rsel = 1; res = null; run = null; landed = 0;
@@ -139,7 +139,7 @@ G.scenes.droplets = {
     drawChip();
     drawStream();
     drawTally();
-    G.roomHeader('1-1  DROPLET BAY', C.cyan, phase !== 'run');
+    G.roomHeader("1-1 液滴舱", C.cyan, phase !== 'run');
 
     if (phase === 'intro') { drawConfig(); beats.draw(); }
     else if (phase === 'config') drawConfig();
@@ -174,7 +174,7 @@ function keep() {
   s.load = { R: o.R, lanes: o.lanes, singlets: o.singlets, doublets: o.doublets, rate: o.rate };
   s.rooms.droplets = { done: true, stars: Math.max(s.rooms.droplets.stars, res.j.stars) };
   G.save();
-  G.go('corridor', { from: 'droplets', toast: 'THE ' + G.fmt(o.doublets) + ' DOUBLETS GO WITH YOU' });
+  G.go('corridor', { from: 'droplets', toast: G.fmtText("这 {0} 个双细胞会跟着你进入下一步", [G.fmt(o.doublets)]) });
 }
 
 /* ---------- the stream of cells, beads and droplets ---------- */
@@ -231,8 +231,8 @@ function drawChip() {
     const k = (G.t * 18 + i * 9) % 30;
     R(JX - 1, 28 + k, 2, 3, '#8a7636'); R(JX - 1, 97 - k, 2, 3, '#8a7636');
   }
-  T('CELLS', 7, CY + 13, C.mist); T('BEADS', 73, 20, C.mist); T('OIL', JX + 10, 20, C.oil); T('OIL', JX + 10, 97, C.oil);
-  T('DROPLETS', 158, CY + 14, C.mist);
+  T("细胞", 7, CY + 13, C.mist); T("微珠", 73, 20, C.mist); T("油相", JX + 10, 20, C.oil); T("油相", JX + 10, 97, C.oil);
+  T("液滴", 158, CY + 14, C.mist);
   /* collection tube */
   R(TUBE_X - 9, 44, 18, 62, C.fog); R(TUBE_X - 8, 44, 16, 61, '#0b1122');
   R(TUBE_X - 11, 42, 22, 3, C.fog);
@@ -283,9 +283,9 @@ function drawTally() {
     icon(x + 43, y + 4);
     T(t ? G.fmt(v) : '-', x + 48, y + 12, t ? col : C.steel, { a: 'right' });
   };
-  row(20, 'EMPTY', t && t.e, C.fog, (ix, iy) => { G.ring(ix + 2, iy, 3, '#6f86b3'); });
-  row(50, 'SINGLE', t && t.s, C.mint, (ix, iy) => { G.cell(ix - 1, iy - 3, C.mint, 6); });
-  row(80, 'DOUBLE', t && t.d, C.coral, (ix, iy) => { G.cell(ix - 3, iy - 4, C.coral, 5); G.cell(ix + 1, iy - 1, C.coral, 5); });
+  row(20, "空液滴", t && t.e, C.fog, (ix, iy) => { G.ring(ix + 2, iy, 3, '#6f86b3'); });
+  row(50, "单细胞", t && t.s, C.mint, (ix, iy) => { G.cell(ix - 1, iy - 3, C.mint, 6); });
+  row(80, "双细胞", t && t.d, C.coral, (ix, iy) => { G.cell(ix - 3, iy - 4, C.coral, 5); G.cell(ix + 1, iy - 1, C.coral, 5); });
 }
 
 /* a meter with its target marked on it: the bar is green on the right side of the mark, and red on the wrong one */
@@ -299,54 +299,54 @@ function meter(y, label, frac, at, ok, value, target) {
 }
 function drawConfig() {
   R(0, 111, VW, VH - 111, '#0e1630'); R(0, 111, VW, 1, C.slate);
-  T('CELLS TO LOAD', 14, 116, sel === 0 ? C.white : C.mist);
+  T("上样细胞数", 14, 116, sel === 0 ? C.white : C.mist);
   total = G.slider('load', 104, 119, 106, total, MIN, MAX, STEP, { focus: sel === 0 });
   T(G.fmt(total), 257, 116, C.cyan, { a: 'right', f: 'smb' });
 
-  T('LANES', 14, 133, sel === 1 ? C.white : C.mist);
+  T("通道数", 14, 133, sel === 1 ? C.white : C.mist);
   if (G.button('lm', 104, 129, 17, 15, '-', { disabled: lanes <= 1, focus: false })) { lanes--; sel = 1; }
   T(String(lanes), 131, 133, C.cyan, { a: 'center', f: 'smb' });
   if (G.button('lp', 141, 129, 17, 15, '+', { disabled: lanes >= 4, focus: sel === 1 })) { lanes++; sel = 1; }
   if (sel === 1 && Math.floor(G.t * 3) % 2 === 0) T('>', 96, 133, C.cyan);
   /* what each lane carries: it falls as the lanes go up, and the doublets with it */
-  T(G.fmt(each()), 166, 133, C.cyan, { f: 'smb' }); T('PER LANE', 166 + Math.ceil(G.tw(G.fmt(each()), 'smb')) + 5, 133, C.mist);
+  T(G.fmt(each()), 166, 133, C.cyan, { f: 'smb' }); T("每通道", 166 + Math.ceil(G.tw(G.fmt(each()), 'smb')) + 5, 133, C.mist);
 
-  if (G.button('run', 262, 114, 52, 30, 'RUN', { primary: true, focus: sel === 2 })) startRun();
+  if (G.button('run', 262, 114, 52, 30, "运行", { primary: true, focus: sel === 2 })) startRun();
   if (G.ptr.pressed && G.ptr.y > 111) { if (G.ptr.y < 128 && G.ptr.x < 260) sel = 0; }
 
   /* what this load will give, against what is wanted: both bars green, and the run will pass */
   const o = compute(each(), lanes), j = judge(o);
   R(0, 148, VW, 1, C.slate);
-  meter(153, 'SINGLETS', o.singlets / (2 * GOAL_CELLS), 0.5, j.okCells, G.fmt(o.singlets), '8,000 OR MORE');
-  meter(167, 'DOUBLETS', o.rate / (3 * GOAL_RATE), 1 / 3, j.okRate, (o.rate * 100).toFixed(1) + '%', '4% OR LESS');
+  meter(153, "单细胞", o.singlets / (2 * GOAL_CELLS), 0.5, j.okCells, G.fmt(o.singlets), "至少 8,000");
+  meter(167, "双细胞", o.rate / (3 * GOAL_RATE), 1 / 3, j.okRate, (o.rate * 100).toFixed(1) + '%', "不超过 4%");
 }
 
 function drawRun() {
   R(0, 111, VW, VH - 111, '#0e1630'); R(0, 111, VW, 1, C.slate);
   const f = G.clamp(run.t / run.D, 0, 1), lane = Math.min(lanes, 1 + Math.floor(f * lanes));
-  T('RUNNING LANE ' + lane + ' OF ' + lanes, 14, 120, C.white, { f: 'smb' });
+  T(G.fmtText("正在运行第 {0} / {1} 通道", [lane, lanes]), 14, 120, C.white, { f: 'smb' });
   R(14, 136, 240, 7, C.slate); R(14, 136, Math.round(240 * f), 7, C.cyan);
   for (let i = 1; i < lanes; i++) R(14 + Math.round(240 * i / lanes), 134, 1, 11, C.ink);
-  T(G.fmt(run.o.R) + ' CELLS PER LANE', 14, 150, C.mist);
-  T(G.kt('SPACE: SKIP', 'TAP: SKIP'), 306, 167, C.steel, { a: 'right' });
+  T(G.fmtText("每通道 {0} 个细胞", [G.fmt(run.o.R)]), 14, 150, C.mist);
+  T(G.kt("空格：跳过", "点击：跳过"), 306, 167, C.steel, { a: 'right' });
 }
 
 function drawResult() {
   const o = res.o, j = res.j, x = 12, y = 80, w = 250, h = 92;
   R(0, 111, VW, VH - 111, '#0e1630');
   G.panel(x, y, w, h, { border: j.pass ? C.mint : C.coral, fill: C.ink });
-  T(j.pass ? 'PASSED' : 'NOT YET', x + 10, y + 7, j.pass ? C.mint : C.coral, { f: 'smb' });
+  T(j.pass ? "已通过" : "尚未通过", x + 10, y + 7, j.pass ? C.mint : C.coral, { f: 'smb' });
   if (j.pass) G.stars(x + w - 36, y + 7, j.stars);
   const row = (yy, label, val, ok, goal) => {
     T(label, x + 10, yy, C.mist); T(val, x + 122, yy, C.white, { a: 'right', f: 'smb' });
-    if (ok !== null) T(ok ? 'OK' : 'MISSED', x + 130, yy, ok ? C.mint : C.coral);
+    if (ok !== null) T(ok ? "达标" : "未达标", x + 130, yy, ok ? C.mint : C.coral);
     if (goal) T(goal, x + w - 10, yy, C.steel, { a: 'right' });
   };
-  row(y + 22, 'SINGLETS', G.fmt(o.singlets), j.okCells, '8,000+');
-  row(y + 33, 'DOUBLETS', (o.rate * 100).toFixed(1) + '%', j.okRate, '4% MAX');
-  row(y + 44, 'LANES', String(o.lanes), null, o.lanes === 1 ? '' : G.fmt(o.R) + ' EACH');
-  T(j.pass ? 'Keep this run, or try again.' : 'Change the load and try again.', x + 10, y + 57, C.fog, { f: 'md' });
-  if (G.button('retry', x + 10, y + 72, 70, 14, 'TRY AGAIN', { focus: rsel === 0 || !j.pass })) retry();
-  if (j.pass && G.button('keep', x + w - 104, y + 72, 94, 14, 'KEEP THIS RUN', { primary: true, focus: rsel === 1 })) keep();
+  row(y + 22, "单细胞", G.fmt(o.singlets), j.okCells, '8,000+');
+  row(y + 33, "双细胞", (o.rate * 100).toFixed(1) + '%', j.okRate, "最多 4%");
+  row(y + 44, "通道数", String(o.lanes), null, o.lanes === 1 ? '' : G.fmtText("每通道 {0}", [G.fmt(o.R)]));
+  T(j.pass ? "保留这次结果，或者再试一次。" : "调整上样方案再试一次。", x + 10, y + 57, C.fog, { f: 'md' });
+  if (G.button('retry', x + 10, y + 72, 70, 14, "再试一次", { focus: rsel === 0 || !j.pass })) retry();
+  if (j.pass && G.button('keep', x + w - 104, y + 72, 94, 14, "保留此次结果", { primary: true, focus: rsel === 1 })) keep();
 }
 })();

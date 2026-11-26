@@ -9,36 +9,36 @@ const WALL = 132, W = 560;
 const VERA = { skin: C.skin2, hair: '#3a2f3a', style: 'long', coat: '#7a2f45', shirt: '#e8d9a8', pants: '#2b2430', shoes: C.ink };
 
 const ITEMS = [
-  { id: 'lift', kind: 'lift', x: 44, label: 'GO OUT' },
+  { id: 'lift', kind: 'lift', x: 44, label: "出门" },
   /* nobody is asked for a name: the printer is there for whoever wants one on their badge */
-  { id: 'badge', kind: 'badge', x: 86, label: 'PRINT A BADGE' },
-  { id: 'vera', kind: 'npc', x: 132, label: 'TALK' },
-  { id: 'response', kind: 'parcel', x: 226, label: 'READ THE LABEL' },
-  { id: 'cortex', kind: 'parcel', x: 300, label: 'READ THE LABEL' },
-  { id: 'crates', kind: 'prop', x: 384, label: 'LOOK' },
-  { id: 'dryice', kind: 'prop', x: 448, label: 'TOUCH' },
-  { id: 'slip', kind: 'prop', x: 512, label: 'READ' },
+  { id: 'badge', kind: 'badge', x: 86, label: "打印工牌" },
+  { id: 'vera', kind: 'npc', x: 132, label: "对话" },
+  { id: 'response', kind: 'parcel', x: 226, label: "查看标签" },
+  { id: 'cortex', kind: 'parcel', x: 300, label: "查看标签" },
+  { id: 'crates', kind: 'prop', x: 384, label: "查看" },
+  { id: 'dryice', kind: 'prop', x: 448, label: "触碰" },
+  { id: 'slip', kind: 'prop', x: 512, label: "阅读" },
 ];
 const LINES = {
   /* one box, and then the parcels: the first thing to do comes before anything else is said */
   veraIntro: [
-    () => 'VERA: ' + G.you() + '? Good. I am Vera, and I run this group. Two parcels came in today. Read the labels and take one.',
+    () => G.fmtText("维拉：{0}？很好。我是维拉，这个课题组的负责人。今天刚到了两个包裹，看看标签，挑一个拿走吧。", [G.you()]),
   ],
   crates: [
-    'CRATES: More tissues, still frozen. Lung, gut, a tumour. The delivery note says they will be unpacked soon.',
-    "CRATES: One is labelled 'URGENT'. It has been here the longest.",
-    'CRATES: A crate with no label at all. Everybody is sure it belongs to somebody else.',
+    "货箱：更多冻存组织样本——肺、肠道，还有一份肿瘤。送货单上写着很快就会拆箱。",
+    "货箱：其中一个箱子上贴着“加急”标签。它在这儿放的时间最长。",
+    "货箱：一个完全没贴标签的箱子。每个人都坚信它一定是别人的。",
   ],
   dryice: [
-    'DRY ICE: It smokes quietly. You put a hand near it, as everyone does, once.',
-    'DRY ICE: Minus seventy-eight degrees. The parcels are fine. The courier was less sure.',
+    "干冰：正静静地冒着白烟。你像所有人一样把手凑了过去——仅此一次。",
+    "干冰：零下七十八度。包裹状态完好，就是快递员心里有点发怵。",
   ],
 };
 /* what Vera says when asked: it depends on whether a project has been taken */
 const vera = () => {
   const sc = G.scenario();
-  return [sc ? 'VERA: You took the ' + sc.parcel.toLowerCase() + ' project. The other parcel stays on the pallet. Take it whenever you like: you keep your work on both.'
-    : 'VERA: Two parcels, two projects. Read the labels, and take the one you want to work on.'];
+  return [sc ? G.fmtText("维拉：你选了{0}项目。另一个包裹还留在托盘上，随时想拿都行——两个项目的进度都会各自保留。", [sc.parcel.toLowerCase()])
+    : "维拉：两个包裹，两个项目。看看标签，拿走你想做的那个吧。"];
 };
 
 function take(id, api) {
@@ -47,16 +47,16 @@ function take(id, api) {
     G.setScenario(id); G.state.floor = 'bay'; G.save(); G.sfx('star');
     api.refresh();
     api.say(sc.brief, () => G.go('campus', { from: 'bay' }));
-  }, () => G.toast('THAT DID NOT LOAD. CHECK THE CONNECTION AND TRY AGAIN.', 5));
+  }, () => G.toast("加载失败。请检查网络连接后重试。", 5));
 }
 /* what happens when the player uses something that only this hall has */
 function use(it, api) {
   if (it.kind === 'parcel') {
     const sc = G.SCENARIOS[it.id];
     G.sfx('blip');
-    if (G.profile.scenario === it.id) { api.say(['LABEL: ' + sc.label + ' This one is yours.' + (G.finished(it.id) ? ' It has been reviewed.' : '')], null); return true; }
+    if (G.profile.scenario === it.id) { api.say([G.fmtText("标签：{0} 这个项目归你了。{1}", [sc.label, G.finished(it.id) ? "已完成评审。" : ''])], null); return true; }
     G.track('parcel_read', { parcel: it.id });
-    api.ask('LABEL: ' + sc.label, ['PUT IT BACK', 'TAKE THIS PROJECT'], k => { if (k === 1) take(it.id, api); }, 1);
+    api.ask(G.fmtText("标签：{0}", [sc.label]), ["放回原处", "接下这个项目"], k => { if (k === 1) take(it.id, api); }, 1);
     return true;
   }
   if (it.id === 'vera') { api.say(vera()); return true; }
@@ -65,7 +65,7 @@ function use(it, api) {
     G.sfx('blip');
     /* the sheet, where a request is counted; where nothing is counted, the way to GitHub */
     if (!api.sheet(close => G.requests.sheet('arrivals', close), () => api.found('slip'))) {
-      api.ask('REQUEST SLIP: Missing a tissue, or a kind of project? Ask for it on GitHub, and it joins the queue.', ['NOT NOW', 'OPEN GITHUB'], k => {
+      api.ask("需求单：缺少某种组织或某类项目？在 GitHub 上提一下，它就会加入开发队列。", ["暂不", "打开 GitHub"], k => {
         if (k === 1) G.requests.github();
         api.found('slip');
       }, 1);
@@ -86,14 +86,14 @@ function parcel(it, x, mine, t) {
   /* a project that has been through its review wears a ribbon */
   if (G.finished(it.id)) { R(x + 9, 103, 3, 9, C.coral); R(x + 14, 103, 3, 9, C.coral); G.disc(x + 13, 102, 5, C.coral); G.disc(x + 13, 102, 3, C.amber); R(x + 12, 101, 3, 3, C.paper); }
   if (!G.reduced) for (let i = 0; i < 3; i++) { const u = (t * 0.4 + i / 3) % 1; R(x - 12 + i * 11, 98 - Math.round(u * 12), 2, 1, 'rgba(220,240,255,' + (0.5 - u * 0.5).toFixed(2) + ')'); }
-  const plate = mine ? 'YOUR PROJECT' : sc.parcel, w = Math.ceil(G.tw(plate, 'sm')) + 8;
+  const plate = mine ? "你的项目" : sc.parcel, w = Math.ceil(G.tw(plate, 'sm')) + 8;
   G.panel(x - w / 2, 72, w, 12, { border: mine ? C.mint : sc.col, fill: C.ink }); T(plate, x, 73, mine ? C.mint : C.fog, { a: 'center' });
 }
 function draw(it, x, o) {
   const t = G.t, since = o.since;
   switch (it.id) {
     case 'vera':
-      G.panel(x - 16, 52, 32, 12, { border: C.oil, fill: C.ink }); T('VERA', x, 53, C.oil, { a: 'center' });
+      G.panel(x - 16, 52, 32, 12, { border: C.oil, fill: C.ink }); T("维拉", x, 53, C.oil, { a: 'center' });
       G.person(x, WALL - 1, VERA, { dir: 1, t });
       /* a clipboard, and a pallet truck she is not going to move herself */
       R(x + 14, 122, 22, 3, '#c0504a'); R(x + 33, 106, 2, 18, '#c0504a'); R(x + 30, 104, 8, 3, C.ink); G.disc(x + 17, 128, 3, C.ink); G.disc(x + 31, 128, 3, C.ink);
@@ -120,7 +120,7 @@ function draw(it, x, o) {
     }
     case 'dryice': {
       const puff = since('dryice') < 1.5 ? 2 : 1;
-      R(x - 14, 112, 28, 20, '#16101c'); R(x - 13, 113, 26, 19, '#3f8fb5'); R(x - 13, 113, 26, 3, '#7fc4e0'); R(x - 8, 120, 16, 7, C.paper); T('ICE', x, 120, C.ink, { a: 'center' });
+      R(x - 14, 112, 28, 20, '#16101c'); R(x - 13, 113, 26, 19, '#3f8fb5'); R(x - 13, 113, 26, 3, '#7fc4e0'); R(x - 8, 120, 16, 7, C.paper); T("干冰", x, 120, C.ink, { a: 'center' });
       if (!G.reduced) for (let i = 0; i < 5 * puff; i++) { const u = (t * 0.35 + i / (5 * puff)) % 1; R(x - 12 + (i * 7) % 24, 112 - Math.round(u * 22), 3, 2, 'rgba(220,240,255,' + (0.55 - u * 0.55).toFixed(2) + ')'); }
       return true;
     }
@@ -129,7 +129,7 @@ function draw(it, x, o) {
       R(x - 12, 62 - fl, 24, 32, '#3a2a1c'); R(x - 10, 66 - fl, 20, 26, C.paper); R(x - 4, 60 - fl, 8, 5, '#8f8a7c');
       for (let i = 0; i < 4; i++) R(x - 7, 70 + i * 5 - fl, 14 - (i * 3) % 5, 1, C.steel);
       R(x + 14, 70, 1, 14, C.ink); R(x + 13, 84, 3, 5, C.amber);
-      T('REQUESTS', x, 96, C.steel, { a: 'center' });
+      T("需求", x, 96, C.steel, { a: 'center' });
       return true;
     }
   }
@@ -144,13 +144,13 @@ function room(cx) {
 function book(found, total) {
   const sc = G.scenario();
   G.book.show({
-    floor: 'Arrivals', room: 'Choose a project', file: 'js/scenarios.js', fileText: 'add a project', fileTail: ' yourself.',
-    aim: sc ? 'Your project: ' + sc.title.charAt(0) + sc.title.slice(1).toLowerCase() : 'Read the labels on the two parcels, and take one.',
-    goals: [{ id: 'pick', text: 'Take a parcel: it decides what the project needs' }, { id: 'e', text: 'Poke around: ' + found + ' of ' + total + ' things found' }],
+    floor: "到达大厅", room: "选择项目", file: 'js/scenarios.js', fileText: "添加一个项目", fileTail: "，亲自参与。",
+    aim: sc ? G.fmtText("你的项目：{0}{1}", [sc.title.charAt(0), sc.title.slice(1).toLowerCase()]) : "查看两个包裹上的标签，选一个带走。",
+    goals: [{ id: 'pick', text: "挑选一个包裹：它将决定后续需要哪些分析步骤" }, { id: 'e', text: G.fmtText("四处逛逛：已发现 {0} / {1} 处彩蛋", [found, total]) }],
     notes: [
-      { id: 'y-why', open: true, html: 'Nobody runs every analysis. What you do depends on the question and on the samples you have. So the project comes first, and it sets the stages.' },
-      { id: 'y-same', open: true, html: 'Every project starts the same way, because the data is made the same way: cells into droplets, droplets into counts, counts into a map. After that the road depends on the question.' },
-      { id: 'y-two', open: true, html: 'There are two projects for now: one on immune cells in blood, one on the developing brain. To ask for another tissue or another kind of project, <a href="' + G.REPO + '/issues/new" target="_blank" rel="noopener">open an issue on GitHub</a>.' },
+      { id: 'y-why', open: true, html: "没人会把所有分析流程从头到尾全跑一遍。该做什么，取决于你的科学问题和手头拥有的样本。因此项目先行，由它来决定接下来要走哪些阶段。" },
+      { id: 'y-same', open: true, html: "每个项目的起点都一样，因为数据的生成方式如出一辙：细胞进入液滴，液滴变成表达计数，计数绘成细胞图谱。再往后该走哪条路，就要看你的科学问题了。" },
+      { id: 'y-two', open: true, html: G.fmtText("目前共有两个项目：一个研究血液中的免疫细胞，另一个研究发育中的大脑。如果想提议其他组织或其他类型的项目，欢迎<a href=\"{0}/issues/new\" target=\"_blank\" rel=\"noopener\">在 GitHub 上提交 Issue</a>。", [G.REPO]) },
     ],
     term: null,
   });

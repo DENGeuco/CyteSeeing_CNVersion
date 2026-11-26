@@ -39,11 +39,10 @@ function lights() { G.book.goal('whole', whole(w)); G.book.goal('rare', rareOK(w
 
 function verdict() {
   const n = broken(w);
-  if (res.pass) return 'Every cell type holds together' + (lostRare ? '. The rare cells were already lost at the gene picker.' : ', and the rare cells stay with each other.') +
-    ' Rule of thumb: a group much smaller than the number of neighbours is hard to keep separate.';
-  if (n) return 'Too few neighbours. ' + (n === 1 ? 'One cell type has' : n + ' cell types have') + ' broken into pieces. The yellow cells are cut off from their own type.';
-  if (!rareOK(w)) return 'Too many. There are only 8 rare cells, so with ' + k + ' neighbours each they must link to other cell types: the red links.';
-  return 'Too many neighbours. Cells are now linked across cell types.';
+  if (res.pass) return G.fmtText("每种细胞类型都凝聚完整{0}经验法则：细胞数远小于近邻数的群体很难保持独立。", [lostRare ? "。稀有细胞在基因筛选器那一步就已丢失。" : "，而且这 8 个稀有细胞也聚在一起。"]);
+  if (n) return G.fmtText("近邻数太少。{0}碎成了几块。黄色细胞已经和同类断开了连接。", [n === 1 ? "有 1 种细胞类型" : G.fmtText("有 {0} 种细胞类型", [n])]);
+  if (!rareOK(w)) return G.fmtText("近邻数太多。稀有细胞一共只有 8 个，每个细胞硬要连 {0} 个近邻，就只能连到其他细胞类型上——也就是图中的红线。", [k]);
+  return "近邻数太多了。细胞现在跨类型连到了一起。";
 }
 
 function sync() {
@@ -57,31 +56,31 @@ function showBook() {
   const num = id => '<input class="p" data-p="kk" id="k-' + id + '" type="number" step="1" min="1" max="' + KMAX + '" inputmode="numeric" aria-label="neighbours per cell">';
   const d = '<span class="p" data-b="kdims"></span>';
   G.book.show({
-    floor: 'The Cloud · Station 2-4', room: 'Neighbours', aim: 'Link every cell to its nearest neighbours, using a number of neighbours that keeps every cell type intact.',
+    floor: "点云楼 · 2-4 站", room: "近邻站", aim: "将每个细胞连接到它的最近邻，并选择合适的近邻数，让每种细胞类型都保持完整。",
     codeFirst: true, file: 'js/stages/map/knn.js',
     goals: [
-      { id: 'whole', text: 'Every cell type stays in one piece' },
-      { id: 'rare', text: 'The 8 rare cells link mostly to each other' },
+      { id: 'whole', text: "每种细胞类型都保持完整不碎裂" },
+      { id: 'rare', text: "这 8 个稀有细胞主要彼此相连" },
     ],
     notes: [
-      { id: 'k-what', open: true, html: 'Each cell is linked to its <b>k nearest neighbours</b>, measured across the principal components you kept. The links form the <b>neighbour graph</b>. Clustering and UMAP are both computed from a neighbour graph, not from the genes.' },
-      { id: 'k-few', html: 'With too few neighbours the graph is sparse and noisy. One cell type can split into pieces, which later look like separate clusters.' },
-      { id: 'k-many', html: 'With too many neighbours, small populations are absorbed. A group with fewer cells than k cannot fill its neighbour lists with its own type. As a rule of thumb, keep k below the size of the smallest population you care about.' },
-      { id: 'k-real', html: 'The defaults are <b>15</b> in Scanpy, 20 in Seurat and 11 in CyteArc, and larger data sets can take more. This toy data has 174 cells, so the right numbers are smaller. Many tools also weight each link by how many neighbours the two cells share.' },
+      { id: 'k-what', open: true, html: "基于你保留的主成分计算距离，每个细胞会连接到它的 <b>k 个最近邻</b>，这些连边构成<b>近邻图</b>。聚类和 UMAP 都是基于近邻图计算的，而不是直接基于基因矩阵。" },
+      { id: 'k-few', html: "近邻数过少时，近邻图会过于稀疏且噪声偏大。同一种细胞类型可能会碎裂成几块，之后看起来就像几个独立的细胞簇。" },
+      { id: 'k-many', html: "近邻数过多时，小细胞群会被大群吞并。如果一个群体的细胞数少于 k，它的近邻列表就不可能全由同类细胞填满。按经验法则，k 值应小于你所关注的最小细胞群的规模。" },
+      { id: 'k-real', html: "默认值在 Scanpy 中是 <b>15</b>，在 Seurat 中是 20，在 CyteArc 中是 11；更大的数据集可以取更大的值。这个示例数据集只有 174 个细胞，因此合适的值更小。许多工具还会根据两个细胞共享的近邻数量为每条连边赋权。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'The <b>highlighted value</b> is the number of neighbours. It is live. The other number is the principal components you kept at the Rotator.',
+      title: "用代码完成同一步",
+      intro: "<b>高亮显示的数值</b>即近邻数，会随你的操作实时更新。另一个数字是你在旋转仪中保留的主成分数。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># the neighbour graph, on the components</span>\n' +
           'sc.pp.<span class="k">neighbors</span>(\n    adata,\n    n_neighbors=' + num('sc') + ',\n    n_pcs=' + d + ',\n)</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           '<span class="c"># k nearest neighbours, then each link is\n# weighted by the neighbours two cells share</span>\n' +
           'obj &lt;- <span class="k">FindNeighbors</span>(obj,\n    dims = 1:' + d + ',\n    k.param = ' + num('se') + ')</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># an index over the components, then a query</span>\n' +
           'ann = ds.graph.<span class="k">ann_index</span>(pca)\n' +
           'neighbors = ds.graph.<span class="k">neighbors</span>(ann, k=' + num('ca') + ')\n\n' +
@@ -107,7 +106,7 @@ function keep() {
   s.cloud = Object.assign({}, s.cloud, { k });
   s.rooms.knn = { done: true, stars: Math.max(s.rooms.knn.stars, res.stars) };
   G.save();
-  G.go('corridor', { from: 'knn', toast: 'NEIGHBOUR GRAPH BUILT: ' + k + ' NEIGHBOURS PER CELL' });
+  G.go('corridor', { from: 'knn', toast: G.fmtText("近邻图已构建：每个细胞 {0} 个近邻", [k]) });
 }
 
 G.scenes.knn = {
@@ -116,9 +115,9 @@ G.scenes.knn = {
     build();
     k = 15; w = web(k); fi = 0; focus = reps[0]; locks = 0; res = null; rsel = 0; lastSync = null; pulse = -9;
     beats = new G.Beats([
-      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'Every cell is linked to its nearest neighbours, across all ' + dims + ' components. The links form the neighbour graph.' },
-      { spot: [SX, 14, SW, 114], say: 'Clustering and UMAP are both built on this graph. The pink dots are the 8 rare cells. This panel watches them.' },
-      { spot: [0, 130, VW, 50], say: 'Choose how many neighbours each cell gets. Keep every cell type in one piece and the rare cells together. Then press LOCK.' },
+      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: G.fmtText("每个细胞都会基于全部 {0} 个主成分连接到它的最近邻，这些连边共同构成近邻图。", [dims]) },
+      { spot: [SX, 14, SW, 114], say: "聚类和 UMAP 都建立在这张图上。粉色圆点就是那 8 个稀有细胞，这个面板专门盯着它们。" },
+      { spot: [0, 130, VW, 50], say: "选择每个细胞连接的近邻数。确保每种细胞类型保持完整不碎裂，同时让稀有细胞聚在一起，然后点击“锁定”。" },
     ]);
     phase = G.state.tries.knn > 0 ? 'set' : 'intro';
     showBook(); sync(); lights();
@@ -146,19 +145,19 @@ G.scenes.knn = {
   draw() {
     R(0, 0, VW, VH, '#0b1122');
     drawWeb(); drawSide();
-    G.roomHeader('2-4  NEIGHBOURS', C.mint, true);
+    G.roomHeader("2-4 近邻站", C.mint, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, verdict(), res.pass, rsel, 'CHANGE THE NUMBER', 'KEEP THIS GRAPH');
+      const act = G.resultDraw(y0, verdict(), res.pass, rsel, "更改近邻数", "保留此近邻图");
       if (act === 'keep') keep(); else if (act === 'retry') retry();
       return;
     }
     G.strip(y0);
-    T('NEIGHBOURS PER CELL', 14, y0 + 7, C.white);
+    T("每个细胞的近邻数", 14, y0 + 7, C.white);
     const v = G.slider('kk', 14, y0 + 26, 190, k, 1, KMAX, 1, { focus: true, c: C.mint });
     if (v !== k) setK(v);
     T(String(k), 204, y0 + 3, C.mint, { a: 'right', f: 'lg' });
-    if (G.button('lock', 250, y0 + 8, 62, 28, 'LOCK', { primary: true })) lock();
+    if (G.button('lock', 250, y0 + 8, 62, 28, "锁定", { primary: true })) lock();
     if (phase === 'set' && good(w)) G.cue(281, y0 + 7, true);
     if (phase === 'intro') beats.draw();
   },
@@ -186,40 +185,40 @@ function drawWeb() {
   if (!shown) { G.ring(pos[focus][0], pos[focus][1], 4, C.white); R(pos[focus][0] - 1, pos[focus][1] - 1, 3, 3, C.white); }
   /* the key */
   if (shown) return;
-  R(PX + 4, PY + 5, 3, 3, C.pink); T('8 RARE CELLS', PX + 10, PY + 3, C.pink);
-  R(PX + 4, PY + 14, 3, 3, C.amber); T('CUT OFF FROM ITS TYPE', PX + 10, PY + 12, w.loose.some(v => v) ? C.amber : '#4a5a85');
-  G.ring(PX + 5, PY + 25, 2, C.white); T('ONE CELL AND ITS NEIGHBOURS', PX + 10, PY + 21, C.fog);
-  R(PX + 3, PY + PH - 7, 5, 1, '#c04a52'); T('RARE CELL LINKED TO OTHER TYPE', PX + 10, PY + PH - 10, '#c04a52');
+  R(PX + 4, PY + 5, 3, 3, C.pink); T("8 个稀有细胞", PX + 10, PY + 3, C.pink);
+  R(PX + 4, PY + 14, 3, 3, C.amber); T("与同类断开连接", PX + 10, PY + 12, w.loose.some(v => v) ? C.amber : '#4a5a85');
+  G.ring(PX + 5, PY + 25, 2, C.white); T("单个细胞及其近邻", PX + 10, PY + 21, C.fog);
+  R(PX + 3, PY + PH - 7, 5, 1, '#c04a52'); T("稀有细胞连向其他类型", PX + 10, PY + PH - 10, '#c04a52');
 }
 
 function drawSide() {
   const x = SX, wd = SW, cl = G.cloud;
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
   if (phase === 'result') {
-    T('LINKS TO THE SAME', x + 6, 18, C.mist); T('CELL TYPE', x + 6, 27, C.mist);
+    T("同细胞类型", x + 6, 18, C.mist); T("连边占比", x + 6, 27, C.mist);
     cl.TYPES.forEach((t, i) => {
       const y = 39 + i * 10, v = w.own[i], ok = i === 4 ? rareOK(w) : v >= best - 0.05;
-      R(x + 6, y + 2, 4, 4, t.col); T(i === 4 ? 'RARE CELLS' : t.name, x + 13, y, C.fog);
-      T(i === 4 && lostRare ? 'LOST AT 2-2' : Math.floor(v * 100) + '%', x + wd - 6, y, i === 4 && lostRare ? C.steel : ok ? C.mint : C.coral, { a: 'right' });
+      R(x + 6, y + 2, 4, 4, t.col); T(i === 4 ? "稀有细胞" : t.name, x + 13, y, C.fog);
+      T(i === 4 && lostRare ? "已在 2-2 站丢失" : Math.floor(v * 100) + '%', x + wd - 6, y, i === 4 && lostRare ? C.steel : ok ? C.mint : C.coral, { a: 'right' });
     });
     R(x + 5, 91, wd - 10, 1, C.slate);
     const br = broken(w);
-    T('TYPES IN PIECES', x + 6, 96, C.fog); T(br ? String(br) : 'NONE', x + wd - 6, 96, br ? C.coral : C.mint, { a: 'right' });
-    if (res.pass) { G.stars(x + 6, 112, res.stars); T(locks + (locks === 1 ? ' TRY' : ' TRIES'), x + wd - 6, 112, C.steel, { a: 'right' }); }
+    T("碎裂的细胞类型", x + 6, 96, C.fog); T(br ? String(br) : "无", x + wd - 6, 96, br ? C.coral : C.mint, { a: 'right' });
+    if (res.pass) { G.stars(x + 6, 112, res.stars); T(locks + (locks === 1 ? " 次尝试" : " 次尝试"), x + wd - 6, 112, C.steel, { a: 'right' }); }
     return;
   }
-  T('NEIGHBOUR GRAPH', x + 6, 18, C.mist); T(w.links.length + ' LINKS', x + 6, 27, C.steel);
+  T("近邻图", x + 6, 18, C.mist); T(G.fmtText("{0} 条连边", [w.links.length]), x + 6, 27, C.steel);
   R(x + 5, 38, wd - 10, 1, C.slate);
   const br = broken(w);
-  T('CELL TYPES IN PIECES', x + 6, 42, C.fog);
-  T(br ? br + ' OF 5' : 'NONE', x + 6, 52, br ? C.coral : C.mint, { f: 'smb' }); T('AIM: NONE', x + wd - 6, 52, C.steel, { a: 'right' });
+  T("碎裂的细胞类型", x + 6, 42, C.fog);
+  T(br ? G.fmtText("{0} / 5", [br]) : "无", x + 6, 52, br ? C.coral : C.mint, { f: 'smb' }); T("目标：无", x + wd - 6, 52, C.steel, { a: 'right' });
   R(x + 5, 64, wd - 10, 1, C.slate);
   const ok = rareOK(w), col = lostRare ? C.steel : ok ? C.mint : C.coral;
-  T('RARE-CELL LINKS TO', x + 6, 68, C.fog); T('OTHER RARE CELLS', x + 6, 77, C.fog);
+  T("稀有细胞连向", x + 6, 68, C.fog); T("其他稀有细胞", x + 6, 77, C.fog);
   R(x + 6, 90, wd - 48, 3, C.slate); R(x + 6, 90, Math.round((wd - 48) * w.own[4]), 3, col);
   T(Math.round(w.own[4] * 100) + '%', x + wd - 6, 86, col, { a: 'right', f: 'smb' });
-  T(lostRare ? 'LOST AT STATION 2-2' : 'AIM: 75% OR MORE', x + 6, 96, C.steel);
+  T(lostRare ? "已在 2-2 站丢失" : "目标：75% 及以上", x + 6, 96, C.steel);
   R(x + 5, 107, wd - 10, 1, C.slate);
-  T(G.kt('UP, DOWN: OTHER CELL', 'TAP A CELL TO FOLLOW'), x + 6, 113, C.steel);
+  T(G.kt("上下键：切换细胞", "点击细胞追踪"), x + 6, 113, C.steel);
 }
 })();

@@ -54,16 +54,16 @@ function arrived() {
   stops++; G.sfx('bad'); lights();
   /* why it stopped: said once for each kind of gap */
   const apart = a === L().APART || b === L().APART, near = L().nearest(a) === b || L().nearest(b) === a, lines = [];
-  if (near && !said.near) { said.near = true; lines.push('They sit side by side on the map, and the wagon stopped. A map puts islands where it has room. Only links join them.'); }
+  if (near && !said.near) { said.near = true; lines.push("它们在地图上明明挨着，测试车厢却停了下来。地图只是见缝插针地安放岛屿，真正把它们连在一起的只有近邻连接。"); }
   if (apart && !said.apart) { said.apart = true; lines.push(W.apart); G.book.unlock('k-apart'); }
-  if (!apart && !near && !said.far) { said.far = true; lines.push('No cell of one island has a neighbour in the other. The way between them leads through a third.'); }
+  if (!apart && !near && !said.far) { said.far = true; lines.push("这两座岛的细胞彼此没有近邻。连通它们的路，必须绕道第三座岛。"); }
   if (lines.length) say(lines);
 }
 function finish() {
   held = -1;
   G.state.tries.track++; G.save();
-  if (missing().length) { early++; slips++; G.sfx('bad'); lights(); say(['Not yet. An island that the cells link to the line still has no track to it.']); return; }
-  if (!tested(L().APART)) { G.sfx('bad'); say(['One island has had no wagon at all. Whether it is on the line is still a guess. Send one to it.']); return; }
+  if (missing().length) { early++; slips++; G.sfx('bad'); lights(); say(["还差一点。有一座在近邻图中与线路相连的岛屿，还没铺上通往它的轨道。"]); return; }
+  if (!tested(L().APART)) { G.sfx('bad'); say(["还有一座岛连一节测试车厢都没派去过。它到底在不在线路上现在还只是猜测——派一节过去测测。"]); return; }
   res = { stars: wasted() <= FREE ? 3 : wasted() <= FREE + 2 ? 2 : 1 }; phase = 'result'; rsel = 1; onDone = false;
   ['k-map', 'k-apart', 'k-part', 'k-toy'].forEach(n => G.book.unlock(n)); lights(); G.sfx('star');
 }
@@ -81,25 +81,25 @@ function restart() { slips = 0; res = null; build(); phase = 'play'; lights(); }
 
 function showBook() {
   G.book.show({
-    floor: 'The Marshalling Yard · Station 5-2', room: 'The track', aim: 'Lay track between the islands that the cells join, and nowhere else.',
+    floor: "编组站 · 5-2 站", room: "轨道", aim: "只在细胞真正相连的岛屿之间铺设轨道，其余地方一概不铺。",
     file: 'js/stages/order/track.js',
     goals: [
-      { id: 'line', text: 'Track joins every island that the cells link' },
-      { id: 'few', text: 'No more than ' + FREE + ' test wagons stop at a gap' },
+      { id: 'line', text: "轨道已连接所有存在细胞近邻连接的岛屿" },
+      { id: 'few', text: G.fmtText("在断口处停下的测试车厢不超过 {0} 节", [FREE]) },
     ],
     notes: [
-      { id: 'k-any', open: true, html: 'A pseudotime can be worked out for every cell the graph reaches, and a curve can be drawn through any clusters. Neither shows that cells of one kind become cells of another. A trajectory needs a <b>continuum</b>: cells at every point in between.' },
-      { id: 'k-paga', open: true, html: '<b>PAGA</b> tests that cluster by cluster. It counts the links of the neighbour graph that run between two clusters, and divides by the number expected if every cell\'s neighbours were picked at random. Cells keep most of their links inside their own cluster, so even two joined clusters score well below 1, and two unjoined ones score near 0. Where to draw the line between is left to you.' },
-      { id: 'k-map', html: 'The map is drawn from the same graph, but the space between its islands means little, as the Cloud\'s map table showed. Read connections from the graph, not from the picture.' },
+      { id: 'k-any', open: true, html: "近邻图所能触及的每个细胞都可以算出拟时序，穿过任意几个细胞簇也都能强行画出一根曲线。但这都不能证明一种细胞会变成另一种细胞。真正的发育轨迹需要存在<b>连续过渡</b>：中间的每一个阶段都要有细胞衔接。" },
+      { id: 'k-paga', open: true, html: "<b>PAGA</b> 逐对检验细胞簇之间的连通性。它统计近邻图中跨接两个细胞簇的边数，再除以在随机抽取邻居的假设下期望得到的边数。由于细胞的大多数近邻都落在自身簇内，即便两个真正相连的细胞簇，其连通度得分也远低于 1；而互不相连的两个簇得分接近 0。至于阈值划在哪里，则交给你来定夺。" },
+      { id: 'k-map', html: "这张二维地图虽然源自同一个近邻图，但正如点云楼制图台所展示的，岛屿之间的图面间距几乎没有意义。判断连通性必须看近邻图，而不是看画面。" },
       { id: 'k-apart', html: W.born },
-      { id: 'k-part', html: 'Other tools make the same kind of test. Monocle 3 splits the cells into <b>partitions</b> and learns a separate graph in each. Slingshot can leave a cluster that lies too far from the others out of its tree (the argument omega).' },
-      { id: 'k-toy', html: 'In this game the islands are the cell types as they were generated, every cell points at its 10 nearest cells, and a wagon crosses when the links between two islands come to at least ' + L().pc(L().MARK) + ' of the random count. Scanpy draws PAGA links above 1% unless told otherwise.' },
+      { id: 'k-part', html: "其他工具也会做类似的检验。Monocle 3 会将细胞划分为若干<b>分区</b>，并在每个分区内分别学习主图；Slingshot 则可以通过参数 omega，把与其他细胞簇相距过远的簇排除在轨迹树之外。" },
+      { id: 'k-toy', html: G.fmtText("在本游戏中，每座岛对应数据生成时设定的细胞类型，每个细胞连向其最近的 10 个细胞；当两座岛之间的连接数至少达到随机期望的 {0} 时，测试车厢即可通过。在默认设置下，Scanpy 会绘制连通度超过 1% 的 PAGA 连线。", [L().pc(L().MARK)]) },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'Count the links between clusters <b>before</b> a line is drawn through them.',
+      title: "用代码完成同一步",
+      intro: "在绘制轨迹<b>之前</b>，先统计细胞簇之间的连接数。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           'sc.pp.<span class="k">neighbors</span>(adata, n_pcs=10)\n' +
           'sc.tl.<span class="k">paga</span>(adata, groups=<span class="s">"' + W.groups + '"</span>)\n\n' +
@@ -107,20 +107,20 @@ function showBook() {
           'adata.uns[<span class="s">"paga"</span>][<span class="s">"connectivities"</span>]\n\n' +
           '<span class="c"># the clusters as islands, joined where\n# that share passes a threshold</span>\n' +
           'sc.pl.<span class="k">paga</span>(adata, threshold=<span class="p">' + L().MARK + '</span>)</pre>' },
-        { id: 'mo', label: 'R · Monocle 3', html:
+        { id: 'mo', label: "R · Monocle 3", html:
           '<pre class="code"><span class="k">library</span>(monocle3)\n' +
           '<span class="c"># clusters, and the groups of clusters\n# that are joined: partitions</span>\n' +
           'cds &lt;- <span class="k">cluster_cells</span>(cds,\n    partition_qval = 0.05)\n' +
           '<span class="k">table</span>(<span class="k">partitions</span>(cds))\n\n' +
           '<span class="c"># one graph per partition: no line is\n# drawn from one to another</span>\n' +
           'cds &lt;- <span class="k">learn_graph</span>(cds,\n    use_partition = TRUE)</pre>' },
-        { id: 'sl', label: 'R · Slingshot', html:
+        { id: 'sl', label: "R · Slingshot", html:
           '<pre class="code"><span class="k">library</span>(slingshot)\n' +
           '<span class="c"># omega: a cluster further from the\n# rest than this allows starts a tree\n# of its own</span>\n' +
           'sce &lt;- <span class="k">slingshot</span>(sce,\n    clusterLabels = <span class="s">"' + W.groups + '"</span>,\n    reducedDim = <span class="s">"PCA"</span>,\n    start.clus = <span class="s">"' + G.sys.order.turntable.label + '"</span>,\n    omega = TRUE)\n' +
           '<span class="c"># which clusters each lineage runs through</span>\n' +
           '<span class="k">slingLineages</span>(sce)</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># pseudotime is scored on one connected\n# part of the graph. Cells outside it\n# are marked, not numbered.</span>\n' +
           '<span class="c"># graph, labels: as at the turntable</span>\n' +
           'pt = ds.trajectory.<span class="k">pseudotime</span>(\n    graph,\n    source_sink=labels,\n    sources=[<span class="s">"' + G.sys.order.turntable.label + '"</span>],\n    sinks=[<span class="s">"' + G.sys.order.turntable.sink + '"</span>],\n    component_policy=<span class="s">"sources"</span>,\n)\n' +
@@ -142,9 +142,9 @@ G.scenes.track = {
     phase = 'load'; load = 0; slips = 0; res = null; rsel = 0; tip = null; anim = null; last = null;
     W = G.sys.order.track;
     beats = new G.Beats([
-      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'The same map, drawn as islands: one for each kind of cell. Four of them were the band. Two more lie beside it.' },
-      { spot: [SX, 14, SW, 114], say: 'Lay track between two islands, and a test wagon counts the cells of one that have neighbours in the other.' },
-      { say: 'It crosses where the links are many, and stops at a gap. Join every island the cells link, and waste few wagons.' },
+      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: "还是同一张地图，现在画成了一座座岛屿，每种细胞占一座。其中四座构成了刚才那条细胞带，旁边还靠着另外两座。" },
+      { spot: [SX, 14, SW, 114], say: "在两座岛之间铺上轨道，测试车厢就会驶出，清点其中一座岛上有多少细胞在另一座岛里拥有近邻。" },
+      { say: "连接充足的地方车厢就能顺利通过，遇到断口则会停下。把细胞真正相连的每座岛都接起来，尽量少浪费测试车厢。" },
     ]);
     showBook();
   },
@@ -163,22 +163,22 @@ G.scenes.track = {
   },
   draw() {
     R(0, 0, VW, VH, '#0f1118');
-    if (phase === 'load') { G.roomHeader('5-2  THE TRACK', C.mint, true); T('SURVEYING THE ISLANDS...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("5-2 轨道", C.mint, true); T("正在勘测岛屿……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     drawMap(); drawSide();
-    G.roomHeader('5-2  THE TRACK', C.mint, true);
+    G.roomHeader("5-2 轨道", C.mint, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act2 = G.resultDraw(y0, 'An order can be worked out between any two islands. A line runs only where the cells of one lead on to the cells of the next.', true, rsel, 'START AGAIN', 'KEEP THE LINE');
+      const act2 = G.resultDraw(y0, "任意两座岛之间都能硬算出一个先后顺序；但只有当一座岛的细胞真正过渡到下一座岛时，轨迹才算成立。", true, rsel, "重新开始", "保留此线路");
       if (act2 === 'keep') keep(); else if (act2 === 'retry') restart();
-      G.stars(250, y0 + 7, res.stars); T(stops + (stops === 1 ? ' GAP' : ' GAPS'), 310, y0 + 18, C.steel, { a: 'right' });
+      G.stars(250, y0 + 7, res.stars); T(stops + (stops === 1 ? " 处断口" : " 处断口"), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }
     G.strip(y0);
     const live = phase === 'play' && !tip && !anim;
-    T('TRACK LAID', 10, y0 + 5, C.fog); T(String(laid.filter(q => q.holds).length), 10, y0 + 14, C.white, { f: 'lg' });
-    T(G.kt('ARROWS: ISLAND', 'TAP AN ISLAND,'), 10, y0 + 31, C.steel); T(G.kt('SPACE: TRACK', 'THEN ANOTHER'), 10, y0 + 40, C.steel);
-    if (G.button('lay', 92, y0 + 8, 108, 28, held < 0 ? 'START TRACK HERE' : 'SEND THE WAGON', { primary: true, focus: live && !onDone }) && live) { onDone = false; act(); }
-    if (G.button('done', 208, y0 + 8, 104, 28, 'LINE COMPLETE', { focus: live && onDone }) && live) finish();
+    T("已铺轨道", 10, y0 + 5, C.fog); T(String(laid.filter(q => q.holds).length), 10, y0 + 14, C.white, { f: 'lg' });
+    T(G.kt("方向键：选岛", "先点一座岛，"), 10, y0 + 31, C.steel); T(G.kt("空格：铺轨", "再点另一座"), 10, y0 + 40, C.steel);
+    if (G.button('lay', 92, y0 + 8, 108, 28, held < 0 ? "从这里铺轨" : "派出测试车厢", { primary: true, focus: live && !onDone }) && live) { onDone = false; act(); }
+    if (G.button('done', 208, y0 + 8, 104, 28, "线路完工", { focus: live && onDone }) && live) finish();
     if (live && !missing().length && tested(L().APART) && !onDone) G.cue(260, y0 + 7, true);
     if (phase === 'intro') beats.draw();
     if (tip) tip.draw();
@@ -227,21 +227,21 @@ function drawMap() {
 function drawSide() {
   const x = SX, wd = SW, q = anim || last, f = anim ? Math.min(1, anim.t / (ROLL * 0.8)) : 1;
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
-  T('TEST WAGON', x + 6, 17, C.mist);
-  if (!q) { T('NOT SENT YET', x + 6, 30, C.steel); }
+  T("测试车厢", x + 6, 17, C.mist);
+  if (!q) { T("尚未派出", x + 6, 30, C.steel); }
   else {
     R(x + 6, 31, 5, 5, COLS[q.a]); T(ST[q.a].short, x + 14, 29, C.white); R(x + 6, 41, 5, 5, COLS[q.b]); T(ST[q.b].short, x + 14, 39, C.white);
     const links = Math.round(q.res.links * f), done = !anim || anim.t >= ROLL;
-    T('LINKS FOUND', x + 6, 53, C.fog); T(String(links), x + wd - 6, 50, C.white, { a: 'right', f: 'lg' });
-    T('IF DRAWN AT RANDOM', x + 6, 68, C.fog); T(String(Math.round(q.res.chance)), x + wd - 6, 77, C.steel, { a: 'right', f: 'smb' });
+    T("实测连接数", x + 6, 53, C.fog); T(String(links), x + wd - 6, 50, C.white, { a: 'right', f: 'lg' });
+    T("随机期望数", x + 6, 68, C.fog); T(String(Math.round(q.res.chance)), x + wd - 6, 77, C.steel, { a: 'right', f: 'smb' });
     /* the links as a share of the random count, on a scale that ends at 60%, with the mark a wagon needs */
     const w = wd - 12, v = Math.min(1, q.res.ratio * f / 0.6);
     R(x + 6, 90, w, 5, C.slate); R(x + 6, 90, Math.round(w * v), 5, q.res.holds ? C.mint : C.coral); R(x + 6 + Math.round(w * L().MARK / 0.6), 87, 2, 11, C.white);
-    T(L().pc(q.res.ratio * f) + ' OF RANDOM', x + 6, 99, C.fog);
-    if (done) T(q.res.holds ? 'CROSSED' : 'GAP', x + wd - 6, 17, q.res.holds ? C.mint : C.coral, { a: 'right', f: 'smb' });
+    T(G.fmtText("随机期望的 {0}", [L().pc(q.res.ratio * f)]), x + 6, 99, C.fog);
+    if (done) T(q.res.holds ? "已通过" : "断口", x + wd - 6, 17, q.res.holds ? C.mint : C.coral, { a: 'right', f: 'smb' });
   }
   R(x + 5, 110, wd - 10, 1, C.slate);
-  T('GAPS', x + 6, 115, C.fog); for (let i = 0; i < Math.min(9, Math.max(FREE, stops)); i++) R(x + 36 + i * 9, 116, 7, 6, i < stops ? (i < FREE ? C.amber : C.coral) : C.slate);
-  if (phase === 'result') T(sent + ' WAGONS', x + wd - 6, 115, C.steel, { a: 'right' });
+  T("断口", x + 6, 115, C.fog); for (let i = 0; i < Math.min(9, Math.max(FREE, stops)); i++) R(x + 36 + i * 9, 116, 7, 6, i < stops ? (i < FREE ? C.amber : C.coral) : C.slate);
+  if (phase === 'result') T(G.fmtText("{0} 节车厢", [sent]), x + wd - 6, 115, C.steel, { a: 'right' });
 }
 })();

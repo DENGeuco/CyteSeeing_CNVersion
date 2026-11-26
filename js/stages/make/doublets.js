@@ -15,17 +15,17 @@ const CL = [
 const NAMES = [[12, 18, 'left'], [186, 18, 'right'], [186, 116, 'right'], [12, 116, 'left']];
 
 const INTRO = [
-  { spot: [EX - 1, EY - 1, EW + 2, EH + 2], say: 'The doublets from room 1-1 are still in here. On this map, similar cells sit together.' },
-  { spot: [EX - 1, EY - 1, EW + 2, EH + 2], say: 'A doublet of two cell types carries both sets of genes. So it lands between two groups.' },
-  { spot: [0, 130, VW, 50], say: 'To find them, make artificial doublets from random pairs of cells, and see where they land.' },
+  { spot: [EX - 1, EY - 1, EW + 2, EH + 2], say: "你在 1-1 室带进来的双细胞还藏在里面。在这张图上，相似的细胞会聚在一起。" },
+  { spot: [EX - 1, EY - 1, EW + 2, EH + 2], say: "由两种不同细胞类型混成的双细胞，会同时带着两套基因，所以往往落在两群细胞之间。" },
+  { spot: [0, 130, VW, 50], say: "想把它们揪出来，就随机挑成对细胞合成人工双细胞，再看看它们落在什么位置。" },
 ];
-const SCORE = 'Each cell now has a score: the share of its neighbours that are artificial. Set the cut-off so it takes the cells between groups. Then press REMOVE.';
+const SCORE = "现在每个细胞都有了一个双细胞得分：也就是它周围近邻里人工双细胞所占的比例。调好阈值，把落在细胞群之间的细胞挑出来，然后点击“移除”。";
 function verdict() {
-  if (res.stars === 3) return res.missed ? 'The doublets between cell types are out, and no real cells went with them. The ' + res.missed + ' still in are mostly two cells of the same type. Nobody can find those.'
-    : 'Every doublet this method can find is out, and no real cells went with them.';
-  if (!res.okF) return res.tr ? 'You removed real cells. Some were in transition between two cell types. They sit between groups too, but they are not doublets. Raise the cut-off.'
-    : 'The cut-off is too low. You removed real cells from inside healthy groups. Raise it.';
-  return 'The cut-off is too high. Doublets are still in, and could later pass for a new cell type. Lower it.';
+  if (res.stars === 3) return res.missed ? G.fmtText("跨类型的双细胞已经清除干净，也没误伤真实单细胞。剩下的 {0} 个大多是同类型细胞组成的双细胞——那种谁也找不出来。", [res.missed])
+    : "这种方法能找出来的双细胞已经一网打尽，而且没有误伤任何真实单细胞。";
+  if (!res.okF) return res.tr ? "你误删了真实细胞。其中有些细胞正处于两种细胞类型之间的过渡状态，它们同样落在细胞群之间，但并不是双细胞。把阈值调高一点。"
+    : "阈值设得太低了，你把健康细胞群内部的真实细胞也删掉了。调高一点。";
+  return "阈值设得太高了。双细胞还混在里面，后面可能会被误认成一种新的细胞类型。调低一点。";
 }
 
 
@@ -101,32 +101,32 @@ function showBook() {
   const num = w => '<input class="p" data-p="thr" id="d-thr-' + w + '" type="number" step="0.05" min="0.3" max="1" inputmode="decimal" aria-label="score cut-off">';
   const dbr = '<span class="p" data-b="dbr"></span>';
   G.book.show({
-    floor: 'Core facility · Room 1-5', room: 'The doublet hunt', aim: 'Find the droplets that hold two cells. Remove them without losing real cells.', codeFirst: true, file: 'js/stages/make/doublets.js',
+    floor: "核心设施 · 1-5 室", room: "双细胞缉捕", aim: "找出包进两个细胞的液滴，把它们剔除，同时别误删真实的单细胞。", codeFirst: true, file: 'js/stages/make/doublets.js',
     goals: [
-      { id: 'catch', text: 'Catch at least 80% of the two-type doublets' },
-      { id: 'spare', text: 'Remove no more than 2 real single cells' },
+      { id: 'catch', text: "捕获至少 80% 的跨类型双细胞" },
+      { id: 'spare', text: "误删的真实单细胞不超过 2 个" },
     ],
     notes: [
-      { id: 'x-what', open: true, html: 'A doublet of two different cell types shows <b>the marker genes of both</b> and sits between clusters. If it is left in, it can be mistaken for a new cell type.' },
-      { id: 'x-sim', html: 'Doublet callers build <b>artificial doublets</b> from random pairs of cells, then score each real cell by the share of artificial doublets among its nearest neighbours. Scrublet uses that share as the score. scDblFinder feeds it to a classifier.' },
-      { id: 'x-rate', html: 'Check the number you flag against the rate you expect from loading: about <b>0.8% per 1,000 cells</b>. Run the caller on <b>each lane by itself</b>, never on lanes pooled together.' },
-      { id: 'x-homo', html: 'Doublets of two cells of the <b>same type</b> are almost impossible to detect, because they look like one large cell. Cells in a real transition between two types also sit between clusters, so do not remove everything in between.' },
+      { id: 'x-what', open: true, html: "由两种不同细胞类型组成的双细胞会同时表达<b>两者的标记基因</b>，并落在细胞簇之间。如果不加剔除，很容易被误认为一种新的细胞类型。" },
+      { id: 'x-sim', html: "双细胞识别工具会随机配对细胞来构建<b>人工双细胞</b>，再根据每个真实细胞的最近邻中人工双细胞所占的比例进行打分。Scrublet 直接将该比例作为得分，而 scDblFinder 会把这一特征输入分类器中判别。" },
+      { id: 'x-rate', html: "把检出的双细胞数量与上样量对应的预期比例做个核对：大约<b>每 1,000 个细胞对应 0.8%</b>。此外，务必对<b>每个通道单独</b>运行双细胞识别，切勿把多个通道合并后再跑。" },
+      { id: 'x-homo', html: "由两个<b>同类型</b>细胞组成的双细胞几乎无法检出，因为它们看起来就像一个偏大的单细胞。另外，处于两种类型真实过渡态的细胞也会落在细胞簇之间，所以千万别把中间地带的细胞一刀切全部删光。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'The expected rate comes from your loading in room 1-1. The <b>cut-off</b> is live.',
+      title: "用代码完成同一步",
+      intro: "预期双细胞率来自你在 1-1 室的上样设置。<b>阈值</b>与游戏实时联动。",
       tabs: [
-        { id: 'sd', label: 'R · scDblFinder', html:
+        { id: 'sd', label: "R · scDblFinder", html:
           '<pre class="code"><span class="k">library</span>(scDblFinder)\n' +
           '<span class="c"># one lane at a time; picks its own cut-off\n# from the expected rate</span>\n' +
           'sce &lt;- <span class="k">scDblFinder</span>(sce, samples = <span class="s">"lane"</span>,\n                   dbr = ' + dbr + ')\n' +
           '<span class="k">table</span>(sce$scDblFinder.class)\n' +
           'sce &lt;- sce[, sce$scDblFinder.class == <span class="s">"singlet"</span>]</pre>' },
-        { id: 'sr', label: 'Python · Scrublet', html:
+        { id: 'sr', label: "Python · Scrublet", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n' +
           'sc.pp.<span class="k">scrublet</span>(\n    adata, batch_key=<span class="s">"lane"</span>,\n    expected_doublet_rate=' + dbr + ',\n    threshold=' + num('sr') + ')\n' +
           'adata = adata[~adata.obs.predicted_doublet].copy()</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code">doublets = ds.qc.<span class="k">doublets</span>(\n    cluster_ref, graph_ref,\n    sample_column=<span class="s">"lane"</span>,\n    expected_doublet_rate=' + dbr + ',\n    threshold=' + num('ca') + ')\n\n' +
           'singlets = ds.<span class="k">select_cells</span>(\n    doublets, value=<span class="s">"predicted_doublets"</span>,\n    include=[False])</pre>' },
         { id: 'se', label: 'Seurat', html:
@@ -154,7 +154,7 @@ function keep() {
   s.dbl = { removed: Math.round(res.n * per), missed: Math.round(res.missed * per / 2), fp: res.fp, thr: thr.toFixed(2) };
   s.rooms.doublet = { done: true, stars: Math.max(s.rooms.doublet.stars, res.stars) };
   G.save();
-  G.go('corridor', { from: 'doublet', toast: res.missed ? res.missed + ' DOUBLETS GOT AWAY. THEY ALWAYS DO.' : 'A CLEAN SWEEP' });
+  G.go('corridor', { from: 'doublet', toast: res.missed ? G.fmtText("有 {0} 个双细胞溜走了——它们总能漏网。", [res.missed]) : "一网打尽" });
 }
 
 G.scenes.doublet = {
@@ -190,29 +190,29 @@ G.scenes.doublet = {
   draw() {
     R(0, 0, VW, VH, '#0b1122');
     drawMap(); drawSide();
-    G.roomHeader('1-5  DOUBLET HUNT', C.pink, phase !== 'sim');
+    G.roomHeader("1-5 双细胞缉捕", C.pink, phase !== 'sim');
     const y0 = 130;
     if (phase === 'intro' || phase === 'ready') {
       G.strip(y0);
-      T('STEP 1 OF 2', 14, y0 + 8, C.mist);
-      if (G.button('sim', 14, y0 + 22, 180, 18, 'MAKE ARTIFICIAL DOUBLETS', { primary: true, focus: true }) && phase === 'ready') simulate();
+      T("第 1 / 2 步", 14, y0 + 8, C.mist);
+      if (G.button('sim', 14, y0 + 22, 180, 18, "生成人工双细胞", { primary: true, focus: true }) && phase === 'ready') simulate();
       if (phase === 'intro') beats.draw();
     } else if (phase === 'sim') {
       G.strip(y0);
-      T('ADDING RANDOM PAIRS OF CELLS TOGETHER', 14, y0 + 8, C.white, { f: 'smb' });
+      T("正在将随机细胞两两混合", 14, y0 + 8, C.white, { f: 'smb' });
       R(14, y0 + 22, 240, 6, C.slate); R(14, y0 + 22, Math.round(240 * G.clamp(pt / 2.4, 0, 1)), 6, C.pink);
-      T(G.kt('SPACE: SKIP', 'TAP: SKIP'), 306, y0 + 36, C.steel, { a: 'right' });
+      T(G.kt("空格：跳过", "点击：跳过"), 306, y0 + 36, C.steel, { a: 'right' });
     } else if (phase === 'score') {
       G.strip(y0);
-      T('STEP 2 OF 2: CUT-OFF ON THE SCORE', 14, y0 + 5, C.mist);
+      T("第 2 / 2 步：设定得分阈值", 14, y0 + 5, C.mist);
       thr = G.slider('thr', 14, y0 + 22, 176, thr, 0.3, 1, 0.05, { focus: true, c: C.coral });
       T(thr.toFixed(2), 240, y0 + 17, C.coral, { a: 'right', f: 'lg' });
-      T(G.kt('LEFT AND RIGHT MOVE THE CUT-OFF', 'DRAG THE CUT-OFF, HERE OR ON THE BARS'), 14, y0 + 36, C.steel);
-      if (G.button('rm', 250, y0 + 6, 64, 28, 'REMOVE', { primary: true, fill: '#b94a45', accent: C.coral, focus: true })) remove();
+      T(G.kt("左右键移动阈值线", "可在此处或柱状图上拖动阈值线"), 14, y0 + 36, C.steel);
+      if (G.button('rm', 250, y0 + 6, 64, 28, "移除", { primary: true, fill: '#b94a45', accent: C.coral, focus: true })) remove();
       if (tip) tip.draw();
     } else {
       const msg = verdict();
-      const act = G.resultDraw(y0, msg, res.stars > 0, rsel, 'MOVE THE CUT-OFF', 'KEEP THESE CELLS');
+      const act = G.resultDraw(y0, msg, res.stars > 0, rsel, "调整阈值", "保留这些细胞");
       if (act === 'keep') keep(); else if (act === 'retry') retry();
     }
   },
@@ -240,42 +240,42 @@ function drawMap() {
     R(o.x - 1, o.y - 1, 2, 2, col);
     if (f) G.ring(o.x, o.y, 3, C.coral);
   });
-  if (phase === 'sim' || phase === 'score') T('HOLLOW: ARTIFICIAL', EX + EW / 2, EY + 3, '#8a6f9e', { a: 'center' });
+  if (phase === 'sim' || phase === 'score') T("空心：人工双细胞", EX + EW / 2, EY + 3, '#8a6f9e', { a: 'center' });
 }
 
 function drawSide() {
   const x = SX, w = SW;
   G.panel(x, 14, w, 114, { border: C.slate, fill: '#0e1630' });
   if (phase === 'intro' || phase === 'ready' || phase === 'sim') {
-    T('CELLS ON THE MAP', x + 6, 18, C.mist); T(String(cells.length), x + 6, 27, C.white, { f: 'smb' });
-    T('YOU LOADED AT', x + 6, 44, C.mist); T((rate * 100).toFixed(1) + '% DOUBLETS', x + 6, 53, C.pink, { f: 'smb' });
-    T('SO EXPECT ABOUT', x + 6, 70, C.mist); T(nd + ' DOUBLETS', x + 6, 79, C.pink, { f: 'smb' });
-    T(rate <= 0.03 ? 'LIGHT LOADING:' : rate >= 0.045 ? 'HEAVY LOADING:' : 'A DOUBLET LOOKS', x + 6, 100, C.steel);
-    T(rate <= 0.03 ? 'FEW DOUBLETS' : rate >= 0.045 ? 'MANY DOUBLETS' : 'LIKE ONE CELL', x + 6, 109, C.steel);
+    T("图上的细胞", x + 6, 18, C.mist); T(String(cells.length), x + 6, 27, C.white, { f: 'smb' });
+    T("你的上样对应", x + 6, 44, C.mist); T(G.fmtText("{0}% 双细胞", [(rate * 100).toFixed(1)]), x + 6, 53, C.pink, { f: 'smb' });
+    T("因此预计约有", x + 6, 70, C.mist); T(G.fmtText("{0} 个双细胞", [nd]), x + 6, 79, C.pink, { f: 'smb' });
+    T(rate <= 0.03 ? "低上样量：" : rate >= 0.045 ? "高上样量：" : "双细胞看起来", x + 6, 100, C.steel);
+    T(rate <= 0.03 ? "双细胞很少" : rate >= 0.045 ? "双细胞较多" : "像一个单细胞", x + 6, 109, C.steel);
     return;
   }
   if (phase === 'score') {
-    T('DOUBLET SCORES', x + 6, 18, C.mist);
+    T("双细胞得分", x + 6, 18, C.mist);
     const bx = HX, by = 84;
     for (let i = 0; i <= K; i++) { const h = Math.min(50, Math.round(7 * Math.sqrt(hist[i]))), on = i / K >= thr - 1e-9; R(bx + i * 7, by - h, 6, h, on ? C.coral : C.steel); }
     R(bx, by, 92, 1, C.slate);
     const tx = bx + Math.round(thr * 92);
     R(tx, 28, 1, by - 28, C.white); R(tx - 2, 26, 5, 3, C.white);
-    T('0', bx, by + 3, C.steel); T('1', bx + 88, by + 3, C.steel); T('SCORE', bx + 46, by + 3, C.steel, { a: 'center' });
+    T('0', bx, by + 3, C.steel); T('1', bx + 88, by + 3, C.steel); T("得分", bx + 46, by + 3, C.steel, { a: 'center' });
     const n = cells.filter(flagged).length;
-    T('FLAGGED', x + 6, 100, C.mist); T(String(n), x + 58, 100, C.coral, { f: 'smb' });
-    T('EXPECTED', x + 6, 111, C.mist); T('ABOUT ' + nd, x + 58, 111, C.pink, { f: 'smb' });
+    T("已标记", x + 6, 100, C.mist); T(String(n), x + 58, 100, C.coral, { f: 'smb' });
+    T("预期", x + 6, 111, C.mist); T(G.fmtText("约 {0}", [nd]), x + 58, 111, C.pink, { f: 'smb' });
     return;
   }
   const s = res;
-  T('TWO-TYPE DOUBLETS', x + 6, 18, C.mist);
-  T(s.hetC + ' OF ' + s.het + ' CAUGHT', x + 6, 27, s.okC ? C.mint : C.coral, { f: 'smb' });
-  T('REAL SINGLE CELLS', x + 6, 43, C.mist);
-  T(s.fp + ' REMOVED', x + 6, 52, s.okF ? C.mint : C.coral, { f: 'smb' });
-  T('SAME-TYPE DOUBLETS', x + 6, 68, C.mist);
-  T((s.hom - s.homC) + ' OF ' + s.hom + ' MISSED', x + 6, 77, C.amber, { f: 'smb' });
+  T("跨类型双细胞", x + 6, 18, C.mist);
+  T(G.fmtText("捕获 {0} / {1}", [s.hetC, s.het]), x + 6, 27, s.okC ? C.mint : C.coral, { f: 'smb' });
+  T("真实单细胞", x + 6, 43, C.mist);
+  T(G.fmtText("移除 {0} 个", [s.fp]), x + 6, 52, s.okF ? C.mint : C.coral, { f: 'smb' });
+  T("同类型双细胞", x + 6, 68, C.mist);
+  T(G.fmtText("漏检 {0} / {1}", [s.hom - s.homC, s.hom]), x + 6, 77, C.amber, { f: 'smb' });
   R(x + 5, 90, w - 10, 1, C.slate);
   G.stars(x + 6, 95, s.stars);
-  T('X CAUGHT  O MISSED', x + 6, 110, C.steel);
+  T("X 已捕获  O 漏检", x + 6, 110, C.steel);
 }
 })();

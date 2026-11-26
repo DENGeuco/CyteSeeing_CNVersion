@@ -21,8 +21,8 @@ let TREE, CASES, GIVEN;
 /* the one thing Ida adds when each is filed. The first lesson is about the cells, so the pack words it. */
 const DONE = [
   k => k.done,
-  k => 'Filed one drawer deeper than ' + k.broad + ', because the evidence went there too.',
-  () => 'Filed, and no deeper. A gene in a few cells does not make a subtype.',
+  k => G.fmtText("比“{0}”多往下归了一层抽屉，因为证据也足以支持到这里。", [k.broad]),
+  () => "已归档，适可而止。仅在少数细胞里表达的基因，撑不起一个亚型。",
 ];
 const pc = v => G.atlas.pc(v);
 const frac = (c, g) => at().stats(c)[g].in;
@@ -42,7 +42,7 @@ function choose() {
     /* the numbers are on the screen, so Ida gives the reason only */
     /* of everything that does not fit, name the gene that misses by the most */
     const bad = (n.need || []).map(g => [NEED - frac(c, g), g, 0]).concat((n.lack || []).map(g => [frac(c, g) - LACK, g, 1])).sort((x, y) => y[0] - x[0])[0];
-    tell(bad[2] ? 'That drawer does not allow ' + bad[1] + ', and this cluster is full of it.' : 'That drawer needs ' + bad[1] + ', and this cluster has too little of it.', false);
+    tell(bad[2] ? G.fmtText("那个抽屉要求不能表达 {0}，可这个簇里满是它。", [bad[1]]) : G.fmtText("那个抽屉需要表达 {0}，可这个簇里的表达量太少了。", [bad[1]]), false);
     return;
   }
   /* the drawer slides open before what is inside it shows */
@@ -58,7 +58,7 @@ function stop() {
   const c = cluster(), deeper = opts().find(id => fits(c, id));
   if (deeper) {
     mistakes++; G.state.tries.name++; G.save(); G.sfx('bad');
-    tell('A deeper drawer fits this cluster. A broad name is safe, but it throws evidence away.', false);
+    tell("有更深一层的抽屉适合这个簇。笼统的名称固然保险，却白白浪费了已有证据。", false);
     return;
   }
   file();
@@ -98,23 +98,23 @@ function showBook() {
   /* the code names the pack's known markers, and the genes that decide between two names */
   const str = t => '<span class="s">"' + t + '"</span>', list = gs => gs.map(str).join(', ');
   G.book.show({
-    floor: 'The Bureau · Station 3-3', room: 'Name desk', aim: 'Name three clusters from their marker genes: as deep as the evidence goes, and no deeper.',
+    floor: "身份鉴定局 · 站点 3-3", room: "命名台", aim: "根据标记基因为三个细胞簇命名：证据支持到哪一层，就细化到哪一层，绝不过度推断。",
     codeFirst: true, file: 'js/stages/who/namedesk.js',
     goals: [
-      { id: 'named', text: 'Give every cluster a name its marker genes support' },
-      { id: 'depth', text: 'No more than 1 wrong turn' },
+      { id: 'named', text: "为每个细胞簇赋予标记基因所能支持的名称" },
+      { id: 'depth', text: "走岔次数不超过 1 次" },
     ],
     notes: [
-      { id: 'n-what', open: true, html: 'In this game a drawer fits when its + genes are in at least 60% of the cluster and its - genes in at most 30%. Real annotation weighs many more genes, and starts from the cell types you expect in the tissue.' },
-      { id: 'n-neg', html: w.neg + ' Always check the genes a cell type should lack, as well as the ones it should have.' },
-      { id: 'n-depth', html: 'How deep to go is a judgement about evidence. Some tools make it explicit: CyteType places each cluster in a hierarchy of cell types, and reports the level it stopped at and why.' },
-      { id: 'n-onto', html: 'The Cell Ontology gives each cell type an identifier: ' + w.onto + '. CyteType returns the matching term with each name.' },
+      { id: 'n-what', open: true, html: "在本游戏中，只要某个抽屉要求的“+”基因在簇内至少 60% 的细胞中表达、而“-”基因不超过 30%，就说明匹配。真实的细胞注释会综合权衡多得多的基因，并从该组织中预期存在的细胞类型出发。" },
+      { id: 'n-neg', html: G.fmtText("{0} 不仅要看某种细胞类型应当表达哪些基因，更要核查它应当不表达哪些基因。", [w.neg]) },
+      { id: 'n-depth', html: "命名要细化到哪一层，取决于对证据强度的判断。有些工具会明确给出依据：CyteType 会将每个细胞簇定位在细胞类型层级树中，并说明最终停留在哪一层以及原因。" },
+      { id: 'n-onto', html: G.fmtText("细胞本体（Cell Ontology）为每种细胞类型都分配了统一编号（如{0}）。CyteType 会在返回每个名称的同时附上对应的本体术语。", [w.onto]) },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'The <b>highlighted values</b> are the cluster on the desk and the name you have reached. Annotation in code is a marker check followed by a dictionary.',
+      title: "用代码完成同一步",
+      intro: "<b>高亮数值</b>对应当前案头上的细胞簇和你所归入的名称。在代码里，细胞注释其实就是先检查标记基因，再套用一个映射字典。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># known markers, by cell type</span>\n' +
           'known = {\n' + w.known.map(k => '    ' + str(k[0]) + ': [' + list(k[1]) + '],\n').join('') + '}\n' +
@@ -122,14 +122,14 @@ function showBook() {
           '<span class="c"># one name per cluster</span>\n' +
           'names = {<span class="s">"' + c + '"</span>: <span class="s">"' + n + '"</span>}\n' +
           'adata.obs[<span class="s">"cell_type"</span>] = (\n    adata.obs[<span class="s">"leiden"</span>].map(names))</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           'known &lt;- <span class="k">list</span>(\n' + w.known.map(k => '    ' + str(k[0]) + ' = <span class="k">c</span>(' + list(k[1]) + ')').join(',\n') + ')\n' +
           '<span class="k">DotPlot</span>(obj, features = known)\n\n' +
           '<span class="c"># one name per cluster</span>\n' +
           'obj &lt;- <span class="k">RenameIdents</span>(obj,\n    <span class="s">"' + c + '"</span> = <span class="s">"' + n + '"</span>)\n' +
           'obj$cell_type &lt;- <span class="k">Idents</span>(obj)</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># every gene of every cluster, filters off</span>\n' +
           'all_markers = ds.markers.<span class="k">load</span>(\n    marker=markers, min_frac_exp=None,\n    min_auc=None, max_p_adj=None)\n\n' +
           '<span class="c"># detection inside and outside the cluster,\n# for the genes that decide between two names</span>\n' +
@@ -154,8 +154,8 @@ G.scenes.name = {
     /* no name has been reached yet, whatever the last visit or the last project left in the notebook */
     G.params.ndn = '?';
     beats = new G.Beats([
-      { spot: [PX - 1, PY + 47, PW + 2, PH - 46], say: 'Names sit in drawers inside drawers: lineage, then cell type, then subtype.' },
-      { spot: [SX, 14, SW, 114], say: 'Each drawer shows the evidence it asks for. Open the one that fits. When no deeper drawer fits, file the cluster there.' },
+      { spot: [PX - 1, PY + 47, PW + 2, PH - 46], say: "细胞名称收在层层嵌套的档案抽屉里：先是谱系，再是细胞类型，然后是亚型。" },
+      { spot: [SX, 14, SW, 114], say: "每个抽屉上都标明了所需的基因证据。打开匹配的那一个；如果里面没有更深一层符合条件，就把这个簇归档在这里。" },
     ]);
     showBook();
   },
@@ -185,22 +185,22 @@ G.scenes.name = {
   },
   draw() {
     R(0, 0, VW, VH, '#150f0d');
-    if (phase === 'load') { G.roomHeader('3-3  NAME DESK', C.amber, true); T('OPENING THE FILES...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("3-3 命名台", C.amber, true); T("正在打开档案……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     if (phase === 'result') drawFiles(); else { drawDesk(); drawEvidence(); }
-    G.roomHeader('3-3  NAME DESK', C.amber, true);
+    G.roomHeader("3-3 命名台", C.amber, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, 'On file. Use the names other people use, so that their data can be compared with yours.', true, rsel, 'START AGAIN', 'KEEP THESE NAMES');
+      const act = G.resultDraw(y0, "已归档。尽量采用同行通用的标准名称，这样别人的数据才能和你的数据互相比较。", true, rsel, "重新开始", "保留这些名称");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
       return;
     }
     G.strip(y0);
-    T('FILE ' + (ci + 1) + ' OF ' + CASES.length, 12, y0 + 7, C.white);
+    T(G.fmtText("第 {0}{1} / {2} 份档案", [ci + 1, '', CASES.length]), 12, y0 + 7, C.white);
     for (let i = 0; i < CASES.length; i++) R(12 + i * 9, y0 + 20, 7, 4, i < ci ? C.mint : i === ci ? C.amber : C.slate);
-    T(G.kt('UP, DOWN: OTHER DRAWER', 'TAP A DRAWER TO LOOK'), 12, y0 + 34, C.steel);
+    T(G.kt("上下键：切换抽屉", "点击抽屉查看"), 12, y0 + 34, C.steel);
     const live = phase === 'pick';
-    if (G.button('open', 126, y0 + 8, 88, 28, 'OPEN DRAWER', { primary: true, focus: btn === 0 && live }) && live) { btn = 0; choose(); }
-    if (G.button('file', 220, y0 + 8, 92, 28, 'FILE IT HERE', { focus: btn === 1 && live, disabled: !path.length }) && live && path.length) { btn = 1; stop(); }
+    if (G.button('open', 126, y0 + 8, 88, 28, "打开抽屉", { primary: true, focus: btn === 0 && live }) && live) { btn = 0; choose(); }
+    if (G.button('file', 220, y0 + 8, 92, 28, "归档于此", { focus: btn === 1 && live, disabled: !path.length }) && live && path.length) { btn = 1; stop(); }
     if (phase === 'intro') beats.draw();
     if (phase === 'said') say.draw();
   },
@@ -213,15 +213,15 @@ function drawDesk() {
   R(PX + 3, PY + 3, 68, 44, '#0a1024');
   pos.forEach((q, i) => R(q[0], q[1], 1, 1, f.lab[i] === c ? col : '#2f3a5c'));
   f.mem[c].forEach(i => R(pos[i][0], pos[i][1], 2, 2, col));
-  T('CLUSTER ' + (c + 1), PX + 77, PY + 4, col, { f: 'smb' }); T(f.mem[c].length + ' CELLS', PX + 77, PY + 14, C.fog);
+  T(G.fmtText("簇 {0}{1}", [c + 1, '']), PX + 77, PY + 4, col, { f: 'smb' }); T(G.fmtText("{0} 个细胞", [f.mem[c].length]), PX + 77, PY + 14, C.fog);
   /* the drawers opened so far */
-  if (!path.length) T('NOT FILED YET', PX + 77, PY + 27, C.steel);
+  if (!path.length) T("尚未归档", PX + 77, PY + 27, C.steel);
   /* the stamp, once the cluster is filed */
-  if (phase === 'said' && after) { const ww = Math.ceil(G.tw('FILED', 'smb')) + 8; R(PX + 37 - ww / 2, PY + 17, ww, 13, C.mint); R(PX + 38 - ww / 2, PY + 18, ww - 2, 11, '#0a1024'); T('FILED', PX + 37, PY + 19, C.mint, { a: 'center', f: 'smb' }); }
+  if (phase === 'said' && after) { const ww = Math.ceil(G.tw("已归档", 'smb')) + 8; R(PX + 37 - ww / 2, PY + 17, ww, 13, C.mint); R(PX + 38 - ww / 2, PY + 18, ww - 2, 11, '#0a1024'); T("已归档", PX + 37, PY + 19, C.mint, { a: 'center', f: 'smb' }); }
   R(PX + 4, PY + 49, PW - 8, 1, C.slate);
   /* a long name leaves no room for the first word */
-  const inside = path.length ? 'INSIDE ' + here().name : '';
-  T(!path.length ? 'WHICH DRAWER?' : G.tw('DRAWERS ' + inside, 'sm') <= PW - 10 ? 'DRAWERS ' + inside : inside, PX + 5, PY + 51, C.fog);
+  const inside = path.length ? G.fmtText("（{0}内）", [here().name]) : '';
+  T(!path.length ? "选哪个抽屉？" : G.tw(G.fmtText("下级抽屉{0}", [inside]), 'sm') <= PW - 10 ? G.fmtText("下级抽屉{0}", [inside]) : inside, PX + 5, PY + 51, C.fog);
   /* the drawers of a filing cabinet. The one being opened slides out. */
   opts().forEach((id, k) => {
     const on = k === oi, out = phase === 'open' && on ? Math.round(slide / 0.22 * 12) : 0, x = PX + 12 + out, y = PY + 61 + k * 12, w = PW - 28;
@@ -230,14 +230,14 @@ function drawDesk() {
     T(TREE[id].name, x + 19, y, C.ink, { f: on ? 'smb' : 'sm' });
     if (on && phase === 'pick' && Math.floor(G.t * 3) % 2 === 0) T('>', PX + 4, y, C.amber);
   });
-  if (!opts().length) T('NO DRAWERS INSIDE THIS ONE', PX + 13, PY + 63, C.steel);
+  if (!opts().length) T("此抽屉内已无更深一层", PX + 13, PY + 63, C.steel);
 }
 
 function drawEvidence() {
   const x = SX, wd = SW, c = cluster(), id = opts()[oi], n = id && TREE[id];
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
-  T('EVIDENCE', x + 6, 18, C.mist);
-  if (!n) { T('NOTHING DEEPER', x + 6, 34, C.steel); T('TO CHECK', x + 6, 43, C.steel); return; }
+  T("证据", x + 6, 18, C.mist);
+  if (!n) { T("已到最底层", x + 6, 34, C.steel); T("无需再查", x + 6, 43, C.steel); return; }
   const rows = (n.need || []).map(g => ['+', g]).concat((n.lack || []).map(g => ['-', g]));
   rows.forEach((r, k) => {
     const y = 31 + k * 15, v = frac(c, r[1]), plus = r[0] === '+', bx = x + 8, bw = wd - 44;
@@ -247,27 +247,27 @@ function drawEvidence() {
     R(bx + Math.round(bw * (plus ? NEED : LACK)), y + 7, 1, 7, C.white);
   });
   R(x + 5, 106, wd - 10, 1, C.slate);
-  T('+ IN MOST CELLS', x + 6, 109, C.mint); T('- IN FEW CELLS', x + 6, 118, C.coral);
+  T("+ 多数细胞表达", x + 6, 109, C.mint); T("- 少数细胞表达", x + 6, 118, C.coral);
 }
 
 /* the result: the finished files */
 function drawFiles() {
   R(PX - 1, PY - 1, PW + 2, PH + 2, C.slate); R(PX, PY, PW, PH, '#0e1630');
-  T('ON FILE', PX + 5, PY + 3, C.mist);
+  T("已归档", PX + 5, PY + 3, C.mist);
   const gone = f.dbl;
   names.forEach((n, c) => {
     const y = PY + 15 + c * 11, out = c === gone, mine = CASES.some(k => f.role[k.role] === c), col = out ? at().GONE : at().COLS[c];
     R(PX + 5, y + 1, 6, 6, col); T(String(c + 1), PX + 20, y, col, { a: 'right', f: 'smb' });
     T(n, PX + 26, y, out ? C.steel : C.white);
-    if (out) T('REMOVED', PX + PW - 5, y, C.steel, { a: 'right' }); else if (!mine) T('IDA', PX + PW - 5, y, C.steel, { a: 'right' });
+    if (out) T("已移除", PX + PW - 5, y, C.steel, { a: 'right' }); else if (!mine) T("艾达", PX + PW - 5, y, C.steel, { a: 'right' });
   });
   const x = SX, wd = SW;
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
-  T('THE BOARD', x + 6, 18, C.mist);
+  T("案情板", x + 6, 18, C.mist);
   const q = at().place(x + 8, 32, wd - 18, 50);
   q.forEach((v, i) => R(v[0], v[1], 2, 2, f.lab[i] === gone ? at().GONE : at().COLS[f.lab[i]]));
   R(x + 5, 90, wd - 10, 1, C.slate);
-  T('WRONG TURNS', x + 6, 95, C.fog); T(String(mistakes), x + wd - 6, 95, mistakes ? C.amber : C.mint, { a: 'right' });
+  T("走岔次数", x + 6, 95, C.fog); T(String(mistakes), x + wd - 6, 95, mistakes ? C.amber : C.mint, { a: 'right' });
   G.stars(x + 6, 111, res.stars);
 }
 })();

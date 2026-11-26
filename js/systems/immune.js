@@ -8,29 +8,29 @@ G.systems = G.systems || {};
 G.systems.immune = {
   id: 'immune',
   /* words the notebook uses when it writes up stages 3 and 4, wherever the player is standing */
-  book: { ref: 'a blood reference', refMethods: 'a sorted-blood reference', doublet: 'T-cell and monocyte genes',
-    loner: 'platelets', unseen: 'plasma cells', called: 'B cells',
+  book: { ref: "血液参考图谱", refMethods: "分选血液参考图谱", doublet: "T 细胞与单核细胞基因",
+    loner: "血小板", unseen: "浆细胞", called: "B 细胞",
     /* stage 5: the cell type that grows, and the five cell types of a sample in the order of the changes pack */
-    grew: 'CD8 T cells', types: ['CD4 T cells', 'CD8 T cells', 'NK cells', 'B cells', 'monocytes'] }, name: 'IMMUNE CELLS', tissue: 'blood',
+    grew: "CD8 T 细胞", types: ["CD4 T 细胞", "CD8 T 细胞", "NK 细胞", "B 细胞", "单核细胞"] }, name: "免疫细胞", tissue: "血液",
 
   /* ---- making the data ---- */
   /* the soup kitchen: four cell types, one gene each (the second is real but quiet in the first
      type), and a last gene that none of them can make. per: what each type really expresses per
      1,000 counts. ambient: what the empty droplets hold. */
   soup: {
-    rows: ['T CELLS', 'B CELLS', 'MONOCYTES', 'NK CELLS'], short: ['T', 'B', 'MONO', 'NK'],
+    rows: ["T 细胞", "B 细胞", "单核细胞", "NK 细胞"], short: ["T", "B", "单核", "NK"],
     genes: ['CD3D', 'CD40LG', 'MS4A1', 'LYZ', 'KLRF1', 'HBB'],
-    probe: 'haemoglobin, HBB', cannot: 'haemoglobin in T cells',
-    note: 'haemoglobin in white blood cells or immunoglobulins in T cells',
+    probe: "血红蛋白（HBB）", cannot: "T 细胞中的血红蛋白",
+    note: "白细胞中的血红蛋白，或 T 细胞中的免疫球蛋白",
   },
   /* the doublet hunt: the four groups on its map, clockwise from top left; the first and the last
      are joined by cells in a real transition */
-  doublets: { names: ['T', 'B', 'MONO', 'NK'] },
+  doublets: { names: ["T", "B", "单核", "NK"] },
   /* two of the last questions at the end of the stage */
   review: {
-    ambient: { q: 'Your T cells express haemoglobin. Explain yourself.',
-      o: ['IT IS A NEW TYPE OF T CELL', 'IT IS AMBIENT RNA FROM BURST RED BLOOD CELLS', 'STRESSED T CELLS MAKE SOME HAEMOGLOBIN'] },
-    mixed: { q: 'A small cluster shows T cell and monocyte genes together. What is it?' },
+    ambient: { q: "你的 T 细胞居然表达血红蛋白。解释一下。",
+      o: ["这是一种新型 T 细胞", "这是破裂红细胞释放的环境游离 RNA", "处于应激状态的 T 细胞会少量合成血红蛋白"] },
+    mixed: { q: "一个小细胞簇同时表达 T 细胞和单核细胞的基因，这究竟是什么？" },
   },
 
   /* ---- drawing the map ---- */
@@ -38,9 +38,9 @@ G.systems.immune = {
      each of the five at average depth. A gene with one number is the same everywhere. */
   cloud: {
     types: [
-      { id: 'T', name: 'T CELLS', n: 60, size: 0.95 }, { id: 'NK', name: 'NK CELLS', n: 26, size: 1 },
-      { id: 'B', name: 'B CELLS', n: 34, size: 0.95 }, { id: 'MONO', name: 'MONOCYTES', n: 46, size: 1.1 },
-      { id: 'DC', name: 'DENDRITIC', n: 8, size: 1.05 },
+      { id: 'T', name: "T 细胞", n: 60, size: 0.95 }, { id: 'NK', name: "NK 细胞", n: 26, size: 1 },
+      { id: 'B', name: "B 细胞", n: 34, size: 0.95 }, { id: 'MONO', name: "单核细胞", n: 46, size: 1.1 },
+      { id: 'DC', name: "树突状细胞", n: 8, size: 1.05 },
     ],
     genes: [
       ['ACTB', 'house', 600], ['MALAT1', 'house', 800], ['B2M', 'house', 500], ['EEF1A1', 'house', 400],
@@ -57,12 +57,12 @@ G.systems.immune = {
     ],
   },
   /* the Leveller compares a deep and a shallow cell of one type, gene by gene */
-  norm: { cell: 'monocyte', title: 'TWO MONOCYTES', genes: ['LYZ', 'S100A9', 'CST3', 'ACTB', 'RPL13'] },
+  norm: { cell: "单核细胞", title: "两个单核细胞", genes: ['LYZ', 'S100A9', 'CST3', 'ACTB', 'RPL13'] },
   /* the Gene picker watches one known marker per cell type, in the order of cloud.types */
-  hvg: { known: [['CD3D', 'T CELLS', 'T cells'], ['MS4A1', 'B CELLS', 'B cells'], ['NKG7', 'NK CELLS', 'NK cells'], ['LYZ', 'MONOCYTES', 'monocytes'], ['FCER1A', 'RARE CELLS', 'the rare cells']] },
+  hvg: { known: [["CD3D", "T 细胞", "T 细胞"], ["MS4A1", "B 细胞", "B 细胞"], ["NKG7", "NK 细胞", "NK 细胞"], ["LYZ", "单核细胞", "单核细胞"], ["FCER1A", "稀有细胞", "稀有细胞"]] },
   /* the Rotator starts from two genes that rise and fall together */
-  pca: { gx: 'CD74', gy: 'LYZ', cell: 'monocyte', names: ['T cells', 'NK cells', 'B cells', 'monocytes', 'rare cells'] },
+  pca: { gx: 'CD74', gy: 'LYZ', cell: "单核细胞", names: ["T 细胞", "NK 细胞", "B 细胞", "单核细胞", "稀有细胞"] },
   /* the Map table can colour the map by one gene per cell type */
-  umap: { colours: [['LYZ', 'A MONOCYTE GENE'], ['CD3D', 'A T CELL GENE'], ['NKG7', 'AN NK CELL GENE'], ['MS4A1', 'A B CELL GENE'], ['FCER1A', 'A RARE-CELL GENE']] },
+  umap: { colours: [["LYZ", "单核细胞基因"], ["CD3D", "T 细胞基因"], ["NKG7", "NK 细胞基因"], ["MS4A1", "B 细胞基因"], ["FCER1A", "稀有细胞基因"]] },
 };
 })();

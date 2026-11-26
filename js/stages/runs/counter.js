@@ -10,24 +10,24 @@
 (function () {
 'use strict';
 const { R, T, C, VW, VH } = G;
-const RX = [10, 164], RY = 34, RW = 146, RH = 72, SLOT = 26, TAGS = ['RUN', 'DONOR', 'CONDITION'], DAYS = ['MONDAY', 'THURSDAY'];
+const RX = [10, 164], RY = 34, RW = 146, RH = 72, SLOT = 26, TAGS = ["批次", "供体", "条件"], DAYS = ["周一", "周四"];
 const COL = { P: C.coral, C: C.mint };
-const GRUNT = ['HM.', 'IF YOU MUST.', 'FINE.'];
+const GRUNT = ["嗯。", "那随你吧。", "行吧。"];
 /* the pack's words for the two conditions, taken on the way in: on a cap, in the key, under a tube, and in a sentence */
 let W;
 
 /* what Vera asks for, and what is said when the plan is right. A line that names the conditions is a function, read when it is said. */
 const ORDERS = [
-  { ask: [() => 'VERA: A study plan. Four ' + W.many[0] + ', run on Monday. Four ' + W.many[1] + ', run on Thursday. Wash the day out. I need it by Friday.',
-    () => 'Before any wash, look at who was run when. Swap tubes until the day and the ' + W.what + ' can be told apart, then run it.'],
-    won: () => 'Now each day holds ' + W.both + ' alike. Whatever the day did, it did to both, so it can be taken out.' },
+  { ask: [() => G.fmtText("维拉：有份研究方案。四份{0}，周一测序；四份{1}，周四测序。把日期差异洗掉就行。周五前给我。", [W.many[0], W.many[1]]),
+    () => G.fmtText("在洗涤之前，先看清每个样本何时上机。调换试管，直到测序日期与{0}可以区分开，再开始洗涤。", [W.what])],
+    won: () => G.fmtText("现在两天都同样包含{0}。无论测序日期带来了什么影响，两组都同等承受，因此可以干净去除。", [W.both]) },
   { ask: [() => W.days,
-    'No tube can change its day. But a tube can be split: half is run now, and half is frozen for the other run.'],
-    won: 'The same sample in both runs shows what the day alone does to it. That is a bridging sample.' },
-  { ask: [() => 'VERA: Last one. Mixed over both days, the way you like it. I want to see what ' + W.asks + '.',
-    () => 'VERA: No two ' + W.donors + ' are alike. So wash out the donor.',
-    'Whatever is called the batch is washed out, and so is all that changes with it. Choose what to call the batch.'],
-    won: () => 'The run cuts across ' + W.both + ', so it can go. The donor does not, so it stays in the map.' },
+    "没有任何一支试管能改测序日期。但你可以把一支试管一分为二：一半现在测序，另一半冻存留到另一批次。"],
+    won: "同一份样本出现在两个批次中，就能单独反映日期带来的影响。这就是桥接样本。" },
+  { ask: [() => G.fmtText("维拉：最后一份方案。按你喜欢的方式，两天混着排好了。我想看看{0}。", [W.asks]),
+    () => G.fmtText("维拉：没有哪两个{0}是完全一样的。所以把供体差异洗掉。", [W.donors]),
+    "不管把什么设为批次，它都会被洗掉，所有随之变化的差异也会一并被洗掉。请选择要设为批次的变量。"],
+    won: () => G.fmtText("测序批次横跨{0}，因此可以去除；供体并不横跨两组，所以必须留在图谱中。", [W.both]) },
 ];
 
 let phase, oi, tubes, foc, onBtn, hold, tag, slips, res, rsel, beats, tip, reply, wonT, nextId;
@@ -80,10 +80,10 @@ function lights() {
 function submit() {
   G.state.tries.counter++; G.save(); hold = null;
   let why = null;
-  if (oi === 0) { const v = tie(0); if (v > 0.99) why = 'Every ' + W.one + ' was run on Monday. Take Monday out and the ' + W.what + ' goes with it. No machine can tell the two apart.'; else if (v > 0.01) why = 'Better, but Monday still holds more ' + W.many[0] + ' than Thursday. Make the two runs alike.'; }
-  else if (oi === 1) { if (!bridges()) why = 'Nothing has changed, so the day and the ' + W.what + ' are still one and the same. Split a sample over both runs.'; }
-  else if (tag === 1) why = 'Each donor is ' + W.either + '. Take out what differs between donors, and the ' + W.what + ' goes too.';
-  else if (tag === 2) why = 'That is the very difference the customer wants to see.';
+  if (oi === 0) { const v = tie(0); if (v > 0.99) why = G.fmtText("所有{0}都在周一测序。去掉周一的影响，{1}也会一并被洗掉。任何机器都分不清这两者。", [W.one, W.what]); else if (v > 0.01) why = G.fmtText("好些了，但周一的{0}还是比周四多。请让两个批次的组成保持一致。", [W.many[0]]); }
+  else if (oi === 1) { if (!bridges()) why = G.fmtText("什么都没变，测序日期和{0}依然完全绑定在一起。请把一份样本拆分到两个批次中。", [W.what]); }
+  else if (tag === 1) why = G.fmtText("每位供体{0}。去掉供体间的差异，{1}也会一并被洗掉。", [W.either, W.what]);
+  else if (tag === 2) why = "那恰恰是客户最想看到的差异。";
   if (why) { slips++; G.sfx('bad'); tip = new G.Beats([{ say: why }]); return; }
   G.sfx('ok'); wonT = G.t; onBtn = false;
   reply = new G.Beats([{ say: ORDERS[oi].won }]); phase = 'reply';
@@ -106,31 +106,31 @@ function showBook() {
   /* where the project itself compares its conditions by a test, if it has a stage for that */
   const test = W.test, Many = W.many[0].charAt(0).toUpperCase() + W.many[0].slice(1);
   G.book.show({
-    floor: 'The Laundry · The counter', room: 'Three study plans', aim: 'Vera has three study plans. Wash out the run without washing out the study.',
+    floor: "洗衣房 · 柜台", room: "三份研究方案", aim: "维拉带来了三份研究方案。既要洗掉批次效应，又不能把研究本身洗没了。",
     file: 'js/stages/runs/counter.js',
     goals: [
-      { id: 'o1', text: 'Plan 1: the run and the ' + W.what + ' can be told apart' },
-      { id: 'o2', text: 'Plan 2: one sample is in both runs' },
-      { id: 'o3', text: 'Plan 3: only the run is washed out' },
+      { id: 'o1', text: G.fmtText("方案 1：能够区分测序批次与{0}", [W.what]) },
+      { id: 'o2', text: "方案 2：有一份样本同时出现在两个批次中" },
+      { id: 'o3', text: "方案 3：只洗去测序批次的影响" },
     ],
     notes: [
-      { id: 'k-conf', open: true, html: 'Two things are <b>confounded</b> when they always change together. If every ' + W.one + ' was run on one day, no method can say whether a difference comes from the ' + W.what + ' or from the day. That is settled at the bench, before anything is sequenced.' },
-      { id: 'k-bridge', html: 'A <b>bridging sample</b> is one sample split over several runs, or one reference sample added to every run. It shows what the run alone does, and afterwards it tests the correction: its cells should mix.' },
-      { id: 'k-multi', html: 'The strongest design puts every sample in the same run. The cells are pooled, and the donors are told apart afterwards by their genotypes or by hashtag antibodies.' },
-      { id: 'k-goal', html: 'What to call the batch depends on what the map is for. If it is only for finding shared cell types, each sample or donor is the usual batch. ' + Many + ' are then compared with ' + W.many[1] + ' by a test, not by eye on the corrected map' + (test ? ': that is ' + test : '') + '.' },
-      { id: 'k-meter', html: 'The gauge is Cramér\'s V between the batch label and the condition: 100% when knowing one tells you the other, 0% when it tells you nothing.' },
+      { id: 'k-conf', open: true, html: G.fmtText("当两个因素总是同步变化时，它们就存在<b>混杂</b>。如果所有{0}都在同一天测序，任何方法都无法判断差异究竟来自{1}还是来自测序日期。这个问题必须在测序之前的实验台设计阶段就解决。", [W.one, W.what]) },
+      { id: 'k-bridge', html: "<b>桥接样本</b>是指拆分成多份、跨多个批次上样的同一样本，或添加到每个批次中的同一份参考样本。它能直接反映批次本身带来的偏移，也能在校正后用来检验效果：它的细胞理应充分混合。" },
+      { id: 'k-multi', html: "最稳妥的设计是把所有样本放进同一个批次。先将细胞混样上机，测序后再通过基因型或细胞标签抗体（hashtag）来区分不同供体。" },
+      { id: 'k-goal', html: G.fmtText("该把什么设为批次，取决于这张图谱的用途。如果只是为了识别共享的细胞类型，通常会把每个样本或供体视为一个批次。至于{0}与{1}的比较，应当通过统计检验来完成，而不是靠肉眼直接看校正后的图谱{2}。", [Many, W.many[1], test ? G.fmtText("（这正是{0}要做的事）", [test]) : '']) },
+      { id: 'k-meter', html: "仪表盘衡量的是批次标签与条件之间的 Cramér's V：达到 100% 时，知道其中一个就能完全推知另一个；为 0% 时，两者毫无关联。" },
     ],
     term: {
-      title: 'Same check, in code',
-      intro: 'One table, made <b>before</b> any correction: how many cells of each condition every run holds.',
+      title: "用代码完成同一检查",
+      intro: "在进行任何校正<b>之前</b>，先列出一张交叉表：统计每个批次中各类条件各有多少个细胞。",
       tabs: [
-        { id: 'py', label: 'Python · pandas', html:
+        { id: 'py', label: "Python · pandas", html:
           '<pre class="code"><span class="k">import</span> pandas <span class="k">as</span> pd\n\n' +
           '<span class="c"># cells per run and condition. A zero is\n# a run that cannot be compared.</span>\n' +
           'pd.<span class="k">crosstab</span>(\n    adata.obs[<span class="s">"batch"</span>],\n    adata.obs[<span class="s">"condition"</span>],\n)\n\n' +
           '<span class="c"># donors per run and condition</span>\n' +
           'adata.obs.<span class="k">groupby</span>(\n    [<span class="s">"batch"</span>, <span class="s">"condition"</span>]\n)[<span class="s">"donor"</span>].<span class="k">nunique</span>()</pre>' },
-        { id: 'r', label: 'R · Seurat', html:
+        { id: 'r', label: "R · Seurat", html:
           '<pre class="code"><span class="c"># cells per run and condition. A zero is\n# a run that cannot be compared.</span>\n' +
           '<span class="k">table</span>(obj$batch, obj$condition)\n\n' +
           '<span class="c"># donors per run and condition</span>\n' +
@@ -171,22 +171,22 @@ G.scenes.counter = {
   draw() {
     R(0, 0, VW, VH, '#16101c');
     drawTop(); drawRacks();
-    G.roomHeader('THE COUNTER', C.coral, true);
+    G.roomHeader("柜台", C.coral, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, 'VERA: Three plans, and you changed every one of them. The results will be right, I suppose. I shall tell the others.', true, rsel, 'START AGAIN', 'CLOSE THE TILL');
+      const act = G.resultDraw(y0, "维拉：三份方案，你把每一份都改了。不过结果总归会是对的，我猜。我会去转告其他人的。", true, rsel, "重新开始", "合上收银机");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
-      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
+      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }
     G.strip(y0);
     /* the customer, and what the customer thinks of the last answer */
-    G.face(10, y0 + 8, G.LOOKS.VERA, phase === 'ask'); T('VERA', 32, y0 + 6, C.fog);
+    G.face(10, y0 + 8, G.LOOKS.VERA, phase === 'ask'); T("维拉", 32, y0 + 6, C.fog);
     if (G.t - wonT < 2.5 && oi > 0 || phase === 'reply') { const g = GRUNT[phase === 'reply' ? oi : oi - 1], w = Math.ceil(G.tw(g, 'smb')) + 8; G.panel(32, y0 + 17, w, 13, { border: C.fog, fill: C.ink }); T(g, 36, y0 + 19, C.white, { f: 'smb' }); }
     const live = phase === 'play' && !tip;
-    T(oi === 0 ? G.kt('ARROWS, SPACE: PICK UP, SWAP', 'TAP A TUBE, THEN ANOTHER') : oi === 1 ? G.kt('ARROWS, SPACE: SPLIT A TUBE', 'TAP A TUBE TO SPLIT IT') : G.kt('LEFT, RIGHT: CHOOSE', 'TAP WHAT TO WASH OUT'), 32, y0 + 34, C.steel);
-    T(G.kt('DOWN: THE BUTTON', ''), 32, y0 + 42, C.steel);
-    if (G.button('go', 214, y0 + 8, 98, 28, 'RUN THE WASH', { primary: true, focus: live && onBtn }) && live) submit();
+    T(oi === 0 ? G.kt("方向键/空格：拿起并调换", "先点一支试管，再点另一支") : oi === 1 ? G.kt("方向键/空格：拆分试管", "点击一支试管进行拆分") : G.kt("左右键：选择", "点击要洗掉的变量"), 32, y0 + 34, C.steel);
+    T(G.kt("下键：移至按钮", ''), 32, y0 + 42, C.steel);
+    if (G.button('go', 214, y0 + 8, 98, 28, "开始洗涤", { primary: true, focus: live && onBtn }) && live) submit();
     const ok = oi === 1 ? bridges() > 0 : gauge() < 0.01;
     if (live && ok) G.cue(263, y0 + 7, true);
     if (phase === 'ask') beats.draw();
@@ -196,15 +196,15 @@ G.scenes.counter = {
 };
 
 function drawTop() {
-  T('PLAN ' + (oi + 1) + ' OF 3', 10, 17, C.amber, { f: 'smb' });
+  T(G.fmtText("方案 {0}{1} / 3", [oi + 1, '']), 10, 17, C.amber, { f: 'smb' });
   /* the gauge of the order in hand */
   const x = 150, w = 160, v = gauge();
   if (oi === 1) {
-    T('SAMPLES IN BOTH RUNS', x, 15, C.fog); T(String(v), x + w, 13, v ? C.mint : C.coral, { a: 'right', f: 'smb' });
+    T("两批次共有样本", x, 15, C.fog); T(String(v), x + w, 13, v ? C.mint : C.coral, { a: 'right', f: 'smb' });
     for (let i = 0; i < 2; i++) R(x + i * 14, 26, 11, 4, i < v ? C.mint : C.slate);
     return;
   }
-  T(oi === 2 ? 'CONDITION TIED TO BATCH' : 'CONDITION TIED TO RUN', x, 15, C.fog); T(Math.round(v * 100) + '%', x + w, 13, v < 0.01 ? C.mint : v > 0.99 ? C.coral : C.amber, { a: 'right', f: 'smb' });
+  T(oi === 2 ? "条件与批次关联" : "条件与测序批次关联", x, 15, C.fog); T(Math.round(v * 100) + '%', x + w, 13, v < 0.01 ? C.mint : v > 0.99 ? C.coral : C.amber, { a: 'right', f: 'smb' });
   R(x, 26, w, 4, C.slate); R(x, 26, Math.round(w * v), 4, v > 0.99 ? C.coral : C.amber);
 }
 function tube(t, x, y, o) {
@@ -222,7 +222,7 @@ function drawRacks() {
   const list = order(), live = phase === 'play' && !tip;
   RX.forEach((x, r) => {
     G.panel(x, RY, RW, RH, { border: C.slate, fill: '#0e1630' });
-    T('RUN ' + (r + 1), x + 6, RY + 3, C.white, { f: 'smb' }); T(DAYS[r], x + RW - 6, RY + 3, G.loads.COLS[r], { a: 'right' });
+    T(G.fmtText("批次 {0}{1}", [r + 1, '']), x + 6, RY + 3, C.white, { f: 'smb' }); T(DAYS[r], x + RW - 6, RY + 3, G.loads.COLS[r], { a: 'right' });
     for (let s = 0; s < 5; s++) R(x + 8 + s * SLOT + 6, RY + 46, 12, 2, C.slate);
   });
   /* a split sample is joined to its other half */
@@ -230,11 +230,11 @@ function drawRacks() {
     const o = tubes.find(q => q.id === t.twin), ax = RX[t.run] + 8 + t.slot * SLOT + 12, bx = RX[o.run] + 8 + o.slot * SLOT + 12, y = RY + 15;
     G.line(ax, y, ax, y - 2, C.white); G.line(ax, y - 2, bx, y - 2, C.white); G.line(bx, y - 2, bx, y, C.white);
   });
-  list.forEach((t, i) => tube(t, RX[t.run] + 8 + t.slot * SLOT, RY + 16, { label: oi === 2 ? level(t, tag) : 'D' + t.donor, focus: live && !onBtn && oi < 2 && i === foc, held: hold === t }));
+  list.forEach((t, i) => tube(t, RX[t.run] + 8 + t.slot * SLOT, RY + 16, { label: oi === 2 ? level(t, tag) : G.fmtText("D{0}", [t.donor]), focus: live && !onBtn && oi < 2 && i === foc, held: hold === t }));
   /* what the caps mean, and in the last order the choice of batch */
   const y = RY + RH + 5;
   if (oi === 2) {
-    T('WASH OUT', 10, y + 4, C.mist);
+    T("洗去项", 10, y + 4, C.mist);
     TAGS.forEach((name, k) => {
       const bx = 72 + [0, 44, 100][k], bw = [40, 52, 76][k];
       if (G.button('tag' + k, bx, y, bw, 16, name, { focus: live && !onBtn && tag === k, accent: C.amber, fill: C.deep, primary: tag === k }) && live) { tag = k; onBtn = false; lights(); }
@@ -242,6 +242,6 @@ function drawRacks() {
     return;
   }
   R(10, y + 5, 6, 4, COL.P); T(W.key[0], 20, y + 3, C.fog); R(66, y + 5, 6, 4, COL.C); T(W.key[1], 76, y + 3, C.fog);
-  if (oi === 1) { R(124, y + 4, 7, 5, C.oil); R(125, y + 1, 5, 4, C.oil); R(126, y + 2, 3, 3, '#16101c'); T('CANNOT CHANGE ITS DAY', 136, y + 3, C.fog); }
+  if (oi === 1) { R(124, y + 4, 7, 5, C.oil); R(125, y + 1, 5, 4, C.oil); R(126, y + 2, 3, 3, '#16101c'); T("无法更改测序日", 136, y + 3, C.fog); }
 }
 })();

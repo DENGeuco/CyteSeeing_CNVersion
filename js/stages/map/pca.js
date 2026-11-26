@@ -34,12 +34,12 @@ function lock() {
   if (captured(ang) >= spin.top - 0.012) {
     G.sfx('star'); G.book.unlock('p-what'); G.book.goal('axis', true);
     beats = new G.Beats([
-      { spot: PLOT, say: 'That line is a principal component. PCA finds the best one across all ' + nGenes + ' genes, then the next best, and the next.' },
-      { spot: SIDE, say: 'Each small picture shows the cells along two components. These bars show how much variance each one carries.' },
-      { spot: STRIP, say: 'Keep the components whose pictures still show separate groups. Drop the blobs. Then press CHECK.' },
+      { spot: PLOT, say: G.fmtText("这条直线就是一个主成分。PCA 会在全部 {0} 个基因构成的空间中找出最佳方向，接着找次佳方向，以此类推。", [nGenes]) },
+      { spot: SIDE, say: "每张小图展示了细胞在两个主成分上的分布，这些柱状图则显示了每个主成分所解释的方差大小。" },
+      { spot: STRIP, say: "保留那些图像中仍能看出清晰分群的主成分，舍弃糊成一团的主成分，然后点击“检查”。" },
     ]);
     phase = 'bridge';
-  } else { miss = new G.Beats([{ say: 'Not the widest yet. Keep turning the line, and watch the percentage.' }]); G.sfx('bad'); }
+  } else { miss = new G.Beats([{ say: "还不是分布最宽的方向。继续旋转直线，盯着百分比看。" }]); G.sfx('bad'); }
 }
 
 /* ---------- part two: all the genes, and how many components to keep ---------- */
@@ -64,10 +64,10 @@ const okKind = (d, i) => lost(i) || pur[d][i] >= goal(i);
 const keptVar = d => pc.ev.slice(0, d).reduce((a, b) => a + b, 0) / pc.tot;
 
 function verdict() {
-  const tail = lost(4) ? ' The rare cells were lost at the gene picker. No number of components brings them back.' : '';
-  if (!res.pass) return 'With ' + dims + (dims === 1 ? ' component' : ' components') + ', the ' + NAMES[res.worst] + ' overlap with other cells. The component that separates them is one you dropped.';
-  if (res.lean) return 'Every cell type stands apart, and the noisy components are gone. Each cell is now ' + dims + ' numbers instead of ' + nGenes + ' genes.' + tail;
-  return 'Every cell type stands apart. The last components you kept are mostly noise. Still, too many is safer than too few.' + tail;
+  const tail = lost(4) ? "稀有细胞在基因筛选器那一步就已丢失，保留再多主成分也找不回来。" : '';
+  if (!res.pass) return G.fmtText("只保留 {0}{1}时，{2}会与其他细胞重叠。能把它们区分开的那个主成分被你舍弃了。", [dims, dims === 1 ? " 个主成分" : " 个主成分", NAMES[res.worst]]);
+  if (res.lean) return G.fmtText("每种细胞类型都清晰分开，噪声主成分也已剔除。现在每个细胞只需用 {0} 个数字就能表征，而不再是 {1} 个基因。{2}", [dims, nGenes, tail]);
+  return G.fmtText("每种细胞类型都清晰分开。你保留的最后几个主成分大多是噪声，不过多留几个总比留少了稳妥。{0}", [tail]);
 }
 
 function sync() {
@@ -81,24 +81,24 @@ function sync() {
 function showBook() {
   const num = w => '<input class="p" data-p="pdims" id="p-dims-' + w + '" type="number" step="1" min="1" max="12" inputmode="numeric" aria-label="components to keep">';
   G.book.show({
-    floor: 'The Cloud · Station 2-3', room: 'The Rotator', aim: 'Describe each cell with a few principal components instead of many genes, without losing any cell type.',
+    floor: "点云楼 · 2-3 站", room: "旋转仪", aim: "用少数几个主成分替代大量基因来刻画每个细胞，同时不丢失任何细胞类型。",
     codeFirst: true, file: 'js/stages/map/pca.js',
     goals: [
-      { id: 'axis', text: 'Find the line that keeps the most variance' },
-      { id: 'apart', text: 'Keep enough components to separate every cell type' },
-      { id: 'lean', text: 'Leave out the components that are mostly noise' },
+      { id: 'axis', text: "找到保留最大方差的方向直线" },
+      { id: 'apart', text: "保留足够多的主成分以区分每种细胞类型" },
+      { id: 'lean', text: "剔除主要包含噪声的主成分" },
     ],
     notes: [
-      { id: 'p-why', open: true, html: 'Many genes rise and fall together. Where one ' + G.sys.pca.cell + ' gene is high, the others are too. <b>PCA replaces many correlated genes with a few new axes</b>, called principal components, that keep most of the variation.' },
-      { id: 'p-what', html: 'The first principal component is the direction along which the cells vary most. The second is the best direction at right angles to the first. Each one carries less variance than the one before.' },
-      { id: 'p-elbow', html: 'Plot the variance of each component and look for the <b>elbow</b>, where the bars level off. Components before it carry structure. Components after it are mostly noise.' },
-      { id: 'p-safe', html: 'The two mistakes are not equal. <b>Too few components lose cell types</b>, and rare ones go first. Too many cost computing time and add a little noise. When unsure, keep a few more.' },
+      { id: 'p-why', open: true, html: G.fmtText("许多基因的表达会同升同降——只要某个{0}相关基因高表达，其他的也跟着高表达。<b>PCA 用少数几条新坐标轴替代大量相关基因</b>，这些新轴称为主成分，保留了绝大部分变异信息。", [G.sys.pca.cell]) },
+      { id: 'p-what', html: "第一主成分是细胞变异最大的方向；第二主成分是与第一主成分垂直的最佳方向。往后每个主成分所携带的方差都依次递减。" },
+      { id: 'p-elbow', html: "画出每个主成分的方差，寻找柱形开始趋于平缓的<b>拐点</b>。拐点之前的主成分承载生物学结构，拐点之后的大多是噪声。" },
+      { id: 'p-safe', html: "两种失误的代价并不对等。<b>主成分太少会丢失细胞类型</b>，且稀有类型最先消失；主成分太多只会多耗一点算力、增加少许噪声。拿不准时，不妨多留几个。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'The <b>highlighted value</b> is the number of components you keep. It is live. This toy data has five cell types, so a few components are enough. Real tissues need more: 10 to 50 is common.',
+      title: "用代码完成同一步",
+      intro: "<b>高亮显示的数值</b>即你保留的主成分数量，会实时更新。这个示例数据集只有五种细胞类型，少数几个主成分就够了；真实组织通常需要更多，常见为 10 到 50 个。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># optional: give every gene the same variance</span>\n' +
           'sc.pp.<span class="k">scale</span>(adata, max_value=10)\n\n' +
@@ -107,7 +107,7 @@ function showBook() {
           'sc.pl.<span class="k">pca_variance_ratio</span>(\n    adata, n_pcs=50, log=<span class="k">True</span>)\n\n' +
           '<span class="c"># the next step uses the components you keep</span>\n' +
           'sc.pp.<span class="k">neighbors</span>(adata, n_pcs=' + num('sc') + ')</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           'obj &lt;- <span class="k">ScaleData</span>(obj)\n' +
           'obj &lt;- <span class="k">RunPCA</span>(obj, npcs = 50)\n\n' +
@@ -115,7 +115,7 @@ function showBook() {
           '<span class="k">ElbowPlot</span>(obj, ndims = 50)\n\n' +
           '<span class="c"># the next step uses the components you keep</span>\n' +
           'obj &lt;- <span class="k">FindNeighbors</span>(obj, dims = 1:' + num('se') + ')</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># the default is 21 components</span>\n' +
           'pca = ds.reduction.<span class="k">pca</span>(\n    normalized,\n    dims=' + num('ca') + ',\n    show_elbow_plot=<span class="k">True</span>)</pre>' },
       ],
@@ -140,7 +140,7 @@ function keep() {
   s.cloud = Object.assign({}, s.cloud, { dims });
   s.rooms.pca = { done: true, stars: Math.max(s.rooms.pca.stars, res.stars) };
   G.save();
-  G.go('corridor', { from: 'pca', toast: dims + ' PRINCIPAL COMPONENTS KEPT' });
+  G.go('corridor', { from: 'pca', toast: G.fmtText("已保留 {0} 个主成分", [dims]) });
 }
 
 G.scenes.pca = {
@@ -152,9 +152,9 @@ G.scenes.pca = {
     buildPca(); buildSpin();
     ang = 0; miss = null; dims = 1; res = null; rsel = 0; checks = 0; lastSync = null;
     beats = new G.Beats([
-      { spot: PLOT, say: 'You kept ' + nGenes + ' genes. Many of them say the same thing. Here are two, ' + GX + ' and ' + GY + '. Each dot is a cell.' },
-      { spot: SIDE, say: 'The yellow line is a new axis. This panel shows how far the cells spread along it. That spread is the variance.' },
-      { spot: STRIP, say: 'Turn the line until the variance is as large as it gets. Then press LOCK.' },
+      { spot: PLOT, say: G.fmtText("你保留了 {0} 个基因，其中很多基因传递的是相同的信息。这里挑出其中两个：{1} 和 {2}。每个点代表一个细胞。", [nGenes, GX, GY]) },
+      { spot: SIDE, say: "这条黄线就是一条新坐标轴。这个面板显示细胞沿这条轴铺开的幅度——这种离散程度就是方差。" },
+      { spot: STRIP, say: "旋转这条直线，直到方差达到最大，然后点击“锁定”。" },
     ]);
     phase = G.state.tries.pca > 0 ? 'set' : 'intro';
     showBook(); sync();
@@ -195,26 +195,26 @@ G.scenes.pca = {
     R(0, 0, VW, VH, '#0b1122');
     const two = phase === 'intro' || phase === 'spin';
     if (two) { drawSpin(); drawShadow(); } else { drawPanels(); drawScree(); }
-    G.roomHeader('2-3  THE ROTATOR', C.amber, true);
+    G.roomHeader("2-3 旋转仪", C.amber, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, verdict(), res.pass, rsel, 'CHOOSE AGAIN', 'KEEP ' + dims + ' COMPONENTS');
+      const act = G.resultDraw(y0, verdict(), res.pass, rsel, "重新选择", G.fmtText("保留 {0} 个主成分", [dims]));
       if (act === 'keep') keep(); else if (act === 'retry') retry();
       return;
     }
     G.strip(y0);
     if (two) {
-      T('ANGLE OF THE LINE', 14, y0 + 7, C.white);
+      T("直线角度", 14, y0 + 7, C.white);
       const v = G.slider('ang', 14, y0 + 26, 190, ang, 0, 175, 5, { focus: true, c: C.amber });
       if (v !== ang) ang = v;
-      T(ang + ' DEGREES', 204, y0 + 7, C.amber, { a: 'right' });
-      if (G.button('lock', 250, y0 + 8, 62, 28, 'LOCK', { primary: true })) lock();
+      T(G.fmtText("{0} 度", [ang]), 204, y0 + 7, C.amber, { a: 'right' });
+      if (G.button('lock', 250, y0 + 8, 62, 28, "锁定", { primary: true })) lock();
     } else {
-      T('COMPONENTS TO KEEP', 14, y0 + 7, C.white);
+      T("保留的主成分数", 14, y0 + 7, C.white);
       const v = G.slider('dims', 14, y0 + 26, 190, dims, 1, K, 1, { focus: true, c: C.amber });
       if (v !== dims) dims = v;
-      T(dims + ' OF ' + K, 204, y0 + 7, C.amber, { a: 'right' });
-      if (G.button('chk', 250, y0 + 8, 62, 28, 'CHECK', { primary: true })) check();
+      T(G.fmtText("{0} / {1}", [dims, K]), 204, y0 + 7, C.amber, { a: 'right' });
+      if (G.button('chk', 250, y0 + 8, 62, 28, "检查", { primary: true })) check();
     }
     if (phase === 'intro' || phase === 'bridge') beats.draw();
     else if (miss) miss.draw();
@@ -224,7 +224,7 @@ G.scenes.pca = {
 function drawSpin() {
   const c = Math.cos(ang * Math.PI / 180), s = Math.sin(ang * Math.PI / 180), k = spin.s;
   R(PX - 1, PY - 1, PW + 2, PH + 2, C.slate); R(PX, PY, PW, PH, '#0e1630');
-  T(GY + ' LEVEL', PX + 3, PY + 3, C.steel); T(GX + ' LEVEL', PX + PW - 3, PY + PH - 10, C.steel, { a: 'right' });
+  T(G.fmtText("{0} 表达量", [GY]), PX + 3, PY + 3, C.steel); T(G.fmtText("{0} 表达量", [GX]), PX + PW - 3, PY + PH - 10, C.steel, { a: 'right' });
   G.vdash(Math.round(CX), PY + 14, PY + PH - 12, '#1c2748', 1, 3); G.hdash(PX + 4, PX + PW - 4, Math.round(CY), '#1c2748', 1, 3);
   spin.pts.forEach(p => R(CX + p.x * k - 1, CY - p.y * k - 1, 2, 2, '#5a6c9c'));
   /* the line, and each cell projected onto it */
@@ -236,12 +236,12 @@ function drawSpin() {
 function drawShadow() {
   const x = SX, w = SW, v = captured(ang), c = Math.cos(ang * Math.PI / 180), s = Math.sin(ang * Math.PI / 180);
   G.panel(x, 14, w, 114, { border: C.slate, fill: '#0e1630' });
-  T('VARIANCE ON THE LINE', x + 6, 18, C.mist);
+  T("直线上的方差", x + 6, 18, C.mist);
   T(Math.round(v * 100) + '%', x + 6, 28, C.amber, { f: 'lg' });
   R(x + 6, 46, w - 12, 3, C.slate); R(x + 6, 46, Math.round((w - 12) * v), 3, C.amber);
-  T('BEST SO FAR: ' + Math.round(spin.seen * 100) + '%', x + 6, 52, C.steel);
+  T(G.fmtText("目前最佳：{0}%", [Math.round(spin.seen * 100)]), x + 6, 52, C.steel);
   R(x + 5, 63, w - 10, 1, C.slate);
-  T('CELLS ALONG THE LINE', x + 6, 67, C.mist);
+  T("细胞沿线分布", x + 6, 67, C.mist);
   /* how the cells pile up along the line */
   const bins = new Array(28).fill(0);
   spin.pts.forEach(p => { const t = (p.x * c + p.y * s) / spin.rmax; bins[G.clamp(Math.floor((t + 1) / 2 * 28), 0, 27)]++; });
@@ -255,7 +255,7 @@ function drawPanels() {
     const x = PX + (k % 3) * 60, y = PY + Math.floor(k / 3) * 55, a = 2 * k, on = phase === 'bridge' || a < dims, cx = x + 29, cy = y + 30;
     if (a >= K) continue;
     R(x - 1, y - 1, 60, 55, on ? (phase === 'bridge' ? C.slate : C.amber) : '#1c2748'); R(x, y, 58, 53, on ? '#0e1630' : '#0c1226');
-    T('PC ' + (a + 1) + (a + 1 < K ? ' + ' + (a + 2) : ''), x + 3, y + 2, on ? C.mist : '#4a5a85');
+    T(G.fmtText("PC {0}{1}{2}", [a + 1, '', a + 1 < K ? ' + ' + (a + 2) : '']), x + 3, y + 2, on ? C.mist : '#4a5a85');
     pc.S.forEach((s, i) => {
       const px = cx + s[a] / ext * 25, py = cy - (a + 1 < K ? s[a + 1] : 0) / ext * 20;
       R(px, py, 2, 2, !on ? '#3a486e' : shown ? cl.TYPES[cl.cells[i].type].col : '#9aa7c7');
@@ -267,27 +267,27 @@ function drawScree() {
   const x = SX, w = SW, cl = G.cloud;
   G.panel(x, 14, w, 114, { border: C.slate, fill: '#0e1630' });
   if (phase === 'result') {
-    T('NEIGHBOURS OF THE', x + 6, 18, C.mist); T('SAME CELL TYPE', x + 6, 27, C.mist);
+    T("同细胞类型", x + 6, 18, C.mist); T("近邻占比", x + 6, 27, C.mist);
     cl.TYPES.forEach((t, i) => {
       const y = 39 + i * 10, v = res.by[i];
-      R(x + 6, y + 2, 4, 4, t.col); T(i === 4 ? 'RARE CELLS' : t.name, x + 13, y, C.fog);
-      T(lost(i) ? 'LOST AT 2-2' : Math.floor(v * 100) + '%', x + w - 6, y, lost(i) ? C.steel : res.pass || okKind(dims, i) ? C.mint : C.coral, { a: 'right' });
+      R(x + 6, y + 2, 4, 4, t.col); T(i === 4 ? "稀有细胞" : t.name, x + 13, y, C.fog);
+      T(lost(i) ? "已在 2-2 站丢失" : Math.floor(v * 100) + '%', x + w - 6, y, lost(i) ? C.steel : res.pass || okKind(dims, i) ? C.mint : C.coral, { a: 'right' });
     });
     R(x + 5, 91, w - 10, 1, C.slate);
-    T('VARIANCE KEPT', x + 6, 96, C.fog); T(Math.round(keptVar(dims) * 100) + '%', x + w - 6, 96, C.white, { a: 'right' });
-    if (res.pass) { G.stars(x + 6, 112, res.stars); T(checks + (checks === 1 ? ' CHECK' : ' CHECKS'), x + w - 6, 112, C.steel, { a: 'right' }); }
+    T("保留方差", x + 6, 96, C.fog); T(Math.round(keptVar(dims) * 100) + '%', x + w - 6, 96, C.white, { a: 'right' });
+    if (res.pass) { G.stars(x + 6, 112, res.stars); T(checks + (checks === 1 ? " 次检查" : " 次检查"), x + w - 6, 112, C.steel, { a: 'right' }); }
     return;
   }
-  T('VARIANCE OF EACH PC', x + 6, 18, C.mist);
+  T("各 PC 的方差", x + 6, 18, C.mist);
   const top = pc.ev[0] / pc.tot, bw = Math.floor((w - 14) / K), all = phase === 'bridge';
   for (let i = 0; i < K; i++) {
     const h = Math.max(1, Math.round(pc.ev[i] / pc.tot / top * 50)), on = all || i < dims;
     R(x + 7 + i * bw, 84 - h, bw - 2, h, on ? C.amber : '#3d4868');
   }
   R(x + 6, 84, w - 12, 1, C.slate);
-  T('PC 1', x + 7, 87, C.steel); T('PC ' + K, x + w - 7, 87, C.steel, { a: 'right' });
+  T("PC 1", x + 7, 87, C.steel); T(G.fmtText("PC {0}", [K]), x + w - 7, 87, C.steel, { a: 'right' });
   if (all) return;
-  T('YOU KEEP', x + 6, 101, C.fog); T(dims + ' OF ' + K, x + w - 6, 101, C.amber, { a: 'right' });
-  T('VARIANCE KEPT', x + 6, 112, C.fog); T(Math.round(keptVar(dims) * 100) + '%', x + w - 6, 112, C.white, { a: 'right' });
+  T("已保留", x + 6, 101, C.fog); T(G.fmtText("{0} / {1}", [dims, K]), x + w - 6, 101, C.amber, { a: 'right' });
+  T("保留方差", x + 6, 112, C.fog); T(Math.round(keptVar(dims) * 100) + '%', x + w - 6, 112, C.white, { a: 'right' });
 }
 })();

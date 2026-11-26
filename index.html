@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CyteSeeing</title>
-<meta name="description" content="A pixel-art game for learning single-cell analysis. Walk the corridor, poke things, and play each analysis step.">
+<meta name="description" content="一款用于学习单细胞分析的像素风游戏。在走廊里四处逛逛、随手翻看，亲手体验每一个分析步骤。">
 <style>
 /* Layout: an arcade screen on the left, the player's lab notebook and a code terminal on the right;
    one committed night-shift look, so there is no light variant. */
@@ -21,8 +21,8 @@
   --amber: #f6ba4c;
   --coral: #f0655f;
   --mint: #7be0a1;
-  --display: 'Silkscreen', 'Courier New', monospace;
-  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  --display: 'CyteSeeing Han 8', 'Silkscreen', 'CyteSeeing Han 12', 'PingFang SC', 'Microsoft YaHei', 'Courier New', monospace;
+  --mono: 'CyteSeeing Han 12', 'CyteSeeing Han 8', 'PingFang SC', 'Microsoft YaHei', ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
 }
 html, body { margin: 0; }
 [hidden] { display: none !important; }
@@ -180,6 +180,10 @@ span.p { display: inline-block; height: auto; }
   .frame { padding: 2px; border-width: 1px; border-radius: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .notes li.new { animation: none; } }
+/* Native pixel-grid sizes keep Chinese strokes crisp. */
+body { font-size: 12px; line-height: 1.75; font-synthesis: none; }
+.chip,.lang,.eyebrow,.card h3,.keys,.turn,.turnbtn,.meth,.src,pre.code,.term-tip { font-size: 12px; }
+.notes,.log,.goals,.term-intro,.meth { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -187,74 +191,74 @@ span.p { display: inline-block; height: auto; }
   <header class="bar">
     <div class="brand">
       <h1 class="logo">CYTESEEING</h1>
-      <span class="tag">a single-cell analysis adventure</span>
+      <span class="tag">一场单细胞分析冒险</span>
     </div>
     <div class="tools">
-      <a class="chip gh" id="link-repo" href="https://github.com/NygenAnalytics/CyteSeeing" target="_blank" rel="noopener">
+      <a class="chip gh" id="link-repo" href="https://github.com/DENGeuco/CyteSeeing" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="4" cy="3.2" r="1.7"/><circle cx="12" cy="3.2" r="1.7"/><circle cx="8" cy="12.8" r="1.7"/><path d="M4 4.9v1.6c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V4.9M8 8.5v2.6"/></svg>
-        Fork on GitHub
+        在 GitHub 上 Fork
       </a>
-      <button class="chip" id="btn-full" type="button" hidden>Full screen</button>
-      <button class="chip" id="btn-sound" type="button" aria-pressed="false">Sound off</button>
-      <button class="chip" id="btn-reset" type="button">Restart game</button>
+      <button class="chip" id="btn-full" type="button" hidden>全屏显示</button>
+      <button class="chip" id="btn-sound" type="button" aria-pressed="false">声音：关</button>
+      <button class="chip" id="btn-reset" type="button">重新开始游戏</button>
     </div>
   </header>
 
   <div class="layout">
     <div class="stage" id="stage">
-      <div class="side side-l" aria-label="Touch controls, left thumb">
-        <button type="button" data-key="up" aria-label="Up">&#9650;</button>
-        <button type="button" data-key="down" aria-label="Down">&#9660;</button>
-        <button type="button" class="big" data-key="left" aria-label="Walk left">&#9664;</button>
+      <div class="side side-l" aria-label="触摸控制，左手拇指">
+        <button type="button" data-key="up" aria-label="向上">&#9650;</button>
+        <button type="button" data-key="down" aria-label="向下">&#9660;</button>
+        <button type="button" class="big" data-key="left" aria-label="向左走">&#9664;</button>
       </div>
       <div class="frame">
-        <canvas id="screen" tabindex="0" aria-label="CyteSeeing game screen. Use the arrow keys to walk and Space to act, or tap."></canvas>
+        <canvas id="screen" tabindex="0" aria-label="CyteSeeing 游戏画面。用方向键移动、空格键操作，或直接点击屏幕。"></canvas>
       </div>
-      <div class="side side-r" aria-label="Touch controls, right thumb">
-        <button type="button" class="act" data-key="a" aria-label="Action">ACT</button>
-        <button type="button" class="big" data-key="right" aria-label="Walk right">&#9654;</button>
+      <div class="side side-r" aria-label="触摸控制，右手拇指">
+        <button type="button" class="act" data-key="a" aria-label="操作">操作</button>
+        <button type="button" class="big" data-key="right" aria-label="向右走">&#9654;</button>
       </div>
-      <button class="chip turnbtn" id="btn-turn" type="button">Play sideways: a bigger screen</button>
-      <button class="chip unturn" id="btn-unturn" type="button">&#10005; Upright</button>
-      <div class="pad" aria-label="Touch controls">
+      <button class="chip turnbtn" id="btn-turn" type="button">横屏游玩：画面更大</button>
+      <button class="chip unturn" id="btn-unturn" type="button">&#10005; 竖屏</button>
+      <div class="pad" aria-label="触摸控制">
         <div>
-          <button type="button" data-key="left" aria-label="Walk left">&#9664;</button>
-          <button type="button" data-key="right" aria-label="Walk right">&#9654;</button>
+          <button type="button" data-key="left" aria-label="向左走">&#9664;</button>
+          <button type="button" data-key="right" aria-label="向右走">&#9654;</button>
         </div>
         <div>
-          <button type="button" class="sm" data-key="up" aria-label="Up">&#9650;</button>
-          <button type="button" class="sm" data-key="down" aria-label="Down">&#9660;</button>
+          <button type="button" class="sm" data-key="up" aria-label="向上">&#9650;</button>
+          <button type="button" class="sm" data-key="down" aria-label="向下">&#9660;</button>
         </div>
-        <button type="button" class="act" data-key="a" aria-label="Action">ACT</button>
+        <button type="button" class="act" data-key="a" aria-label="操作">操作</button>
       </div>
-      <p class="turn">Tap things to walk to them and poke them.</p>
-      <p class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> walk and adjust · <kbd>Space</kbd> act · <kbd>&uarr;</kbd> <kbd>&darr;</kbd> pick a control · <kbd>Esc</kbd> leave a room · <kbd>G</kbd> the goal · <kbd>L</kbd> floors · <kbd>M</kbd> sound</p>
+      <p class="turn">点击物体即可走过去戳一戳。</p>
+      <p class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> 移动与调节 · <kbd>Space</kbd> 操作 · <kbd>&uarr;</kbd> <kbd>&darr;</kbd> 切换控件 · <kbd>Esc</kbd> 离开房间 · <kbd>G</kbd> 目标 · <kbd>L</kbd> 楼层 · <kbd>M</kbd> 声音</p>
     </div>
 
-    <aside class="book" aria-label="Lab notebook and terminal">
+    <aside class="book" aria-label="实验记录本与终端">
       <section class="card" id="card-notes" aria-live="polite">
-        <p class="eyebrow" id="nb-floor">Lab notebook</p>
+        <p class="eyebrow" id="nb-floor">实验记录本</p>
         <h2 id="nb-room">CyteSeeing</h2>
-        <h3>Objective</h3>
+        <h3>目标</h3>
         <ul class="goals" id="nb-goals"></ul>
-        <h3 id="nb-notes-h">Field notes</h3>
+        <h3 id="nb-notes-h">实验笔记</h3>
         <ul class="notes" id="nb-notes"></ul>
-        <h3 id="nb-log-h">What you carry</h3>
+        <h3 id="nb-log-h">随身记录</h3>
         <ul class="log" id="nb-log"></ul>
         <div id="nb-meth-box" hidden>
-          <h3>Your methods section, so far</h3>
+          <h3>目前已生成的方法部分</h3>
           <p class="meth" id="nb-meth"></p>
-          <button class="chip" id="btn-copy" type="button">Copy</button>
+          <button class="chip" id="btn-copy" type="button">复制</button>
         </div>
         <p class="src" id="nb-src"></p>
         <p class="src" id="nb-edit"></p>
         <!-- shown only where plays are counted (js/engine/stats.js) -->
-        <p class="src" id="nb-stats" hidden>This site counts plays, without cookies and without names: which stations are played, and for how long. <a href="https://github.com/NygenAnalytics/CyteSeeing#play-statistics" target="_blank" rel="noopener">What is counted</a>.</p>
+        <p class="src" id="nb-stats" hidden>本站仅做匿名游玩统计，不使用 Cookie，也不收集姓名：只记录各站点的游玩次数与时长。 <a href="https://github.com/DENGeuco/CyteSeeing#play-statistics" target="_blank" rel="noopener">统计了哪些内容</a>.</p>
       </section>
       <section class="card" id="card-term">
-        <p class="eyebrow">Terminal</p>
-        <h2 id="term-title">Same step, in code</h2>
-        <div class="langs" id="term-langs" role="tablist" aria-label="Tool"></div>
+        <p class="eyebrow">终端</p>
+        <h2 id="term-title">用代码完成同一步</h2>
+        <div class="langs" id="term-langs" role="tablist" aria-label="工具"></div>
         <div id="term-body"></div>
       </section>
     </aside>
@@ -262,19 +266,20 @@ span.p { display: inline-block; height: auto; }
 </div>
 
 <!-- the engine and the world. Stages, their maths and the cell systems are fetched when the player gets to them (js/engine/loader.js) -->
-<script src="js/engine/fonts.js"></script>
-<script src="js/engine/core.js"></script>
-<script src="js/engine/book.js"></script>
-<script src="js/engine/loader.js"></script>
-<script src="js/engine/stats.js"></script>
-<script src="js/scenarios.js"></script>
-<script src="js/world/figures.js"></script>
-<script src="js/world/title.js"></script>
-<script src="js/world/start.js"></script>
-<script src="js/world/requests.js"></script>
-<script src="js/world/bay.js"></script>
-<script src="js/world/campus.js"></script>
-<script src="js/world/hall.js"></script>
-<script src="js/engine/main.js"></script>
+<script src="js/engine/fonts.js?v=zh-CN-1"></script>
+<script src="js/engine/fonts-zh.js?v=zh-CN-1"></script>
+<script src="js/engine/core.js?v=zh-CN-1"></script>
+<script src="js/engine/book.js?v=zh-CN-1"></script>
+<script src="js/engine/loader.js?v=zh-CN-1"></script>
+<script src="js/engine/stats.js?v=zh-CN-1"></script>
+<script src="js/scenarios.js?v=zh-CN-1"></script>
+<script src="js/world/figures.js?v=zh-CN-1"></script>
+<script src="js/world/title.js?v=zh-CN-1"></script>
+<script src="js/world/start.js?v=zh-CN-1"></script>
+<script src="js/world/requests.js?v=zh-CN-1"></script>
+<script src="js/world/bay.js?v=zh-CN-1"></script>
+<script src="js/world/campus.js?v=zh-CN-1"></script>
+<script src="js/world/hall.js?v=zh-CN-1"></script>
+<script src="js/engine/main.js?v=zh-CN-1"></script>
 </body>
 </html>

@@ -11,8 +11,8 @@ const pc = v => G.atlas.pc(v), PASS = 3;
 const MX = 8, MY = 62, MW = 132, MH = 64;
 
 const CARDS = [
-  { id: 'MARK', name: ['MARKER', 'TABLE'] }, { id: 'CUT', name: ['RECORD', 'OF THE CUT'] },
-  { id: 'MACH', name: ['MACHINE', 'PRINTOUT'] }, { id: 'YES', name: ['THE CHIEF', 'IS RIGHT'] },
+  { id: 'MARK', name: ["标记", "基因表"] }, { id: 'CUT', name: ["切分", "记录"] },
+  { id: 'MACH', name: ["机器", "打印单"] }, { id: 'YES', name: ["局长", "说得对"] },
 ];
 const CHIEF = { skin: C.skin1, hair: '#9aa0ad', style: 'short', coat: '#3a3f4f', shirt: C.paper, pants: '#23262f', shoes: C.ink };
 const HERO = { skin: C.skin1, hair: '#3a2a22', style: 'short', coat: C.paper, shirt: C.cyan, pants: '#2c3a5e', shoes: C.ink };
@@ -30,32 +30,32 @@ function build() {
   const sureFar = at().opinion('far')[f.role[w.sure]], sureFit = at().opinion('fit')[f.role[w.sure]];
   const apart = at().apart(m(both[0]), m(both[1])).length;
   Q = [
-    { on: null, say: 'The last inspector cut this board into ' + fine.part.k + ' clusters. More clusters, more cell types. You bring me eight.', ok: ['CUT'],
-      you: () => fine.weak.length + ' of his splits had no gene behind them. More clusters is not more cell types.',
-      ida: 'Not that. The record of the cut: ' + fine.weak.length + ' of those splits had no gene behind them.' },
-    { on: w.rna, say: 'Cluster ' + n(w.rna) + ' carries ' + rna + ' times the usual RNA. More doublets. Take them off the board too.', ok: ['MARK'],
-      you: () => 'More RNA alone proves nothing. Cluster ' + n(w.rna) + ' has genes of its own, and the markers of one cell type only.',
-      ida: 'Not that. The marker table: cluster ' + n(w.rna) + ' has genes of its own.' },
-    { on: w.sure, say: 'The ' + far.word + ' cartridge gave cluster ' + n(w.sure) + ' ' + pc(sureFar.share) + ' of the votes. The ' + fit.word + ' one gave it ' + pc(sureFit.share) + '. Use the ' + far.word + ' one. It is surer.', ok: ['MACH'],
-      you: () => 'It was sure of "' + sureFar.label.toLowerCase() + '", in ' + w.where + '. Votes say how sure the machine is, not whether its reference fits.',
-      ida: 'Not that. The printout: those votes were for ' + far.cell + '.' },
-    { on: both[0], say: 'Clusters ' + n(both[0]) + ' and ' + n(both[1]) + ' both carry ' + both[2] + '. One cell type. Merge them.', ok: ['MARK', 'CUT'],
-      you: () => 'They share that one gene, and ' + apart + ' others tell them apart. One shared gene is not one cell type.',
-      ida: 'Not that. The marker table: ' + apart + ' genes tell those two apart.' },
-    { on: null, say: 'One sample. One donor. I am not signing off the cell types of ' + w.whole + ' on that.', ok: ['YES'],
-      you: () => 'Agreed. These names are hypotheses until the next sample agrees.',
-      ida: 'This time the Chief is right, and the answer is to say so.' },
+    { on: null, say: G.fmtText("上一任督察把这块案情板切成了 {0} 个簇。簇越多，细胞类型就越多。可你只给我交了八个。", [fine.part.k]), ok: ["CUT"],
+      you: () => G.fmtText("他切出来的分群里有 {0} 处根本没有基因支持。簇越多，并不等于细胞类型越多。", [fine.weak.length]),
+      ida: G.fmtText("不是这张。看切分记录：那些分群里有 {0} 处根本没有基因支持。", [fine.weak.length]) },
+    { on: w.rna, say: G.fmtText("簇 {0} 的 RNA 含量是常规水平的 {1} 倍。又是双细胞。把它们也从案情板上撤掉。", [n(w.rna), rna]), ok: ["MARK"],
+      you: () => G.fmtText("单凭 RNA 含量高说明不了什么。簇 {0} 有自己独有的基因，而且只表达单一细胞类型的标记基因。", [n(w.rna)]),
+      ida: G.fmtText("不是这张。看标记基因表：簇 {0} 有它自己独有的基因。", [n(w.rna)]) },
+    { on: w.sure, say: G.fmtText("“{0}”卡带给簇 {1} 投了 {2} 的票，而“{3}”卡带只给了 {4}。用“{5}”卡带吧，它更有把握。", [far.word, n(w.sure), pc(sureFar.share), fit.word, pc(sureFit.share), far.word]), ok: ["MACH"],
+      you: () => G.fmtText("它笃定的是“{0}”——可这是在{1}里！得票率只代表机器有多自信，不代表它的参考图谱是否匹配。", [sureFar.label.toLowerCase(), w.where]),
+      ida: G.fmtText("不是这张。看机器打印单：那些票投的可是{0}。", [far.cell]) },
+    { on: both[0], say: G.fmtText("簇 {0} 和簇 {1} 都表达 {2}。同一种细胞类型。把它们合并了。", [n(both[0]), n(both[1]), both[2]]), ok: ["MARK", "CUT"],
+      you: () => G.fmtText("它们虽然共享这一个基因，但还有另外 {0} 个基因能将它们区分开。共享一个基因，不代表就是同一种细胞类型。", [apart]),
+      ida: G.fmtText("不是这张。看标记基因表：有 {0} 个基因可以把这两个簇区分开。", [apart]) },
+    { on: null, say: G.fmtText("一份样本，一位供体。单凭这点数据，我可不会签字拍板{0}的细胞类型。", [w.whole]), ok: ["YES"],
+      you: () => "我同意。在下一份样本给出印证之前，这些命名都只是假设。",
+      ida: "这一次局长说得对，正确答案就是坦然承认。" },
   ];
 }
 /* what the Chief says to an answer: one word, over the desk, while the answer is still on the screen */
-const GRUNT = ['HM.', 'I SEE.', 'HMPH.', 'FINE.', 'GOOD.'];
+const GRUNT = ["嗯。", "明白了。", "哼。", "行吧。", "很好。"];
 
 function present() {
   const q = Q[qi], card = CARDS[sel].id, ok = q.ok.indexOf(card) >= 0;
   if (ok) right++;
   last = ok; wag = G.t;
   G.state.tries.chief++; G.save(); G.sfx(ok ? 'ok' : 'bad');
-  reply = new G.Beats([{ say: ok ? 'YOU: ' + q.you(card) : q.ida }]);
+  reply = new G.Beats([{ say: ok ? G.fmtText("你：{0}", [q.you(card)]) : q.ida }]);
   phase = 'reply';
 }
 function next() {
@@ -65,8 +65,8 @@ function next() {
   G.book.goal('most', right >= PASS); G.book.goal('all', right === Q.length); G.sfx(right >= PASS ? 'star' : 'bad');
 }
 function verdict() {
-  return right >= PASS ? 'CHIEF: Case closed. Now get out of my office.'
-    : 'The Chief is not convinced. Each objection is settled by one piece of evidence from the case.';
+  return right >= PASS ? "局长：结案。现在从我办公室出去。"
+    : "局长还不服气。每一条异议都能用本案中的一项证据来化解。";
 }
 function keep() {
   const s = G.state, stars = right === Q.length ? 3 : right === Q.length - 1 ? 2 : 1;
@@ -78,11 +78,11 @@ function restart() { qi = 0; sel = 0; right = 0; askT = 0; phase = 'ask'; G.book
 
 function showBook() {
   G.book.show({
-    floor: 'The Bureau · The far end', room: "The Chief's office", aim: 'Answer each of the Chief\'s 5 objections with the piece of evidence that settles it.',
-    methods: true, file: 'js/stages/who/chief.js', fileText: 'edit the objections', fileTail: ' if a reviewer has sent you a better one.',
-    goals: [{ id: 'most', text: 'Answer at least 3 of the 5 objections' }, { id: 'all', text: 'Answer all 5' }],
+    floor: "身份鉴定局 · 走廊尽头", room: "局长办公室", aim: "用恰当的案件证据，逐一回应局长的 5 条异议。",
+    methods: true, file: 'js/stages/who/chief.js', fileText: "编辑这些异议", fileTail: "，如果审稿人给你发来过更刁钻的异议。",
+    goals: [{ id: 'most', text: "至少答对 5 条异议中的 3 条" }, { id: 'all', text: "全部答对 5 条异议" }],
     notes: [
-      { id: 'f-hint', open: true, html: 'What you hold. The <b>marker table</b> says which genes are in which cluster. The <b>record of the cut</b> says how the clusters were made, and what tells them apart. The <b>printout</b> says what the machine answered, and what it was trained on.' },
+      { id: 'f-hint', open: true, html: "你手头的证据：<b>标记基因表</b>记录了每个细胞簇表达哪些基因；<b>切分记录</b>说明了细胞簇是如何划分的，以及区分它们的依据；<b>机器打印单</b>则列出了机器给出的答案，以及它所依赖的训练参考。" },
     ],
     term: null,
   });
@@ -95,8 +95,8 @@ G.scenes.chief = {
     build();
     qi = 0; sel = 0; right = 0; askT = 0; reply = null; last = null; rsel = 1; wag = -9;
     beats = new G.Beats([
-      { say: 'CHIEF: Sit. I have read your file, and I have objections.' },
-      { spot: [0, 130, VW, 50], say: 'Answer each one with a piece of evidence from the case. If the Chief is right, say so.' },
+      { say: "局长：坐。你的档案我看过了，我有异议。" },
+      { spot: [0, 130, VW, 50], say: "用本案中的一项证据逐条回应。如果局长说得对，就直说。" },
     ]);
     phase = G.state.tries.chief > 0 ? 'ask' : 'intro';
     showBook();
@@ -117,11 +117,11 @@ G.scenes.chief = {
   },
   draw() {
     drawOffice();
-    G.roomHeader("THE CHIEF'S OFFICE", C.coral, true);
+    G.roomHeader("局长办公室", C.coral, true);
     const y0 = 130;
     if (phase === 'result') {
-      const pass = right >= PASS, act = G.resultDraw(y0, verdict(), pass, rsel, 'TRY AGAIN', 'CLOSE THE CASE');
-      T(right + ' OF ' + Q.length, VW - 10, y0 + 6, pass ? C.mint : C.coral, { a: 'right', f: 'lg' });
+      const pass = right >= PASS, act = G.resultDraw(y0, verdict(), pass, rsel, "再试一次", "结案");
+      T(G.fmtText("{0} / {1}", [right, Q.length]), VW - 10, y0 + 6, pass ? C.mint : C.coral, { a: 'right', f: 'lg' });
       if (act === 'keep') keep(); else if (act === 'retry') restart();
       return;
     }
@@ -137,7 +137,7 @@ G.scenes.chief = {
     });
     /* the objection stays up while it is being answered */
     if (phase === 'ask' || phase === 'reply') {
-      G.caption('CHIEF: ' + Q[qi].say, phase === 'ask' ? askT : 99, { top: true, noPrompt: true, border: C.coral, accent: '#8a2f3a' });
+      G.caption(G.fmtText("局长：{0}", [Q[qi].say]), phase === 'ask' ? askT : 99, { top: true, noPrompt: true, border: C.coral, accent: '#8a2f3a' });
       T((qi + 1) + ' / ' + Q.length, 146, 62, C.fog);
     }
     if (phase === 'intro') beats.draw();
@@ -177,9 +177,9 @@ function drawOffice() {
   R(196, 103, 86, 25, '#4a3626'); R(194, 101, 90, 3, '#6b4630'); R(200, 107, 78, 1, '#3a2a1c');
   R(270, 90, 2, 11, C.ink); R(264, 87, 12, 4, '#2e9a68'); R(261, 91, 18, 10, 'rgba(246,220,140,.10)');
   R(202, 96, 14, 5, C.paper); R(204, 97, 9, 1, C.steel); R(218, 98, 8, 3, '#d8d2bf');
-  G.panel(220, 110, 38, 12, { border: C.oil, fill: C.ink }); T('CHIEF', 239, 111, C.oil, { a: 'center' });
+  G.panel(220, 110, 38, 12, { border: C.oil, fill: C.ink }); T("局长", 239, 111, C.oil, { a: 'center' });
   if (phase === 'reply') {
-    const w = last ? GRUNT[qi] : 'NO.', ww = Math.ceil(G.tw(w, 'sm')) + 8;
+    const w = last ? GRUNT[qi] : "不对。", ww = Math.ceil(G.tw(w, 'sm')) + 8;
     G.panel(238 - ww / 2, 70, ww, 12, { border: last ? C.fog : C.coral, fill: C.ink }); T(w, 238, 71, last ? C.fog : C.coral, { a: 'center' }); R(236, 82, 3, 2, last ? C.fog : C.coral);
   }
   G.person(166, 128, HERO, { dir: 1, t });

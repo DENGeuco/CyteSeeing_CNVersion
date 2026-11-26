@@ -15,17 +15,17 @@ const SIDE = [C.coral, '#6f8ff0'];
 const TR = () => G.trial;
 /* the tiles, in the order a formula is written: what each is called, how wide it is, and its colour */
 const TILES = [
-  { id: 'donor', name: 'DONOR', code: 'donor', w: 38, c: C.cyan }, { id: 'visit', name: 'VISIT', code: 'visit', w: 34, c: C.amber },
-  { id: 'response', name: 'RESPONSE', code: 'response', w: 54, c: C.pink }, { id: 'vr', name: 'VISIT:RESPONSE', code: 'visit:response', w: 84, c: C.mint },
-  { id: 'run', name: 'RUN', code: 'run', w: 28, c: C.lilac },
+  { id: 'donor', name: "供体", code: 'donor', w: 38, c: C.cyan }, { id: 'visit', name: "访视", code: 'visit', w: 34, c: C.amber },
+  { id: 'response', name: "应答", code: 'response', w: 54, c: C.pink }, { id: 'vr', name: "访视:应答", code: 'visit:response', w: 84, c: C.mint },
+  { id: 'run', name: "批次", code: 'run', w: 28, c: C.lilac },
 ];
 TILES.forEach((t, i) => { t.x = i ? TILES[i - 1].x + TILES[i - 1].w + 3 : 22; });
 const tile = id => TILES.find(t => t.id === id);
 
 /* why a tile that the others can spell out has to come off */
 const JAM = {
-  response: 'Each patient is a responder or not, so donor already tells response. That tile has to come off.',
-  run: 'Both samples of a patient shared a run, so donor already tells the run. That tile has to come off.',
+  response: "每位患者要么是应答者，要么不是，因此“供体”已经决定了“应答”。这块必须拿下来。",
+  run: "同一患者的两个样本来自同一测序批次，因此“供体”已经决定了“批次”。这块必须拿下来。",
 };
 
 let phase, load, beats, say, after, ri, terms, gi, foc, slips, res, rsel, shown, bar, told, lastSync, flash, passed;
@@ -69,7 +69,7 @@ function toggle(id, on) {
     flash = G.t; G.sfx('bad');
     /* the first time a tile jams the bench, Amara says why */
     const why = f.extra.filter(t => JAM[t] && !told[t])[0];
-    if (why && want) { told[why] = true; say = new G.Beats([{ say: 'Jammed. ' + JAM[why] }]); after = false; phase = 'said'; }
+    if (why && want) { told[why] = true; say = new G.Beats([{ say: G.fmtText("卡死了。{0}", [JAM[why]]) }]); after = false; phase = 'said'; }
   }
 }
 function setGene(k) { gi = k; scale(); shown = null; G.sfx('tick'); sync(); }
@@ -77,15 +77,15 @@ function setGene(k) { gi = k; scale(); shown = null; G.sfx('tick'); sync(); }
 /* ---------- the check ---------- */
 function verdict() {
   const f = fit(), r = round();
-  if (f.jam) return 'Jammed. ' + (JAM[f.extra[0]] || 'One tile says what the others already say.');
-  if (!has(r.term)) return r.term === 'visit' ? 'Nothing in that formula says before or after. What treatment changed is the visit tile.'
-    : 'visit is what changed in everyone. What changed in responders beyond that is visit:response.';
-  if (has('vr') && !has('visit')) return 'Without visit, the formula assumes the others did not change. Put visit in: visit:response is what responders add.';
-  if (!has('donor')) return r.unjam ? 'It fits now, but donor was telling more than the tiles you kept. Take out the ones that add nothing.'
-    : 'Most of what is left is one patient differing from the next. Each was sampled twice: let donor take that out.';
-  if (has('vr') && r.term === 'visit') return 'With visit:response in, visit alone means the patients who did not respond. The question was about everyone.';
+  if (f.jam) return G.fmtText("卡死了。{0}", [JAM[f.extra[0]] || "有块牌块说的东西，其余几块合起来早就说过了。"]);
+  if (!has(r.term)) return r.term === 'visit' ? "这个公式里没有任何项区分“治疗前”和“治疗后”。治疗带来的变化看的是“访视”这块。"
+    : "“访视”反映的是所有患者共有的变化。应答者在此之外多出来的变化，要靠“访视:应答”来捕捉。";
+  if (has('vr') && !has('visit')) return "少了“访视”，公式就会默认其他患者完全没有变化。把“访视”放进去，“访视:应答”才代表应答者额外多出的变化。";
+  if (!has('donor')) return r.unjam ? "模型现在能拟合了，但“供体”承载的信息比你保留的那几块更多。把那些不提供新信息的牌块拿掉吧。"
+    : "剩下未解释的波动，大多来自不同患者之间的个体差异。每位患者都采了两次样：把“供体”放进去，就能把这部分差异剔除掉。";
+  if (has('vr') && r.term === 'visit') return "放了“访视:应答”之后，单独的“访视”就只代表未应答的患者了。但题目问的是所有患者。";
   /* the formula is right. Where there are two genes, the one on the bench has to be the one that answers. */
-  if (!f.fx[r.term].clear) return r.trapWhy || 'The formula is right, and on this gene its answer is no: nothing stands clear.';
+  if (!f.fx[r.term].clear) return r.trapWhy || "公式对了，而它对这个基因给出的答案是“否”：没有任何明显变化凸显出来。";
   return null;
 }
 function check() {
@@ -116,27 +116,27 @@ function sync() { const key = ri + '|' + gi + '|' + text(); if (key === lastSync
 function showBook() {
   const W = G.sys.changes.bench, f = '<span class="p" data-b="wform"></span>';
   G.book.show({
-    floor: 'The Weigh House · Station 5-2', room: 'The formula bench', aim: 'Build the formula that makes the test answer the question on the card.',
+    floor: "称重房 · 5-2 站", room: "公式台", aim: "搭建合适的设计公式，让统计检验准确回答卡片上的问题。",
     codeFirst: true, file: 'js/stages/changes/formula.js',
     goals: [
-      { id: 'r1', text: 'What treatment changed, patient by patient' },
-      { id: 'r2', text: 'What changed in responders only' },
-      { id: 'r3', text: 'A formula with no tile that the others spell out' },
+      { id: 'r1', text: "逐位患者对比，找出治疗引起的共同变化" },
+      { id: 'r2', text: "找出仅在应答者中发生的变化" },
+      { id: 'r3', text: "公式中不含可由其他项推导出的冗余项" },
     ],
     notes: [
-      { id: 'f-what', open: true, html: 'A <b>design formula</b> lists what the model may use to explain a gene\'s level in each sample. The test of one term then asks what that term explains once the others have had their say.' },
-      { id: 'f-pair', open: true, html: 'Each patient was sampled twice, so the samples come in pairs. With <b>donor</b> in the formula every patient is compared with their own baseline, and what differs between one patient and the next no longer counts as noise.' },
-      { id: 'f-inter', html: 'An <b>interaction</b>, written a:b, asks whether the effect of a depends on b. Here visit:response is what treatment changed in responders beyond what it changed in the others. ' + W.note },
-      { id: 'f-nest', html: 'A formula jams when one column of the model matrix can be made from the others: the matrix is <b>not of full rank</b>. With donor in, the formula cannot say whether responders differ from the rest, because every donor is one or the other. It can still say whether they change differently.' },
-      { id: 'f-code', html: 'The three tiles of round 2 are a model, not a line to type. Given ~ donor + visit + visit:response, the formula library that PyDESeq2 uses builds one interaction column for each visit, and one of them repeats what donor tells. The DESeq2 vignette and the edgeR User\'s Guide each give a layout for patients nested within groups. The code tabs follow them.' },
-      { id: 'f-run', html: 'Run cannot be estimated here, and need not be. Each patient\'s two samples shared a run, so a comparison within patients is free of it. Had every "before" sample been in one run and every "after" sample in another, run and visit would be the same column, and no formula could part them.' },
-      { id: 'f-toy', html: 'The bench fits each formula by least squares to log2 pseudobulk levels, 24 samples at a time. Real tools fit a negative binomial model to the counts of every gene, and share information between genes to estimate the noise.' },
+      { id: 'f-what', open: true, html: "<b>设计公式</b>列出了模型可以用来解释各样本中基因表达水平的各项因素。检验其中某一项时，问的是“在其他项都已经解释完之后，这一项还能额外解释多少”。" },
+      { id: 'f-pair', open: true, html: "每位患者都采集了两次样本，因此样本是成对出现的。在公式中加入<b>供体（donor）</b>后，每位患者都会与自己的基线做配对比较，不同患者之间的固有差异便不再被算作随机噪声。" },
+      { id: 'f-inter', html: G.fmtText("<b>交互项</b>写作 a:b，用于检验因素 a 的效应是否依赖于因素 b。这里的 visit:response 表示治疗在应答者中引起的变化超出其他患者的那一部分。{0}", [W.note]) },
+      { id: 'f-nest', html: "当设计矩阵的某一列可以由其他列线性组合得到时，公式就会卡死——此时矩阵<b>不满秩</b>。把 donor 放进公式后，模型无法再单独估计“应答者与其他患者在基线上是否不同”，因为每位供体要么是应答者、要么不是；但它依然可以检验两组在治疗前后的变化幅度是否不同。" },
+      { id: 'f-code', html: "第 2 轮里的三块牌块表达的是统计模型思想，而不是直接照敲进代码的那一行。如果直接写 ~ donor + visit + visit:response，PyDESeq2 底层的公式库会为每个访视时间点都生成一个交互列，其中一列会与 donor 的信息完全共线重复。DESeq2 官方指南（vignette）与 edgeR 用户手册各自给出了“患者嵌套于分组内”的标准设计写法，下方代码标签页即遵循这些规范。" },
+      { id: 'f-run', html: "这里无法估计测序批次（run）的效应，也不需要估计。因为每位患者的两个样本来自同一批次，患者内部的配对比较天然不受批次差异影响。但假如所有“治疗前”样本都在一个批次、所有“治疗后”样本都在另一个批次，那么批次和访视就会完全重合为同一列，任何设计公式都无力将它们拆开。" },
+      { id: 'f-toy', html: "公式台会对 24 个样本的 log2 伪 bulk 表达水平用最小二乘法拟合每个公式。而真实分析工具会对每个基因的原始计数拟合负二项分布模型，并跨基因共享信息以更稳健地估计离散度（噪声）。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'On the bench: <b>' + f + '</b>. Every tool takes the pseudobulk counts and a formula. The second block of each tab is the question of round 2.',
+      title: "用代码完成同一步",
+      intro: G.fmtText("公式台当前公式：<b>{0}</b>。每个工具都需要传入伪 bulk 计数矩阵和设计公式；各标签页的第二段代码对应第 2 轮的问题。", [f]),
       tabs: [
-        { id: 'de', label: 'R · DESeq2', html:
+        { id: 'de', label: "R · DESeq2", html:
           '<pre class="code"><span class="k">library</span>(DESeq2)\n' +
           '<span class="c"># "before" is the baseline of visit</span>\n' +
           'samples$visit &lt;- <span class="k">factor</span>(samples$visit,\n    levels = c(<span class="s">"before"</span>, <span class="s">"after"</span>))\n\n' +
@@ -151,7 +151,7 @@ function showBook() {
           'dds &lt;- <span class="k">DESeq</span>(dds)\n' +
           '<span class="c"># the change in responders, against the\n# change in the other patients</span>\n' +
           '<span class="k">results</span>(dds, contrast = list(\n    <span class="s">"responseR.visitafter"</span>,\n    <span class="s">"responseN.visitafter"</span>))</pre>' },
-        { id: 'ed', label: 'R · edgeR', html:
+        { id: 'ed', label: "R · edgeR", html:
           '<pre class="code"><span class="k">library</span>(edgeR)\n' +
           '<span class="c"># "before" is the baseline of visit</span>\n' +
           'samples$visit &lt;- <span class="k">factor</span>(samples$visit,\n    levels = c(<span class="s">"before"</span>, <span class="s">"after"</span>))\n' +
@@ -173,7 +173,7 @@ function showBook() {
           'y &lt;- <span class="k">estimateDisp</span>(y, design)\n' +
           'fit &lt;- <span class="k">glmQLFit</span>(y, design)\n' +
           'qlf &lt;- <span class="k">glmQLFTest</span>(fit,\n    contrast = <span class="k">makeContrasts</span>(\n        R.after - N.after,\n        levels = design))</pre>' },
-        { id: 'py', label: 'Python · PyDESeq2', html:
+        { id: 'py', label: "Python · PyDESeq2", html:
           '<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np\n<span class="k">import</span> pandas <span class="k">as</span> pd\n<span class="k">from</span> pydeseq2.dds <span class="k">import</span> DeseqDataSet\n<span class="k">from</span> pydeseq2.ds <span class="k">import</span> DeseqStats\n\n' +
           '<span class="c"># counts: samples by genes, for one cell\n# type. samples: donor, visit, response,\n# with "before" as the baseline of visit</span>\n' +
           'samples[<span class="s">"visit"</span>] = pd.<span class="k">Categorical</span>(\n    samples[<span class="s">"visit"</span>], [<span class="s">"before"</span>, <span class="s">"after"</span>])\n' +
@@ -191,7 +191,7 @@ function showBook() {
           'c[cols.<span class="k">index</span>(\n    <span class="s">"response[N]:visit[T.after]"</span>)] = -1\n' +
           'res = <span class="k">DeseqStats</span>(dds, contrast=c)\nres.<span class="k">summary</span>()</pre>' },
       ],
-      tip: 'CyteArc has no model with a formula. It sums the pseudobulks, as at the Scales, and its guide hands them to DESeq2 or edgeR.',
+      tip: "CyteArc 本身不提供带设计公式的差异模型。它会像在“天平”站那样汇总生成伪 bulk 计数，然后在文档中指引你交给 DESeq2 或 edgeR 来拟合模型。",
     },
   });
 }
@@ -200,8 +200,8 @@ function intro() {
   const r = ROUNDS[0];
   return [
     { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: r.ask[0] },
-    { spot: [0, 130, VW, 50], say: 'Under it, a formula. It tells the test what to take into account. Put tiles in, and watch what is left unexplained.' },
-    { spot: [SX, 14, SW, 114], say: 'The card asks a question. Build the formula that answers it, then press FIT.' },
+    { spot: [0, 130, VW, 50], say: "下方是设计公式，用来告诉检验该把哪些因素纳入考量。放进牌块，看看还剩下多少未能解释的波动。" },
+    { spot: [SX, 14, SW, 114], say: "卡片上写着一个问题。搭出能回答它的公式，然后按下“拟合”。" },
   ];
 }
 
@@ -239,14 +239,14 @@ G.scenes.formula = {
   },
   draw() {
     R(0, 0, VW, VH, '#14100c');
-    if (phase === 'load') { G.roomHeader('5-2  THE FORMULA BENCH', C.cyan, true); T('LAYING OUT THE TILES...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("5-2  公式台", C.cyan, true); T("正在摆开牌块……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     drawChart(); drawCard();
-    G.roomHeader('5-2  THE FORMULA BENCH', C.cyan, true);
+    G.roomHeader("5-2  公式台", C.cyan, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, 'The same 24 samples gave three answers to three formulas. The formula decides what the test is asked.', true, rsel, 'START AGAIN', 'KEEP THE FORMULA');
+      const act = G.resultDraw(y0, "同样的 24 个样本，换了三条公式，给出了三种答案。真正决定你在问什么问题的，是设计公式本身。", true, rsel, "重新开始", "保留公式");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
-      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
+      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }
     G.strip(y0);
@@ -272,15 +272,15 @@ function drawBench(y0) {
     /* an arrow on the tile in hand: up into the formula, or down out of it */
     if (hot && Math.floor(G.t * 3) % 2 === 0) { const cx = Math.round(x + t.w / 2), ay = on ? y + 15 : y - 5; for (let i = 0; i < 3; i++) R(cx - i, on ? ay + 2 - i : ay + i, 1 + 2 * i, 1, C.amber); }
   });
-  if (G.button('fit', 276, y0 + 8, 38, 28, 'FIT', { primary: true, focus: live && at === 'fit' }) && live) { foc = stops().length - 1; check(); }
-  T(G.kt('LEFT, RIGHT: TILE   SPACE: MOVE IT', 'TAP A TILE TO MOVE IT'), 22, y0 + 40, C.steel);
+  if (G.button('fit', 276, y0 + 8, 38, 28, "拟合", { primary: true, focus: live && at === 'fit' }) && live) { foc = stops().length - 1; check(); }
+  T(G.kt("左右键：选牌块   空格：移入/移出", "点击牌块即可移入或移出"), 22, y0 + 40, C.steel);
   if (live && !verdict() && at !== 'fit') G.cue(295, y0 + 7, true);
 }
 function drawChart() {
   const r = round(), f = fit(), n = TR().N, dim = f.jam;
   R(PX - 1, PY - 1, PW + 2, PH + 2, C.slate); R(PX, PY, PW, PH, '#0e1630');
   G.vdash(XB, PY + 16, PY + PH - 12, '#1c2748', 1, 3); G.vdash(XA, PY + 16, PY + PH - 12, '#1c2748', 1, 3);
-  T('BEFORE', XB, PY + PH - 10, C.steel, { a: 'center' }); T('AFTER', XA, PY + PH - 10, C.steel, { a: 'center' });
+  T("治疗前", XB, PY + PH - 10, C.steel, { a: 'center' }); T("治疗后", XA, PY + PH - 10, C.steel, { a: 'center' });
   if (!shown) return;
   for (let d = n - 1; d >= 0; d--) {
     const c = dim ? '#3a4468' : SIDE[d < TR().HALF ? 0 : 1], a = py(shown.y[2 * d]), b = py(shown.y[2 * d + 1]);
@@ -288,7 +288,7 @@ function drawChart() {
   }
   /* what the formula makes of each group, drawn over the patients */
   if (!dim && shown.line) [1, 0].forEach(g => { const a = py(shown.line[g][0]), b = py(shown.line[g][1]); G.line(XB, a + 1, XA, b + 1, C.ink); G.line(XB, a, XA, b, C.white); G.line(XB, a - 1, XA, b - 1, g ? '#b9c6ff' : '#ffc9c4'); });
-  if (dim) { const w = Math.ceil(G.tw('JAMMED', 'lg')) + 12, x = Math.round(PX + PW / 2 - w / 2); R(x, PY + 44, w, 20, C.coral); R(x + 2, PY + 46, w - 4, 16, '#0e1630'); T('JAMMED', PX + PW / 2, PY + 46, C.coral, { a: 'center', f: 'lg' }); }
+  if (dim) { const w = Math.ceil(G.tw("卡死了", 'lg')) + 12, x = Math.round(PX + PW / 2 - w / 2); R(x, PY + 44, w, 20, C.coral); R(x + 2, PY + 46, w - 4, 16, '#0e1630'); T("卡死了", PX + PW / 2, PY + 46, C.coral, { a: 'center', f: 'lg' }); }
   /* the gene on the bench, and the other one where a round has two */
   if (r.genes.length > 1) {
     r.genes.forEach((g, k) => {
@@ -296,17 +296,17 @@ function drawChart() {
       if (G.button('gene' + k, x, PY + 3, 42, 12, g, { primary: k === gi, focus: hot && k === gi, accent: C.amber, fill: C.deep }) && phase === 'play' && k !== gi) { foc = stops().indexOf('gene'); setGene(k); }
     });
     T(r.cells, PX + 4, PY + 4, C.fog);
-  } else { T(gene(), PX + 4, PY + 4, C.amber, { f: 'smb' }); T('IN ' + r.cells, PX + 8 + Math.ceil(G.tw(gene(), 'smb')), PY + 4, C.fog); }
-  R(PX + 4, PY + 17, 4, 4, SIDE[0]); T('RESPONDERS', PX + 11, PY + 15, C.steel); R(PX + 78, PY + 17, 4, 4, SIDE[1]); T('OTHERS', PX + 85, PY + 15, C.steel);
+  } else { T(gene(), PX + 4, PY + 4, C.amber, { f: 'smb' }); T(G.fmtText("在 {0} 中", [r.cells]), PX + 8 + Math.ceil(G.tw(gene(), 'smb')), PY + 4, C.fog); }
+  R(PX + 4, PY + 17, 4, 4, SIDE[0]); T("应答者", PX + 11, PY + 15, C.steel); R(PX + 78, PY + 17, 4, 4, SIDE[1]); T("其他患者", PX + 85, PY + 15, C.steel);
 }
 /* the card: the question, what is left unexplained, and what each term comes to */
 function drawCard() {
   const x = SX, wd = SW, r = round(), f = fit();
   G.panel(x, 14, wd, 114, { border: G.t - passed < 1.2 ? C.mint : C.slate, fill: '#0e1630' });
-  T('ROUND ' + (ri + 1) + ' OF ' + ROUNDS.length, x + 6, 17, C.amber, { f: 'smb' });
+  T(G.fmtText("第 {0}{1} / {2} 轮", [ri + 1, '', ROUNDS.length]), x + 6, 17, C.amber, { f: 'smb' });
   r.card.forEach((l, i) => T(l, x + 6, 28 + i * 9, C.white));
   R(x + 5, 49, wd - 10, 1, C.slate);
-  T('LEFT UNEXPLAINED', x + 6, 52, C.fog); T(f.jam ? '?' : TR().pc(f.left), x + wd - 6, 52, f.jam ? C.coral : C.white, { a: 'right' });
+  T("未解释波动", x + 6, 52, C.fog); T(f.jam ? '?' : TR().pc(f.left), x + wd - 6, 52, f.jam ? C.coral : C.white, { a: 'right' });
   R(x + 6, 62, wd - 12, 5, C.slate);
   if (f.jam) for (let i = 0; i < wd - 12; i += 4) R(x + 6 + i, 62, 2, 5, C.coral); else R(x + 6, 62, Math.round((wd - 12) * G.clamp(bar, 0, 1)), 5, C.amber);
   R(x + 5, 71, wd - 10, 1, C.slate);
@@ -320,6 +320,6 @@ function drawCard() {
     const c = e.clear ? C.mint : C.steel, lo = G.clamp(mid + Math.round(e.lo * px), x + 6, x + wd - 7), hi = G.clamp(mid + Math.round(e.hi * px), x + 6, x + wd - 7);
     R(lo, y + 10, hi - lo + 1, 1, c); R(lo, y + 9, 1, 3, c); R(hi, y + 9, 1, 3, c); R(G.clamp(mid + Math.round(e.est * px), x + 6, x + wd - 8) - 1, y + 8, 3, 5, c);
   });
-  T('COLUMNS ' + f.cols, x + 6, 118, f.jam ? C.coral : C.steel); T('RANK ' + f.rank, x + wd - 6, 118, f.jam ? C.coral : C.steel, { a: 'right' });
+  T(G.fmtText("列数 {0}", [f.cols]), x + 6, 118, f.jam ? C.coral : C.steel); T(G.fmtText("秩 {0}", [f.rank]), x + wd - 6, 118, f.jam ? C.coral : C.steel, { a: 'right' });
 }
 })();

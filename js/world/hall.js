@@ -74,8 +74,8 @@ const stepsDone = () => ROOMS.concat(G.STAGES[floorId].extra || []).filter(k => 
 /* the lines of the hall the player is in are added to these when the hall opens */
 const LINES = {
   summonStep: [
-    'YOU: (typing) Could you run the steps before this one for me? Default settings are fine.',
-    'TOMO: (three dots, for a long time) ...ok. Done. Please never open my notebook.',
+    "你：（打字）能帮我把前面的步骤先跑一下吗？默认参数就行。",
+    "托莫：（三个小点闪烁了很久）……好，跑完了。求你永远别打开我的笔记本。",
   ],
 };
 
@@ -86,12 +86,12 @@ const since = id => (fx[id] === undefined ? 99 : G.t - fx[id]);
 function eggCount() { return EGGS.filter(e => G.state.eggs[e]).length; }
 function showBook() {
   if (kit.book) { kit.book(eggCount(), EGGS.length); return; }
-  const s = G.state, st = r => (!r.done ? '' : r.by ? ' (Tomo did it)' : ' (' + '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) + ')');
+  const s = G.state, st = r => (!r.done ? '' : r.by ? "（托莫代跑）" : ' (' + '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) + ')');
   const todo = kit.GOALS;
   G.book.show({
-    floor: 'Stage ' + G.STAGES[floorId].n + ' · ' + G.STAGES[floorId].name.charAt(0) + G.STAGES[floorId].name.slice(1).toLowerCase(), room: 'The hall', methods: true, file: 'js/' + G.STAGES[floorId].hall[G.STAGES[floorId].hall.length - 1], fileText: 'add something to this corridor', fileTail: ' yourself.',
+    floor: G.fmtText("第 {0} 阶段 · {1}{2}", [G.STAGES[floorId].n, G.STAGES[floorId].name.charAt(0), G.STAGES[floorId].name.slice(1).toLowerCase()]), room: "大厅", methods: true, file: 'js/' + G.STAGES[floorId].hall[G.STAGES[floorId].hall.length - 1], fileText: "给这条走廊添点新东西", fileTail: "，亲自参与。",
     goals: todo.map(r => ({ id: r[0], text: r[1] + st(s.rooms[r[0]]) })).concat([
-      { id: 'e', text: 'Poke around: ' + eggCount() + ' of ' + EGGS.length + ' things found' }]),
+      { id: 'e', text: G.fmtText("四处逛逛：已发现 {0} / {1} 处彩蛋", [eggCount(), EGGS.length]) }]),
     notes: kit.NOTES,
     term: null,
   });
@@ -104,7 +104,7 @@ function found(id) {
   if (s.eggs[id]) return;
   s.eggs[id] = true; G.save(); showBook();
   const n = eggCount();
-  G.toast(n === EGGS.length ? 'ALL ' + n + ' FOUND. YOUR H-INDEX IS UNCHANGED.' : 'FOUND ' + n + ' OF ' + EGGS.length + ' IN THIS BUILDING', n === EGGS.length ? 6 : 3);
+  G.toast(n === EGGS.length ? G.fmtText("全部 {0} 处已集齐。你的 h 指数毫无变化。", [n]) : G.fmtText("本楼彩蛋已发现 {0} / {1} 处", [n, EGGS.length]), n === EGGS.length ? 6 : 3);
   G.sfx('star');
 }
 
@@ -124,7 +124,7 @@ function summon(ids) {
 /* out of the hall, to the map */
 function leave() {
   if (talk || fig || ask || auto) return;
-  if (!G.scenario()) { G.sfx('bad'); say(['VERA: Not yet. Take a parcel first: it decides where you are going.']); return; }
+  if (!G.scenario()) { G.sfx('bad'); say(["维拉：先别急。先去挑一个包裹吧，它决定了你接下来要去哪儿。"]); return; }
   goal = null; G.sfx('door'); G.go('campus', { from: floorId });
 }
 
@@ -146,8 +146,8 @@ function interact(it) {
     if (isLocked(it)) {
       const need = ITEMS.find(i => i.id === it.need), ids = ROOMS.slice(0, ROOMS.indexOf(it.id)).filter(r => !s.rooms[r].done);
       G.sfx('bad');
-      ask = { text: 'NO DATA: ' + it.code + ' needs what ' + need.code + ' makes, and you have not made it. Do it yourself, or ask Tomo?', opts: ['DO IT MYSELF', 'ASK TOMO'], sel: 0,
-        pick: k => { ask = null; if (k === 1) say(LINES.summonStep, () => { summon(ids); G.toast('TOMO DID ' + ids.length + (ids.length === 1 ? ' STEP' : ' STEPS') + '. NO STARS FOR THOSE.', 5); }); } };
+      ask = { text: G.fmtText("无数据：{0}需要{1}产出的数据，但你还没生成。要自己动手，还是让托莫代跑？", [it.code, need.code]), opts: ["自己动手", "让托莫代跑"], sel: 0,
+        pick: k => { ask = null; if (k === 1) say(LINES.summonStep, () => { summon(ids); G.toast(G.fmtText("托莫代跑了 {0}{1}，这部分不计星级。", [ids.length, ids.length === 1 ? " 个步骤" : " 个步骤"]), 5); }); } };
       return;
     }
     G.sfx('door'); G.go(it.id, {});
@@ -199,7 +199,7 @@ G.scenes.corridor = {
     if (liftHint && G.t > liftHint && !talk && !fig) {
       /* what lies ahead on the road is the next stage, or, at the end of it, the project's review */
       const on = G.STAGES[nextStage()];
-      G.toast((on.end ? on.what : 'THE NEXT STAGE') + ' IS OPEN. ' + G.kt('PRESS L FOR THE MAP.', 'TAP MAP TO GO THERE.'), 6); G.sfx('ok');
+      G.toast(G.fmtText("{0}已开放。{1}", [on.end ? on.what : "下一阶段", G.kt("按 L 键打开地图。", "点击“地图”前往。")]), 6); G.sfx('ok');
       G.state.told = Object.assign({}, G.state.told); G.state.told[floorId] = true;
       G.save(); liftHint = 0;
     }
@@ -286,8 +286,8 @@ G.scenes.corridor = {
     if (G.maxStars()) { G.star(VW - 44, 2, true); T(G.totalStars() + '/' + G.maxStars(), VW - 5, 1, C.amber, { a: 'right' }); }
 
     if (near && !talk && !auto && !fig && !ask) {
-      const lab = near.kind === 'door' ? (isLocked(near) ? 'LOCKED' : 'ENTER ' + near.code)
-        : near.kind === 'station' ? (isLocked(near) ? 'NO DATA' : near.label || 'USE ' + near.code)
+      const lab = near.kind === 'door' ? (isLocked(near) ? "未解锁" : G.fmtText("进入{0}", [near.code]))
+        : near.kind === 'station' ? (isLocked(near) ? "无数据" : near.label || G.fmtText("使用{0}", [near.code]))
         : (kit.label && kit.label(near)) || near.label;
       /* a thing with nothing to offer has no prompt, and one that stands where the prompt would cover it says how high the prompt floats (py) */
       if (lab) {
@@ -340,7 +340,7 @@ function drawNext(cx) {
 /* ---------- the header button ---------- */
 const title = () => (G.STAGES[floorId].n ? G.STAGES[floorId].n + '  ' : '') + G.STAGES[floorId].name;
 function floorsBtn() {
-  const label = G.kt('L: MAP', 'MAP'), x = 5 + Math.ceil(G.tw(title(), 'sm')) + 8, w = Math.ceil(G.tw(label, 'sm')) + 8;
+  const label = G.kt("L：地图", "地图"), x = 5 + Math.ceil(G.tw(title(), 'sm')) + 8, w = Math.ceil(G.tw(label, 'sm')) + 8;
   return { label, x, w, hot: G.ptr.y >= 0 && G.ptr.y < 12 && G.ptr.x >= x - 2 && G.ptr.x < x + w + 2 };
 }
 
@@ -393,15 +393,15 @@ function drawItem(it, x) {
     G.panel(x - w / 2, 54, w, 21, { border: col, fill: C.ink });
     T(it.code, x, 55, col, { a: 'center', f: 'smb' });
     T(it.name, x, 64, locked ? C.steel : C.fog, { a: 'center' });
-    if (done && s.rooms[it.id].by) T('TOMO DID IT', x, 45, C.steel, { a: 'center' });
+    if (done && s.rooms[it.id].by) T("托莫代跑", x, 45, C.steel, { a: 'center' });
     else if (done) G.stars(x - 13, 44, s.rooms[it.id].stars);
-    else if (it.soon) T('SOON', x, 45, C.steel, { a: 'center' });
+    else if (it.soon) T("即将开放", x, 45, C.steel, { a: 'center' });
     return;
   }
   if (it.kind === 'lift') {
     R(x - 22, 72, 44, 60, '#0c1329'); R(x - 19, 76, 18, 56, '#8794b3'); R(x + 1, 76, 18, 56, '#8794b3');
     R(x - 19, 76, 18, 2, '#a9b4cf'); R(x + 1, 76, 18, 2, '#a9b4cf'); R(x - 1, 76, 2, 56, '#0c1329');
-    G.panel(x - 12, 59, 24, 12, { border: C.fog, fill: C.ink }); T('OUT', x, 60, C.amber, { a: 'center' });
+    G.panel(x - 12, 59, 24, 12, { border: C.fog, fill: C.ink }); T("出口", x, 60, C.amber, { a: 'center' });
     R(x + 25, 100, 5, 9, C.ink); R(x + 26, 102, 3, 2, Math.floor(t * 2) % 2 ? C.amber : C.steel);
   }
 }

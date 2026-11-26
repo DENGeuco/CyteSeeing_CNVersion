@@ -11,19 +11,19 @@ G.systems.brain.order = {
      `span` is the stretch of the hidden process each one covers. The fifth is a spur off the first. The sixth is apart.
      name: on a plate. short: a tag on the map. word: in a sentence. */
   states: [
-    { id: 'RG', name: 'RADIAL GLIA', short: 'RADIAL GLIA', word: 'radial glia', span: [0, 0.3] },
-    { id: 'IPC', name: 'PROGENITORS', short: 'PROGENITORS', word: 'intermediate progenitors', span: [0.3, 0.45] },
-    { id: 'NEW', name: 'NEWBORN NEURONS', short: 'NEWBORN', word: 'newborn neurons', span: [0.45, 0.7] },
-    { id: 'MAT', name: 'MATURING NEURONS', short: 'MATURING', word: 'maturing neurons', span: [0.7, 1] },
-    { id: 'OPC', name: 'OPC', short: 'OPC', word: 'oligodendrocyte precursors' },
-    { id: 'INH', name: 'INTERNEURONS', short: 'INTERNEURONS', word: 'interneurons' },
+    { id: 'RG', name: "放射状胶质细胞", short: "放射状胶质细胞", word: "放射状胶质细胞", span: [0, 0.3] },
+    { id: 'IPC', name: "祖细胞", short: "祖细胞", word: "中间祖细胞", span: [0.3, 0.45] },
+    { id: 'NEW', name: "新生神经元", short: "新生", word: "新生神经元", span: [0.45, 0.7] },
+    { id: 'MAT', name: "成熟中神经元", short: "成熟中", word: "成熟中神经元", span: [0.7, 1] },
+    { id: 'OPC', name: "OPC", short: "OPC", word: "少突胶质前体细胞" },
+    { id: 'INH', name: "中间神经元", short: "中间神经元", word: "中间神经元" },
   ],
   /* the three samples, youngest first. age: on the label of a train. mix: the share of a sample's line cells in each of
      the four states. Older tissue has had longer to make neurons. spur, apart: how many cells of the last two states. */
   samples: [
-    { age: '14 WEEKS', n: 110, mix: [0.5, 0.16, 0.21, 0.13], spur: 10, apart: 10 },
-    { age: '17 WEEKS', n: 110, mix: [0.37, 0.14, 0.23, 0.26], spur: 12, apart: 12 },
-    { age: '20 WEEKS', n: 110, mix: [0.26, 0.11, 0.22, 0.41], spur: 14, apart: 14 },
+    { age: "14 周", n: 110, mix: [0.5, 0.16, 0.21, 0.13], spur: 10, apart: 10 },
+    { age: "17 周", n: 110, mix: [0.37, 0.14, 0.23, 0.26], spur: 12, apart: 12 },
+    { age: "20 周", n: 110, mix: [0.26, 0.11, 0.22, 0.41], spur: 14, apart: 14 },
   ],
   /* where the radial glia crowd: most of them sit in one short stretch of the process, as a pool of dividing stem cells does */
   crowd: { span: [0.06, 0.2], share: 0.45 },
@@ -61,51 +61,51 @@ G.systems.brain.order = {
   /* ---- 5-1, the turntable ---- */
   /* the two genes on the lamps, and what Jun says each one is. stem: the cells the line starts from, in a sentence and at the
      head of one. label: what that cluster is called in the code. sink: the cluster at the far end, for a tool that wants one. */
-  turntable: { early: 'SOX2', late: 'SNAP25', earlyIs: 'from radial glia, the stem cells', lateIs: 'from settled neurons',
-    stem: 'radial glia', Stem: 'Radial glia', label: 'radial glia', sink: 'maturing neuron' },
+  turntable: { early: "SOX2", late: "SNAP25", earlyIs: "来自作为干细胞的放射状胶质细胞", lateIs: "来自成熟定型的神经元",
+    stem: "放射状胶质细胞", Stem: "放射状胶质细胞", label: "放射状胶质细胞", sink: "成熟中神经元" },
 
   /* ---- 5-2, the track ---- */
   /* tag: where the name of each island goes on the map, by position in `states` (above, below, left or right of it).
      apart: what Jun says when a wagon stops short of the cells that came from elsewhere. born: the same, for the notebook. */
   track: { tag: ['S', 'E', 'W', 'S', 'E', 'S'],
-    apart: 'Interneurons are born outside the cortex and migrate in. They are in this tissue, and they are not on this line.',
-    born: 'Cortical <b>interneurons</b> are born below the cortex, in the ganglionic eminences, and migrate in. A sample of cortex holds them with none of their own progenitors, so no path through these cells leads to them. Oligodendrocyte precursors are different: some arise from the radial glia of the cortex itself.',
+    apart: "中间神经元在皮层外诞生，再迁移进来。它们确实在这份组织里，但并不在这条线路上。",
+    born: "皮层<b>中间神经元</b>诞生于皮层下方的神经节隆起，随后迁移进入皮层。皮层样本中虽然包含它们，却没有它们自身的祖细胞，因此样本中没有任何细胞路径能够通向它们。少突胶质前体细胞则不同：其中一部分正是由皮层自身的放射状胶质细胞分化而来。",
     groups: 'cell_type' },
 
   /* ---- 5-3, the timetable ---- */
   /* the five genes in the order they come on along the line, as published. brief: the gene of the short wave, and whose it is.
      order: a field note on that order. */
-  timetable: { genes: ['PAX6', 'EOMES', 'NEUROD1', 'TBR1', 'GRIN2B'], brief: 'EOMES',
-    order: 'PAX6, EOMES (also called TBR2), NEUROD1 and TBR1 come on one after another as radial glia become intermediate progenitors and then neurons. GRIN2B, part of a receptor at synapses, follows as the neurons settle.',
-    path: ['radial glia', 'IPC', 'newborn neuron', 'maturing neuron'] },
+  timetable: { genes: ['PAX6', 'EOMES', 'NEUROD1', 'TBR1', 'GRIN2B'], brief: "EOMES",
+    order: "随着放射状胶质细胞先分化为中间祖细胞、再成为神经元，PAX6、EOMES（又称 TBR2）、NEUROD1 和 TBR1 会依次开启表达。随后，随着神经元逐步成熟定型，构成突触受体一部分的 GRIN2B 也会紧跟着表达。",
+    path: ["放射状胶质细胞", "IPC", "新生神经元", "成熟中神经元"] },
 
   /* ---- 5-4, the clock ---- */
   /* older: why older tissue stands further along. ringed, bracketed: the two states Jun marks for his last question, by position
      in `states`. mark: how he points them out. kin: what he says once it is answered. layers: the same, for the notebook. */
-  clock: { older: 'Older tissue has had longer to make neurons',
+  clock: { older: "发育较晚的组织有更长的时间来生成神经元",
     ringed: 2, bracketed: 3,
-    mark: 'One wagon of the oldest train is ringed: a newborn neuron. In the youngest train, the maturing neurons are bracketed.',
-    kin: ['No. The bracketed neurons were there weeks before the ringed one was born, and lie in deeper layers than it will.',
-      'The two stand on one line of states. That is not one line of descent.'],
-    layers: 'The neurons of the deep layers of the cortex are born first, and those of the upper layers later. So the maturing neurons of an early sample and the newborn neurons of a late one are different cells with different fates, though they stand on one line of states. Descent is shown by lineage tracing, in which cells carry a mark that their daughters inherit.' },
+    mark: "发育最晚的那列火车上有一节车厢被画了圈：那是一个新生神经元。发育最早的那列火车里，成熟中神经元则被括号标了出来。",
+    kin: ["并不是。括号标出的那些神经元早在画圈的这个细胞诞生前几周就已经存在，而且位于比它未来所处位置更深的皮层中。",
+      "两者同处一条状态线上，但这并不意味着它们属于同一条衍生谱系。"],
+    layers: "大脑皮层深层的神经元最先诞生，上层神经元则较晚诞生。因此，早期样本中的成熟中神经元与晚期样本中的新生神经元，尽管落在同一条状态线上，却是命运各异的不同细胞。真正的衍生关系必须依靠谱系追踪来证明——让细胞携带一种能够遗传给子代细胞的标记。" },
 
   /* ---- the departure board ---- */
   /* plates: the states that have a plate, by position in `states`. genes: what the flaps can show, in the order they turn.
      ask: what is said at the start. apart: when a plate that is not on the line stands on it. push, pushOpts: Vera wants
      times. held, gave: what she says to each answer. why: what Jun says to the wrong one. done: at the end. */
   board: { plates: [3, 5, 1, 0, 2], genes: ['GRIN2B', 'EOMES', 'GAD2', 'PAX6', 'TBR1', 'NEUROD1'],
-    ask: ['VERA: Group meeting on Friday. I want the order of events on that board: every kind of cell, and a gene to know it by.',
-      'VERA: And times. How long each step takes, in days. Hours, if you have them.',
-      'JUN: Slide a plate on to each rail in the order of the line. Turn each flap to a gene of those cells. Pull the signal.'],
-    apart: 'Interneurons do not stand on this line. No test wagon found a way to them.',
-    push: ['VERA: The order is up. Now the times. From radial glia to settled neuron: how many days? Put it on the board.'],
-    pushOpts: ['HANG "UNKNOWN"', 'WRITE IN THE DAYS'],
-    why: 'JUN: The board cannot carry that. A stretch of this line is long where many genes change, not where much time passes.',
-    held: 'VERA: "Unknown", on a timetable. Fine. Then the next experiment is the one that puts days on it.',
-    gave: 'VERA: Then "unknown" it is. And the next experiment is the one that puts days on it.',
-    done: 'JUN: That board says what the yard can stand behind, and nothing more. It will hold on Friday.' },
+    ask: ["维拉：周五开组会。我要那块发车牌上写出完整的发育事件顺序：每一种细胞，外加一个用来识别它的基因。",
+      "维拉：还有时长。每一步要花多少天。如果你有小时数，也一并写上。",
+      "俊：按线路顺序把标牌滑到每条轨道上，把每块翻牌转到对应细胞的标记基因，然后拉下信号杆。"],
+    apart: "中间神经元不在这条线路上。没有一节测试车厢找到通往它们的路。",
+    push: ["维拉：顺序已经挂上去了，现在该填时间了。从放射状胶质细胞到成熟定型的神经元，需要多少天？挂到发车牌上去。"],
+    pushOpts: ["挂上“未知”", "填上天数"],
+    why: "俊：发车牌担不起这个结论。这条线路上某一段显得长，是因为那里有许多基因在变化，而不是因为过去了很长时间。",
+    held: "维拉：时刻表上居然挂着“未知”。行吧。那下一个实验的任务，就是把天数给它填上去。",
+    gave: "维拉：那就挂“未知”吧。至于把天数填上去，就交给下一个实验了。",
+    done: "俊：这块牌子只写了编组站能拍胸脯担保的内容，不多也不少。周五组会上它经得起检验。" },
 
   /* what the next stage of the project does, as Jun puts it when this one is finished */
-  next: 'asks which fate each cell takes',
+  next: "要探究每个细胞会走向哪种命运",
 };
 })();

@@ -9,138 +9,138 @@ const WALL = 132, W = 1960;
 const MIKA = { skin: C.skin2, hair: '#1b1b2a', style: 'bun', coat: '#2f9e8f', shirt: C.paper, pants: '#2c3a5e', shoes: C.ink, glasses: true };
 
 const ITEMS = [
-  { id: 'window', kind: 'prop', x: 46, label: 'LOOK OUT' },
-  { id: 'board', kind: 'prop', x: 104, label: 'READ' },
-  { id: 'mika', kind: 'npc', x: 176, label: 'TALK' },
-  { id: 'plant', kind: 'prop', x: 232, label: 'ADMIRE' },
-  { id: 'droplets', kind: 'door', x: 292, code: '1-1', name: 'DROPLET BAY', col: C.cyan },
-  { id: 'scope', kind: 'prop', x: 360, label: 'LOOK', fig: 'scope' },
-  { id: 'freezer', kind: 'prop', x: 428, label: 'OPEN' },
-  { id: 'cliff', kind: 'door', x: 496, code: '1-2', name: 'THE CLIFF', col: C.lilac, need: 'droplets' },
-  { id: 'screen', kind: 'prop', x: 556, label: 'LOOK', fig: 'matrix' },
-  { id: 'seq', kind: 'prop', x: 616, label: 'LOOK', fig: 'flowcell' },
-  { id: 'coffee', kind: 'prop', x: 680, label: 'POUR', stick: true },
-  { id: 'student', kind: 'prop', x: 748, label: 'WAKE?' },
-  { id: 'qc', kind: 'door', x: 820, code: '1-3', name: 'QC GATE', col: C.amber, need: 'cliff' },
-  { id: 'poster', kind: 'prop', x: 890, label: 'LOOK', fig: 'umap' },
-  { id: 'centrifuge', kind: 'prop', x: 954, label: 'SPIN' },
-  { id: 'soup', kind: 'door', x: 1024, code: '1-4', name: 'SOUP KITCHEN', col: C.mint, need: 'qc' },
-  { id: 'blender', kind: 'prop', x: 1094, label: 'BLEND', fig: 'smoothie' },
-  { id: 'vending', kind: 'prop', x: 1162, label: 'BUY' },
-  { id: 'doublet', kind: 'door', x: 1236, code: '1-5', name: 'DOUBLET HUNT', col: C.pink, need: 'soup' },
-  { id: 'trace', kind: 'prop', x: 1304, label: 'LOOK', fig: 'trace' },
-  { id: 'shower', kind: 'prop', x: 1370, label: 'PULL' },
-  { id: 'gel', kind: 'prop', x: 1436, label: 'LOOK', fig: 'gel' },
-  { id: 'printer', kind: 'prop', x: 1504, label: 'PRINT' },
-  { id: 'dogma', kind: 'prop', x: 1572, label: 'READ', fig: 'dogma' },
-  { id: 'volcano', kind: 'prop', x: 1642, label: 'LOOK', fig: 'volcano' },
-  { id: 'bench', kind: 'prop', x: 1708, label: 'SAY HI' },
-  { id: 'rev2', kind: 'prop', x: 1776, label: 'KNOCK' },
-  { id: 'extinguisher', kind: 'prop', x: 1840, label: 'READ' },
-  { id: 'lift', kind: 'lift', x: 1904, label: 'GO OUT' },
-  { id: 'robot', kind: 'prop', x: 420, label: 'PET', floor: true, sfx: 'scan' },
+  { id: 'window', kind: 'prop', x: 46, label: "往外看" },
+  { id: 'board', kind: 'prop', x: 104, label: "阅读" },
+  { id: 'mika', kind: 'npc', x: 176, label: "对话" },
+  { id: 'plant', kind: 'prop', x: 232, label: "欣赏" },
+  { id: 'droplets', kind: 'door', x: 292, code: '1-1', name: "液滴舱", col: C.cyan },
+  { id: 'scope', kind: 'prop', x: 360, label: "查看", fig: 'scope' },
+  { id: 'freezer', kind: 'prop', x: 428, label: "打开" },
+  { id: 'cliff', kind: 'door', x: 496, code: '1-2', name: "悬崖", col: C.lilac, need: 'droplets' },
+  { id: 'screen', kind: 'prop', x: 556, label: "查看", fig: 'matrix' },
+  { id: 'seq', kind: 'prop', x: 616, label: "查看", fig: 'flowcell' },
+  { id: 'coffee', kind: 'prop', x: 680, label: "倒一杯", stick: true },
+  { id: 'student', kind: 'prop', x: 748, label: "叫醒？" },
+  { id: 'qc', kind: 'door', x: 820, code: '1-3', name: "质控门", col: C.amber, need: 'cliff' },
+  { id: 'poster', kind: 'prop', x: 890, label: "查看", fig: 'umap' },
+  { id: 'centrifuge', kind: 'prop', x: 954, label: "离心" },
+  { id: 'soup', kind: 'door', x: 1024, code: '1-4', name: "滤汤厨房", col: C.mint, need: 'qc' },
+  { id: 'blender', kind: 'prop', x: 1094, label: "搅拌", fig: 'smoothie' },
+  { id: 'vending', kind: 'prop', x: 1162, label: "购买" },
+  { id: 'doublet', kind: 'door', x: 1236, code: '1-5', name: "双细胞缉捕", col: C.pink, need: 'soup' },
+  { id: 'trace', kind: 'prop', x: 1304, label: "查看", fig: 'trace' },
+  { id: 'shower', kind: 'prop', x: 1370, label: "拉动" },
+  { id: 'gel', kind: 'prop', x: 1436, label: "查看", fig: 'gel' },
+  { id: 'printer', kind: 'prop', x: 1504, label: "打印" },
+  { id: 'dogma', kind: 'prop', x: 1572, label: "阅读", fig: 'dogma' },
+  { id: 'volcano', kind: 'prop', x: 1642, label: "查看", fig: 'volcano' },
+  { id: 'bench', kind: 'prop', x: 1708, label: "打招呼" },
+  { id: 'rev2', kind: 'prop', x: 1776, label: "敲门" },
+  { id: 'extinguisher', kind: 'prop', x: 1840, label: "阅读" },
+  { id: 'lift', kind: 'lift', x: 1904, label: "出门" },
+  { id: 'robot', kind: 'prop', x: 420, label: "摸摸", floor: true, sfx: 'scan' },
 ];
 
 const LINES = {
   window: [
-    'WINDOW: Outside. People say it has weather. You have a library to load.',
-    'WINDOW: It is dark. It was dark when you arrived, too. Science.',
+    "窗户：外面。听说外面有天气这种东西。不过你还有文库要上样。",
+    "窗户：天黑了。你来的时候天也是黑的。这就是科研。",
   ],
   board: [
-    "NOTICE BOARD: Journal club, Friday. This week: 'A UMAP is a map, not a result.' Bring biscuits.",
-    'NOTICE BOARD: LOST: one statistical power. Last seen before the pilot study. Reward offered.',
-    'NOTICE BOARD: Whoever labelled their tubes 1 to 48 with no key: we need to talk.',
-    'NOTICE BOARD: FOR SALE: 400 left-hand gloves, size S. Never matched.',
+    "公告栏：周五期刊俱乐部。本周主题：《UMAP 只是地图，不是结论》。请自带饼干。",
+    "公告栏：寻物启事：遗失统计功效一份，最后一次出现是在预实验之前。有偿重谢。",
+    "公告栏：是谁把 48 支离心管只标了 1 到 48 却没留对照表的？我们需要好好谈谈。",
+    "公告栏：低价转让：400 只 S 码左手手套，从未凑齐过一对。",
   ],
   plant: [
-    'PLANT: The only thing in this building with consistent growth conditions.',
-    'PLANT: Technically a negative control. Nobody waters it and it is fine.',
+    "绿植：整栋楼里唯一生长条件稳定一致的生物。",
+    "绿植：严格来说它算阴性对照——从来没人浇水，但活得好好的。",
   ],
   freezer: [
-    'FREEZER: Minus eighty. A box at the back says DO NOT THAW, 2014. You close the door quietly.',
-    "FREEZER: A tube labelled 'IMPORTANT!!' in handwriting nobody recognises.",
-    'FREEZER: The alarm has been beeping since Tuesday. Everyone assumes someone else told someone.',
+    "超低温冰箱：零下 80 度。最深处有个盒子写着“切勿解冻，2014”。你悄悄关上了门。",
+    "超低温冰箱：一支管子上用谁也认不出的字迹写着“重要！！”。",
+    "超低温冰箱：警报器从周二就开始滴滴作响。所有人都默认“肯定已经有人报修了”。",
   ],
   coffee: [
-    'COFFEE: You pour a cup. Normalised to ten thousand sips per day, then log transformed.',
-    'COFFEE: Cup two. This machine has better uptime than the compute cluster.',
-    'COFFEE: Cup three. Your hands shake. Your pipetting accuracy is now a distribution.',
-    'COFFEE: Empty. Now this is a real batch effect.',
+    "咖啡机：你倒了一杯。按每日一万口做归一化，再取个对数变换。",
+    "咖啡机：第二杯。这台机器的在线稳定率比计算集群还高。",
+    "咖啡机：第三杯。你的手开始发抖，移液精度现在已经变成一个概率分布了。",
+    "咖啡机：空了。这下真有批次效应了。",
   ],
   student: [
-    'TOMO: Zzz... just one more clustering resolution... zzz...',
-    'TOMO: Zzz... but it worked on the tutorial data... zzz...',
-    'TOMO: Zzz... p equals zero point zero five one... nooo...',
-    'TOMO: (wakes) Is the cluster free? (checks) It is not free. (sleeps)',
+    "托莫：呼……再试最后一个聚类分辨率……呼……",
+    "托莫：呼……可它在教程数据里明明跑得通啊……呼……",
+    "托莫：呼……p 等于 0.051……不要啊……",
+    "托莫：（惊醒）计算集群空出来了吗？（瞄一眼）没空。（继续睡）",
   ],
   centrifuge: [
-    'CENTRIFUGE: Balanced? You check. You check again. You will check a third time from the door.',
-    'CENTRIFUGE: 300 g, five minutes. Long enough to doubt every decision that led you here.',
+    "离心机：配平了吗？你检查了一遍，又检查了一遍，走到门口还会回头检查第三遍。",
+    "离心机：300 g，五分钟——足够让你把一路走到今天的每个人生决定都怀疑一遍。",
   ],
   vending: [
-    'VENDING: B4 is stuck. It has been stuck since the last grant renewal.',
-    "VENDING: You buy 'Significance Crisps'. The bag is 95% air. Very confident, though.",
-    'VENDING: Out of order. Please use the machine in the Laundry.',
+    "自动售货机：B4 货道卡住了，自从上次基金续期起就一直卡着。",
+    "自动售货机：你买了一包“显著性薯片”。袋子里 95% 都是空气——不过置信度倒是高达 95%。",
+    "自动售货机：暂停服务，请移步洗衣房使用那台机器。",
   ],
   shower: [
-    'SHOWER: You pull the handle. You are now completely free of ambient RNA. And of dry clothes.',
-    'SHOWER: Tested weekly, says the tag. The last signature is from a different decade.',
+    "紧急淋浴：你拉下了拉杆。现在你身上彻底没有环境游离 RNA 了——顺带也没有干衣服了。",
+    "紧急淋浴：标签上写着“每周检测”，但最后一次签字还是上个十年的事。",
   ],
   printer: [
-    'PRINTER: Paper jam. There is no paper in it. It is jammed in principle.',
-    'PRINTER: It prints one thing: a conference poster from 2016, at A0, one strip at a time.',
-    "PRINTER: 'Low on cyan.' You only print in black. It wants cyan anyway.",
+    "打印机：卡纸。里面明明连张纸都没有——它是原则性卡纸。",
+    "打印机：它只肯打一样东西——一张 2016 年的 A0 尺寸会议海报，还每次只吐一条。",
+    "打印机：“青色墨粉不足。”你明明只打黑白文档，它偏要青色不可。",
   ],
   bench: [
-    "POSTDOC: Waiting for Reviewer 2's comments. Has been for a while, by the look of it.",
-    "POSTDOC: The skeleton is holding a letter. It says 'MINOR REVISIONS'.",
-    'POSTDOC: You leave a coffee on the bench. It seems to appreciate the gesture.',
+    "博士后：正在等审稿人 2 的意见。看这架势，已经等了有阵子了。",
+    "博士后：这具白骨手里攥着一封信，上面写着“小修”。",
+    "博士后：你在长椅上放了一杯咖啡。它看起来颇为领情。",
   ],
   rev2: [
-    "REVIEWER 2: Nobody answers. A note is taped to the glass: 'Did you correct for batch?'",
-    "REVIEWER 2: A second note: 'The authors should cite the following eleven papers.' All from one group.",
-    "REVIEWER 2: A third note: 'Interesting. Have you tried it in a different organism?'",
+    "审稿人 2：无人应门。玻璃上贴着一张纸条：“你们校正批次效应了吗？”",
+    "审稿人 2：第二张纸条：“作者应当引用以下十一篇文献。”——全出自同一个课题组。",
+    "审稿人 2：第三张纸条：“有意思。你们在别的物种里验证过吗？”",
   ],
   extinguisher: [
-    'EXTINGUISHER: For fires only. Not for burning questions, hot takes or heated lab meetings.',
+    "灭火器：仅限灭火使用，不适用于火烧眉毛的问题、辛辣暴论或火药味十足的组会。",
   ],
   robot: [
-    'ROBOT: A cleaning robot called PCR. It goes back and forth and doubles its coverage every cycle.',
-    'ROBOT: PCR bumps into your shoe, apologises in beeps, and resumes amplification.',
-    "ROBOT: Somebody has stuck a label on it: 'NO TEMPLATE CONTROL'.",
+    "机器人：一台名叫 PCR 的扫地机器人。它来回清扫，每跑一个循环，覆盖面积就翻一倍。",
+    "机器人：PCR 撞上了你的鞋尖，滴滴两声道了个歉，随即继续扩增。",
+    "机器人：不知谁在它背上贴了张标签：“无模板对照”。",
   ],
   /* one box, and then the first station: what else Mika has to say waits until she is asked */
   intro: [
-    () => 'MIKA: You must be ' + G.you() + '. I am Mika. Your sample is dissociated and waiting. Bay 1-1 is free, so go and load the chip.',
+    () => G.fmtText("米卡：你就是 {0} 吧。我是米卡。你的样本已经解离好了，就等你呢。1-1 室现在空着，快去给芯片上样吧。", [G.you()]),
   ],
   /* what Mika says depends on how many rooms are done, the review included */
   mika: [
-    ['MIKA: I run the core facility. The coffee is bad and the freezers are full.',
-      'MIKA: Bay 1-1 is the first door on your right. The cells will not load themselves. I have asked.',
-      'MIKA: One warning. Whatever you do in a room follows you down this corridor. Like a reputation.'],
-    ['MIKA: Good run. The sequencer has finished with your library too. It only complained twice.',
-      'MIKA: Next is the Cliff. There are far more barcodes than cells. Work out which ones are real.'],
-    ['MIKA: Cells called. Room 1-3 is quality control. Not every called cell is a healthy cell.',
-      'MIKA: Somebody left the thresholds at the values from a tutorial. Do not trust them. Or the somebody.'],
-    ['MIKA: Filtered. Next is the soup kitchen. Stray RNA got into every droplet you made.',
-      'MIKA: Bring your empty droplets from the Cliff. They are the recipe.'],
-    ['MIKA: One room left. The doublets you loaded on day one are still in there. Go and get them.'],
-    ['MIKA: A clean matrix. That is the whole core facility. I am almost impressed.',
-      'MIKA: Reviewer 2 will see you now. Their door is at the far end. Bring your reasons.',
-      'MIKA: After that, the Cloud is next along the road. Noor runs the dry lab. Say hello from me.'],
-    ['MIKA: You survived review. The Cloud is next along the road. Further on, some of it is still building sites.',
-      'MIKA: If you can code, you could build one. The whole institute is open source, on GitHub.',
-      'MIKA: Have a coffee first. Not from that machine.'],
+    ["米卡：这片核心设施归我管。咖啡难喝，冰箱也早塞满了。",
+      "米卡：1-1 室就在你右手边第一扇门。细胞可不会自己上样——我已经问过它们了。",
+      "米卡：先提醒一句。你在每个房间里干的事，都会一路跟着你走完整条走廊——就像口碑一样。"],
+    ["米卡：干得不错。测序仪也把你的文库测完了，全程只闹了两次脾气。",
+      "米卡：下一站是“悬崖”。条形码的数量远多于真实细胞，去分清哪些才是真的吧。"],
+    ["米卡：细胞识别完成了。1-3 室是质控门——不是每个识别出来的细胞都是健康的。",
+      "米卡：不知谁把阈值照搬成了某篇教程里的数值。别信那些数，也别信那个人。"],
+    ["米卡：过滤完了。下一站是滤汤厨房。游离的 RNA 混进了你做出来的每一个液滴。",
+      "米卡：带上你在悬崖那儿留下的空液滴，它们就是这锅汤的配方。"],
+    ["米卡：只剩最后一个房间了。你第一天上样时混进去的双细胞还藏在里面，去把它们揪出来吧。"],
+    ["米卡：一份干干净净的矩阵。整个核心设施的流程就到这儿了，我都快有点佩服你了。",
+      "米卡：审稿人 2 现在要见你。办公室在走廊最尽头，带上你的充分理由去吧。",
+      "米卡：过了这关，顺着路往前就是点云楼。干实验室归努尔管，帮我带声好。"],
+    ["米卡：你居然扛过了审稿。顺着路往前就是点云楼，再往后有些区域还在施工呢。",
+      "米卡：如果你会写代码，也可以亲手建一栋。整座研究所都是在 GitHub 上开源的。",
+      "米卡：先喝杯咖啡歇歇吧。不过千万别接那台机器的。"],
   ],
 };
 
 /* the stage's page in the notebook: its steps, and its field notes */
-const GOALS = [['droplets', '1-1 Droplet bay: load the chip'], ['cliff', '1-2 The Cliff: call the cells'], ['qc', '1-3 QC gate: filter damaged cells'],
-  ['soup', '1-4 Soup kitchen: remove stray RNA'], ['doublet', '1-5 Doublet hunt: find the doublets'], ['review', 'Face Reviewer 2']];
+const GOALS = [['droplets', "1-1 液滴舱：给芯片上样"], ['cliff', "1-2 悬崖：识别细胞"], ['qc', "1-3 质控门：过滤受损细胞"],
+  ['soup', "1-4 滤汤厨房：去除环境游离 RNA"], ['doublet', "1-5 双细胞缉捕：找出双细胞"], ['review', "直面审稿人 2"]];
 const NOTES = [
-  { id: 'walk', open: true, html: 'Arrow keys walk. Space talks, reads, pokes and opens doors. Most things answer back, and some have more than one thing to say.' },
-  { id: 'plan', open: true, html: 'The rooms open in order, because the analysis has an order. Finish them and the next stage of the project opens.' },
-  { id: 'jump', open: true, html: 'In a hurry? Press <b>L</b>, or tap MAP, to step out to the map from anywhere. If you have no data for a stage or a room, Tomo will make some. No stars for work you did not do.' },
+  { id: 'walk', open: true, html: "方向键用于移动，空格键用于对话、阅读、互动和开门。走廊里大多数物件都会有回应，有的还不止一句台词呢。" },
+  { id: 'plan', open: true, html: "房间会按顺序解锁，因为数据分析本身就有先后顺序。全部完成后，项目的下一阶段就会开启。" },
+  { id: 'jump', open: true, html: "赶时间？在任何地方按 <b>L</b> 或点击“地图”都能回到总览地图。如果某个阶段或房间还没有数据，托莫可以帮你代跑一份，但不是你亲手做的步骤不会给星。" },
 ];
 
 /* ---------- Reviewer 2 ---------- */
@@ -197,7 +197,7 @@ function draw(it, x, o) {
       return true;
     case 'mika':
       G.panel(x - 37, 52, 74, 12, { border: C.mint, fill: C.ink });
-      T('CORE FACILITY', x, 53, C.mint, { a: 'center' });
+      T("核心设施", x, 53, C.mint, { a: 'center' });
       G.person(x, WALL - 11, MIKA, { dir: -1, t });
       R(x - 24, 116, 48, 16, '#6b4630'); R(x - 24, 114, 48, 3, '#8f6245');
       R(x + 8, 102, 13, 10, C.ink); R(x + 9, 103, 11, 8, Math.floor(t * 1.3) % 2 ? '#1f6d7d' : '#22808f'); R(x + 13, 112, 3, 2, C.ink);
@@ -256,7 +256,7 @@ function draw(it, x, o) {
       if (awake) { R(x - 14, 98, 7, 7, C.skin3); R(x - 14, 97, 7, 2, '#20182a'); R(x - 9, 101, 1, 1, C.ink); T('!', x - 12, 86, C.amber, { f: 'smb' }); }
       else {
         R(x - 9, 108, 7, 6, C.skin3); R(x - 9, 107, 7, 2, '#20182a'); R(x - 10, 108, 1, 4, '#20182a');
-        for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i * 0.33) % 1; T('Z', x - 6 + k * 12, 100 - k * 20, 'rgba(197,208,230,' + (1 - k).toFixed(2) + ')'); }
+        for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i * 0.33) % 1; T("Z", x - 6 + k * 12, 100 - k * 20, 'rgba(197,208,230,' + (1 - k).toFixed(2) + ')'); }
       }
       R(x - 21, 109, 4, 5, C.paper);
       return true;
@@ -360,7 +360,7 @@ function draw(it, x, o) {
       if (s.rooms.review.done) G.stars(x - 13, 49, s.rooms.review.stars);
       for (let i = 0; i < Math.min(3, pokes.rev2 || 0); i++) R(x - 12 + i * 5, 110 + i * 3, 5, 6, C.paper);
       G.panel(x - 34, 60, 68, 12, { border: C.coral, fill: C.ink });
-      T('REVIEWER 2', x, 61, C.coral, { a: 'center' });
+      T("审稿人 2", x, 61, C.coral, { a: 'center' });
       return true;
     }
     case 'extinguisher':
@@ -374,7 +374,7 @@ function draw(it, x, o) {
 /* what the room itself adds to its walls: the way in, at the far left */
 function room(cx) {
   const ex = 6 - cx;
-  if (ex > -30) { R(ex - 6, 70, 22, 62, '#0c1329'); R(ex - 4, 72, 18, 60, '#1a3a52'); R(ex + 4, 72, 1, 60, '#0c1329'); T('IN', ex - 1, 61, C.mint); }
+  if (ex > -30) { R(ex - 6, 70, 22, 62, '#0c1329'); R(ex - 4, 72, 18, 60, '#1a3a52'); R(ex + 4, 72, 1, 60, '#0c1329'); T("进入", ex - 1, 61, C.mint); }
 }
 /* things in front of the player: the shower's water and the robot */
 function fore(cx, o) {
@@ -399,7 +399,7 @@ G.kits.make = { ITEMS, LINES, W, GOALS, NOTES, draw, room, fore, line, use, tick
   /* the player comes in from the map by the front door, not by the way out at the far end */
   entry: 30,
   /* Reviewer 2's door says so when it is open, and it shows on the strip map */
-  label: it => (it.id === 'rev2' && reviewOpen() ? 'FACE REVIEW' : null),
+  label: it => (it.id === 'rev2' && reviewOpen() ? "直面审稿" : null),
   mark: it => (it.id === 'rev2' ? (reviewOpen() ? C.coral : '#5a1f2a') : null),
   /* where the arrow points once the rooms are done: at Reviewer 2, and after the review at the way out */
   next: () => (!reviewOpen() ? null : G.state.rooms.review.done ? 'lift' : 'rev2'),

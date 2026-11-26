@@ -18,7 +18,7 @@ const opt = i => (pick[i] < 0 ? null : SLOTS[i].opts[pick[i]]);
 const full = () => pick.every(p => p >= 0);
 const by = id => opt(SLOTS.findIndex(s => s.id === id));
 /* the sentence as it will be quoted: who, when, which cells, what they do, and what that has to do with response */
-const sentence = () => { const o = SLOTS.map((s, i) => opt(i).s); return 'In ' + o[0] + ', ' + o[1] + ', ' + o[2] + ' ' + o[3] + '. This ' + o[4] + ' response.'; };
+const sentence = () => { const o = SLOTS.map((s, i) => opt(i).s); return G.fmtText("在{0}中，{1}，{2}{3}。这一变化{4}治疗应答。", [o[0], o[1], o[2], o[3], o[4]]); };
 const KIND = { stamp: C.oil, gene: C.cyan, number: C.mint };
 
 /* ---------- what the samples support ---------- */
@@ -43,19 +43,19 @@ function evidence(what, cells) {
 /* The first part of the sentence that does not hold, and why; null when all of it holds. */
 function judge() {
   const who = by('who'), when = by('when'), cells = by('cells'), what = by('do'), tie = by('tie'), e = evidence(what, cells);
-  if (e.stamp && !e.holds) return { slot: 'do', why: "That claim was weighed at the scales, and it was a few donors' doing." };
-  if (what.type !== undefined && what.type !== cells.type) return { slot: 'cells', why: 'That was weighed in ' + TYPES[what.type].word + ', not in ' + TYPES[cells.type].word + '.' };
-  if (e.opposite) return { slot: 'do', why: 'The ledger has it the other way round.' };
-  if (!e.resp && !e.rest) return { slot: 'do', why: e.number ? 'Against the reference, ' + TYPES[cells.type].word + ' kept their number. Their share fell because a jar is full.' : 'That is not on the books.' };
-  if (who.id === 'resp' && e.rest) return { slot: 'who', why: 'It happened in the other patients as well. Say "responders", and the clinic will hear a difference that is not there.' };
-  if (who.id === 'all' && !e.rest) return { slot: 'who', why: 'The other patients show no such change. It belongs to the responders.' };
-  if (when.id === 'both' && !e.stood) return { slot: 'when', why: 'Before treatment the two groups were alike in this. The change came after.' };
-  if (who.id === 'all') return { slot: 'who', why: 'That is true, and true of every patient. So it cannot say why six of them responded.' };
+  if (e.stamp && !e.holds) return { slot: 'do', why: "这个论断在天平那儿称过，结果只是少数几位供体拉出来的。" };
+  if (what.type !== undefined && what.type !== cells.type) return { slot: 'cells', why: G.fmtText("那项检验是在{0}里做的，不是在{1}里。", [TYPES[what.type].word, TYPES[cells.type].word]) };
+  if (e.opposite) return { slot: 'do', why: "账簿上记的方向正好相反。" };
+  if (!e.resp && !e.rest) return { slot: 'do', why: e.number ? G.fmtText("相对于参考细胞类型，{0}的数量其实没变。它们占比下降，只是因为罐子装满了。", [TYPES[cells.type].word]) : "账簿上并没有这条记录。" };
+  if (who.id === 'resp' && e.rest) return { slot: 'who', why: "其他患者身上同样出现了这一变化。如果只写“应答者”，临床那边就会误以为存在根本不存在的组间差异。" };
+  if (who.id === 'all' && !e.rest) return { slot: 'who', why: "其他患者并没有这种变化，这只出现在应答者身上。" };
+  if (when.id === 'both' && !e.stood) return { slot: 'when', why: "治疗前两组在这方面并无二致，变化是在治疗后才出现的。" };
+  if (who.id === 'all') return { slot: 'who', why: "这倒是真的，但所有患者都如此，因此说明不了为什么只有这六位产生了应答。" };
   if (tie.id === 'pred') return { slot: 'tie', why: PRED };
-  if (tie.id === 'cause') return { slot: 'tie', why: 'Nobody made this happen in a patient to see what followed. Seen together is all this study can say.' };
+  if (tie.id === 'cause') return { slot: 'tie', why: "没人刻意在患者体内诱发这种变化来观察后续结果。这项研究最多只能说明两者同时出现。" };
   return null;
 }
-const PRED = 'A predictor is tested on patients it has never seen. These twelve are the patients the finding came from.';
+const PRED = "预测因子必须在它从未见过的新患者身上经受检验。而这十二位患者正是得出这一发现的原始队列。";
 
 function hand() {
   if (!full()) { G.sfx('bad'); return; }
@@ -73,7 +73,7 @@ function answer(k) {
   if (k === 1) {
     /* the player gives in: the word goes in, Amara takes it out again */
     slips++; tieSlip = true; pushed = true; G.sfx('bad'); lights();
-    say = new G.Beats([{ say: 'AMARA: ' + PRED }, { say: W.gave }]); after = 'result'; phase = 'said'; return;
+    say = new G.Beats([{ say: G.fmtText("阿玛拉：{0}", [PRED]) }, { say: W.gave }]); after = 'result'; phase = 'said'; return;
   }
   G.sfx('ok'); say = new G.Beats([{ say: W.held }]); after = 'result'; phase = 'said';
 }
@@ -101,19 +101,19 @@ function cycle(i, d) { const n = SLOTS[i].opts.length; pick[i] = pick[i] < 0 ? (
 
 function showBook() {
   G.book.show({
-    floor: 'The Weigh House · The read-out', room: 'One sentence', aim: 'Vera wants one sentence for the clinic. Build one that the books support, and no stronger.',
+    floor: "称重房 · 结论汇报台", room: "一句话总结", aim: "维拉要一句能交给临床的总结。请拼出一句有账簿证据支撑、且绝不夸大其词的话。",
     file: 'js/stages/changes/readout.js',
     goals: [
-      { id: 'true', text: 'Every part of the sentence is on the books' },
-      { id: 'tie', text: 'The last word claims no more than was tested' },
+      { id: 'true', text: "句子的每一部分都有账簿记录支撑" },
+      { id: 'tie', text: "结尾动词的论断力度不超出实际检验范围" },
     ],
     notes: [
-      { id: 'o-assoc', open: true, html: 'An <b>association</b> is two things seen together: here, a change in the blood and a response to treatment. It does not say which came first, or whether something else drives both.' },
-      { id: 'o-pred', html: 'A <b>predictor</b> has to work on patients it was not found in. A feature picked out of thousands by looking at twelve patients will fit those twelve better than it fits anyone else, so it is tested again in a new group before anybody relies on it.' },
-      { id: 'o-cause', html: 'A <b>cause</b> needs an intervention: change the thing on purpose and see whether the outcome follows. A study that only watches cannot show that, however small its p-values.' },
-      { id: 'o-real', html: 'The patients of this project are invented, and their numbers are cleaner than any real cohort. In real studies an effect is partial: some responders do not show it, and some of the other patients do.' },
+      { id: 'o-assoc', open: true, html: "<b>关联</b>指的是两件事同时出现：在这里，即血液中的变化与治疗应答相伴出现。它并不能说明孰先孰后，也不能排除背后另有共同诱因在同时驱动两者。" },
+      { id: 'o-pred', html: "<b>预测因子</b>必须对发现它时未纳入的新患者同样有效。仅凭 12 位患者从数千个特征中挑出来的指标，天然会更贴合这 12 个人而非其他人，因此在真正投入使用前，必须在独立的新队列中再次验证。" },
+      { id: 'o-cause', html: "<b>因果关系</b>需要干预实验来证明：主动改变某个因素，再观察结果是否随之改变。只做观察的研究无论 p 值多小，都无法证明因果。" },
+      { id: 'o-real', html: "本项目中的患者数据是模拟生成的，各项数字比任何真实临床队列都要干净利落。在真实研究里，效应往往是不完全的：部分应答者不会表现出该变化，而部分未应答者反而会有。" },
     ],
-    term: null, termNote: 'No code in this room. The sentence at the end of an analysis is written by the people who sign it.',
+    term: null, termNote: "本房间不提供代码。分析末尾的那句结论，终究得由在上面署名的人亲笔写下。",
   });
 }
 
@@ -129,7 +129,7 @@ G.scenes.readout = {
     TR().build();
     /* what the stations found, for the board beside the sheet */
     facts = W.books.map(b => { const e = evidence(b, { type: b.type }); return { name: b.name, c: KIND[b.kind],
-      word: e.stamp ? (e.holds ? 'HOLDS' : 'DONORS') : e.number ? (e.resp ? 'MORE CELLS' : 'STEADY') : e.resp && !e.rest ? 'RESPONDERS' : e.rest ? 'EVERYONE' : e.stood ? 'NO CHANGE' : 'NOTHING' }; });
+      word: e.stamp ? (e.holds ? 'HOLDS' : 'DONORS') : e.number ? (e.resp ? "数量增加" : 'STEADY') : e.resp && !e.rest ? 'RESPONDERS' : e.rest ? 'EVERYONE' : e.stood ? "无变化" : 'NOTHING' }; });
     beats = new G.Beats(W.ask.map(s => ({ say: s })));
     phase = 'ask';
     showBook(); lights();
@@ -155,26 +155,26 @@ G.scenes.readout = {
   draw() {
     R(0, 0, VW, VH, '#14100c');
     drawSheet(); drawBooks();
-    G.roomHeader('THE READ-OUT', C.coral, true);
+    G.roomHeader("结论汇报台", C.coral, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, W.done, true, rsel, 'START AGAIN', 'SEND IT');
+      const act = G.resultDraw(y0, W.done, true, rsel, "重新开始", "发送结论");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
-      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
+      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }
     G.strip(y0);
-    G.face(10, y0 + 8, G.LOOKS.VERA, phase === 'ask'); T('VERA', 32, y0 + 6, C.fog);
+    G.face(10, y0 + 8, G.LOOKS.VERA, phase === 'ask'); T("维拉", 32, y0 + 6, C.fog);
     if (phase === 'push') {
       /* Vera's question stays up over the sheet, and the two answers take the place of the keys */
       G.caption(W.pushAsk, 99, { top: true, noPrompt: true, border: C.amber });
-      T(G.kt('LEFT, RIGHT: CHOOSE', 'TAP YOUR ANSWER'), 312, y0 + 6, C.steel, { a: 'right' });
+      T(G.kt("左右键：选择", "点击选择答案"), 312, y0 + 6, C.steel, { a: 'right' });
       W.pushOpts.forEach((o, i) => { if (G.button('push' + i, PUSHX[i], y0 + 18, PUSHW, 22, o, { focus: psel === i }) && G.t - pushT > 0.4) answer(i); });
       return;
     }
-    T(G.kt('LEFT, RIGHT: SLOT', 'TAP A SLOT TO'), 32, y0 + 18, C.steel); T(G.kt('UP, DOWN: WORD', 'CHANGE ITS WORD'), 32, y0 + 27, C.steel);
+    T(G.kt("左右键：切词槽", "点击任一词槽"), 32, y0 + 18, C.steel); T(G.kt("上下键：换词语", "即可切换词语"), 32, y0 + 27, C.steel);
     const live = phase === 'play';
-    if (G.button('hand', 212, y0 + 8, 100, 28, 'HAND IT OVER', { primary: true, focus: live && foc >= SLOTS.length, disabled: !full() }) && live) { foc = SLOTS.length; hand(); }
+    if (G.button('hand', 212, y0 + 8, 100, 28, "递交结论", { primary: true, focus: live && foc >= SLOTS.length, disabled: !full() }) && live) { foc = SLOTS.length; hand(); }
     /* the arrow says that the sheet is full, not that it is right */
     if (live && full() && foc < SLOTS.length) G.cue(262, y0 + 7, true);
     if (phase === 'ask') beats.draw();
@@ -201,7 +201,7 @@ function drawSheet() {
 function drawBooks() {
   const x = SX, wd = SW;
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
-  T('ON THE BOOKS', x + 6, 17, C.mist);
+  T("账簿记录", x + 6, 17, C.mist);
   facts.forEach((f, i) => { const y = 29 + i * 12; R(x + 6, y + 2, 4, 4, f.c); T(f.name, x + 13, y, C.fog); T(f.word, x + wd - 5, y, f.word === 'HOLDS' || f.word === 'RESPONDERS' || f.word === 'MORE CELLS' ? C.mint : C.steel, { a: 'right' }); });
 }
 })();

@@ -14,7 +14,7 @@ const SX = 52, SY = 16, SW = 266, SH = 86, TX = SX + 9, TW = SW - 18, FEET = 124
 const HERO = { skin: C.skin1, hair: '#3a2a22', style: 'short', coat: C.paper, shirt: C.cyan, pants: '#2c3a5e', shoes: C.ink };
 const kit = () => G.kits.gallery;
 /* where to go next: with another project still to do, and with none */
-const ENDS = ['VERA: The map is outside. And there is another parcel waiting in the arrivals bay.', 'VERA: The map is outside. When the builders are done, the road goes on.'];
+const ENDS = ["维拉：总览地图就在外面。而且到达大厅里，还有另一个包裹在等着你。", "维拉：总览地图就在外面。等施工队完工，前路还会继续延伸。"];
 
 let phase, beats, sc, pack, found, shown, readT, slips, stars, lent, sel, crowd, endT;
 
@@ -43,7 +43,7 @@ function page() {
   if (G.profile.scenario) G.profile.finished[G.profile.scenario] = { stars: G.totalStars(), max: G.maxStars(), lent };
   G.save(); G.sfx('star');
   G.book.goal('heard', true); G.book.goal('clean', slips === 0);
-  beats = new G.Beats([{ say: () => 'VERA: That is the page, with ' + G.you() + ' as its author. It will do.', slide: 'page' }, { say: ENDS[waiting() ? 0 : 1], slide: 'page' }]);
+  beats = new G.Beats([{ say: () => G.fmtText("维拉：这页报告就定稿了，署名作者是 {0}。拿得出手了。", [G.you()]), slide: 'page' }, { say: ENDS[waiting() ? 0 : 1], slide: 'page' }]);
   phase = 'page';
 }
 function toMap() { G.go('campus', { from: 'gallery' }); }
@@ -56,17 +56,17 @@ function again() {
 
 function showBook() {
   G.book.show({
-    floor: 'The long gallery · The lectern', room: 'The close', aim: 'Vera closes the review: the question, what you found, what is still open, and the page.',
+    floor: "长廊 · 讲台", room: "结语", aim: "维拉为项目评审作结：回顾最初的问题、你的发现、尚未定论之处，以及最终成稿的报告页。",
     file: 'js/stages/gallery/close.js', methods: true,
     goals: [
-      { id: 'clean', text: 'The questions from the floor were settled without a slip' },
-      { id: 'heard', text: 'Hear the close to the end' },
+      { id: 'clean', text: "零失误解决全部现场提问" },
+      { id: 'heard', text: "听完结语" },
     ],
     notes: [
-      { id: 'z-open', open: true, html: 'A report says what was not shown as plainly as what was. Each open point here is a statement the data cannot support yet, and the next experiment is usually the one that would.' },
-      { id: 'z-page', open: true, html: 'The methods section below is written from the settings you chose, station by station. The Copy button takes it with you.' },
+      { id: 'z-open', open: true, html: "一份合格的报告，不仅要把已证实的结论说清楚，也要同样坦诚地交代哪些内容尚未被证明。这里列出的每一条开放问题，都是当前数据还无法支撑的推论——而下一步实验，往往正是为了回答它们而设计的。" },
+      { id: 'z-page', open: true, html: "下方的方法学章节是根据你在各个站点实际选定的参数逐站生成的。点击“复制”按钮即可将它带走。" },
     ],
-    term: null, termNote: 'No code in this room. The code for each step is in the terminal of its own station.',
+    term: null, termNote: "本房间不提供代码。每个步骤对应的代码都在各自站点的终端里。",
   });
   G.book.goal('clean', slips ? false : null);
 }
@@ -78,7 +78,7 @@ G.scenes.close = {
     wide: () => Math.max.apply(null, [0].concat(found.map(r => G.tw(r.t, r.f)), (pack.open || []).map(o => 12 + G.tw(o.tag, 'sm')))), room: () => TW,
     spot: k => [BTN[k][0] + BTN[k][1] / 2, 166],
     /* every line that can be said here, whichever way the project went */
-    said: () => { const s = G.state, out = ['VERA: This project began with a parcel and one question. ' + sentence(sc.title), 'VERA: That is the page, with ' + G.you() + ' as its author. It will do.'].concat(ENDS);
+    said: () => { const s = G.state, out = [G.fmtText("维拉：这个项目始于一只包裹和一个问题。{0}", [sentence(sc.title)]), G.fmtText("维拉：这页报告就定稿了，署名作者是 {0}。拿得出手了。", [G.you()])].concat(ENDS);
       [pack.lead && pack.lead(s, G.you()), pack.gloss && pack.gloss(s)].forEach(l => { if (l) out.push(l); }); (pack.open || []).forEach(o => out.push(o.say)); return out; } },
   enter() {
     const s = G.state;
@@ -89,7 +89,7 @@ G.scenes.close = {
     /* everybody who stood in the gallery stands behind the lectern: the people of the stages, then those who asked */
     crowd = kit().stages().map(id => G.STAGES[id].mentor).concat((G.sys.gallery.questions || []).map(q => q.who)).filter((w, i, a) => a.indexOf(w) === i && w !== 'VERA');
     const lead = pack.lead ? pack.lead(s, G.you()) : null;
-    beats = new G.Beats([{ say: () => 'VERA: This project began with a parcel and one question. ' + sentence(sc.title), slide: 'title' }]
+    beats = new G.Beats([{ say: () => G.fmtText("维拉：这个项目始于一只包裹和一个问题。{0}", [sentence(sc.title)]), slide: 'title' }]
       .concat(lead && found.length ? [{ say: lead, slide: 'title' }] : []));
     phase = 'ask';
     showBook();
@@ -112,19 +112,19 @@ G.scenes.close = {
   },
   draw() {
     drawHall(); drawScreen(); drawPeople();
-    G.roomHeader('THE REVIEW', C.paper, true);
+    G.roomHeader("项目评审", C.paper, true);
     const y0 = 130;
     if (phase === 'end') {
-      G.resultHead(y0, true, 'REVIEWED');
-      G.stars(250, y0 + 7, stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
+      G.resultHead(y0, true, "评审通过");
+      G.stars(250, y0 + 7, stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), 310, y0 + 18, C.steel, { a: 'right' });
       const live = G.t - endT > 0.3;
-      if (G.button('again', BTN[0][0], y0 + 29, BTN[0][1], 15, 'START AGAIN', { focus: sel === 0 }) && live) again();
-      if (G.button('map', BTN[1][0], y0 + 29, BTN[1][1], 15, 'TO THE MAP', { primary: true, focus: sel === 1 }) && live) toMap();
+      if (G.button('again', BTN[0][0], y0 + 29, BTN[0][1], 15, "重新开始", { focus: sel === 0 }) && live) again();
+      if (G.button('map', BTN[1][0], y0 + 29, BTN[1][1], 15, "返回地图", { primary: true, focus: sel === 1 }) && live) toMap();
       return;
     }
     G.strip(y0);
     if (phase === 'read') {
-      G.face(10, y0 + 8, G.LOOKS.VERA, true); T('VERA', 32, y0 + 6, C.fog); T('READS IT OUT, AS IT WAS WRITTEN', 32, y0 + 18, C.steel);
+      G.face(10, y0 + 8, G.LOOKS.VERA, true); T("维拉", 32, y0 + 6, C.fog); T("照着成稿逐字宣读", 32, y0 + 18, C.steel);
       if (shown >= found.length && Math.floor(G.t * 2.5) % 2 === 0) T('>', VW - 15, VH - 16, C.cyan);
       return;
     }
@@ -163,7 +163,7 @@ function drawScreen() {
   }
   if (mode === 'open') {
     const n = (beats.cur() || {}).n || 0;
-    T('NOT SHOWN', TX, SY + 4, C.coral);
+    T("尚未证明", TX, SY + 4, C.coral);
     (pack.open || []).forEach((o, i) => {
       if (i >= n) return;
       const y = SY + 20 + i * 15, now = i === n - 1;
@@ -174,18 +174,18 @@ function drawScreen() {
   }
   /* the page: the question, the author, and what the project came to */
   T(sc.title, SX + SW / 2, SY + 5, C.white, { a: 'center', f: 'smb' });
-  T('BY ' + G.you(), SX + SW / 2, SY + 16, sc.col, { a: 'center' });
+  T(G.fmtText("作者：{0}", [G.you()]), SX + SW / 2, SY + 16, sc.col, { a: 'center' });
   R(TX, SY + 29, TW, 1, C.slate);
   const row = (i, label) => { const y = SY + 35 + i * 12; T(label, TX, y, C.mist); return y; };
-  let y = row(0, 'STARS'); G.star(TX + TW - 8 - Math.ceil(G.tw(G.totalStars() + '/' + G.maxStars(), 'sm')) - 4, y + 1, true); T(G.totalStars() + '/' + G.maxStars(), TX + TW, y, C.amber, { a: 'right' });
-  y = row(1, 'STEPS THAT TOMO RAN'); T(lent ? String(lent) : 'NONE', TX + TW, y, lent ? C.fog : C.mint, { a: 'right' });
-  y = row(2, 'STILL A BUILDING SITE'); T((sc.coming || []).join(', ') || 'NOTHING', TX + TW, y, C.fog, { a: 'right' });
-  y = row(3, 'THE REVIEW'); G.stars(TX + TW - 25, y + 1, s.rooms.close.done ? s.rooms.close.stars : stars);
+  let y = row(0, "星数"); G.star(TX + TW - 8 - Math.ceil(G.tw(G.totalStars() + '/' + G.maxStars(), 'sm')) - 4, y + 1, true); T(G.totalStars() + '/' + G.maxStars(), TX + TW, y, C.amber, { a: 'right' });
+  y = row(1, "托莫代跑的步骤"); T(lent ? String(lent) : "无", TX + TW, y, lent ? C.fog : C.mint, { a: 'right' });
+  y = row(2, "仍在施工中"); T((sc.coming || []).join(', ') || "无", TX + TW, y, C.fog, { a: 'right' });
+  y = row(3, "项目评审"); G.stars(TX + TW - 25, y + 1, s.rooms.close.done ? s.rooms.close.stars : stars);
 }
 function drawPeople() {
   const t = G.t, talking = phase !== 'end' && phase !== 'read' ? !beats.full : phase === 'read';
   /* Vera behind the lectern, the player beside it, and everybody else in a row under the screen */
-  kit().figure('VERA', 13, FEET, { dir: 1, t });
+  kit().figure("维拉", 13, FEET, { dir: 1, t });
   R(23, 104, 20, 21, '#2a1a16'); R(24, 105, 18, 20, '#6b5134'); R(24, 105, 18, 1, 'rgba(255,255,255,.25)'); R(20, 100, 26, 5, '#8a6c40'); R(20, 100, 26, 1, 'rgba(255,255,255,.35)');
   R(25, 97, 12, 3, C.paper); R(42, 90, 1, 10, '#8a6c40'); R(38, 89, 6, 2, talking && Math.floor(t * 3) % 2 ? '#f6dc8c' : '#d8b45a');
   G.person(62, FEET + 2, HERO, { dir: 1, t });

@@ -11,78 +11,78 @@ const VERA = { skin: C.skin2, hair: '#3a2f3a', style: 'long', coat: '#7a2f45', s
 const A = C.cyan, B = C.amber, NEW = C.pink, BODY = '#d8d2bf', TRIM = '#8f8a7c';
 
 const ITEMS = [
-  { id: 'lift', kind: 'lift', x: 44, label: 'GO OUT' },
-  { id: 'notice', kind: 'prop', x: 104, label: 'READ' },
-  { id: 'bea', kind: 'npc', x: 172, label: 'TALK' },
-  { id: 'sort', kind: 'station', x: 284, code: '4-1', name: 'SORTING TABLE', col: C.cyan, ay: 40 },
-  { id: 'socks', kind: 'prop', x: 372, label: 'RUMMAGE' },
-  { id: 'wash', kind: 'station', x: 466, code: '4-2', name: 'THE WASH', col: C.amber, need: 'sort', ay: 40 },
-  { id: 'soap', kind: 'prop', x: 560, label: 'READ' },
-  { id: 'cat', kind: 'prop', x: 630, label: 'STROKE' },
-  { id: 'lost', kind: 'station', x: 716, code: '4-3', name: 'LOST AND FOUND', col: C.pink, need: 'wash', ay: 40 },
-  { id: 'iron', kind: 'prop', x: 802, label: 'PRESS' },
-  { id: 'vend', kind: 'prop', x: 866, label: 'BUY' },
-  { id: 'counter', kind: 'station', x: 956, code: 'VERA', name: 'THE COUNTER', col: C.coral, need: 'lost', ay: 40, label: 'RING THE BELL' },
-  { id: 'dryer', kind: 'prop', x: 1046, label: 'WATCH' },
+  { id: 'lift', kind: 'lift', x: 44, label: "出门" },
+  { id: 'notice', kind: 'prop', x: 104, label: "阅读" },
+  { id: 'bea', kind: 'npc', x: 172, label: "对话" },
+  { id: 'sort', kind: 'station', x: 284, code: '4-1', name: "分拣台", col: C.cyan, ay: 40 },
+  { id: 'socks', kind: 'prop', x: 372, label: "翻找" },
+  { id: 'wash', kind: 'station', x: 466, code: '4-2', name: "洗涤区", col: C.amber, need: 'sort', ay: 40 },
+  { id: 'soap', kind: 'prop', x: 560, label: "阅读" },
+  { id: 'cat', kind: 'prop', x: 630, label: "抚摸" },
+  { id: 'lost', kind: 'station', x: 716, code: '4-3', name: "失物招领", col: C.pink, need: 'wash', ay: 40 },
+  { id: 'iron', kind: 'prop', x: 802, label: "熨烫" },
+  { id: 'vend', kind: 'prop', x: 866, label: "购买" },
+  { id: 'counter', kind: 'station', x: 956, code: 'VERA', name: "柜台", col: C.coral, need: 'lost', ay: 40, label: "按铃" },
+  { id: 'dryer', kind: 'prop', x: 1046, label: "观看" },
 ];
 
 const LINES = {
   notice: [
-    "NOTICE: 'The management is not responsible for cell types lost in the wash.'",
-    "NOTICE: 'Do not overload the machines. Do not overfit them either.'",
-    "NOTICE: 'Lost a sock? So has everyone. Dropout is normal at this depth.'",
+    "告示：“洗涤过程中若遗失细胞类型，本店概不负责。”",
+    "告示：“请勿让洗衣机过载，也请勿让它们过拟合。”",
+    "告示：“丢了只袜子？大家都一样。在这个测序深度下，基因脱落（dropout）再正常不过了。”",
   ],
   socks: [
-    "ODD SOCKS: A box of socks with no partner. Somebody has written 'NOT A BATCH EFFECT' on the lid.",
-    'ODD SOCKS: You try to pair two of them anyway. They are both left feet.',
-    'ODD SOCKS: At the bottom, a single glove. Different modality.',
+    "单只袜箱：一整箱落单的袜子。有人在盒盖上写着“这不是批次效应”。",
+    "单只袜箱：你还是硬着头皮拿了两只凑对。结果两只都是左脚。",
+    "单只袜箱：箱底躺着一只孤零零的手套。不同模态。",
   ],
   soap: [
-    "SHELF: Detergents. HARMONY, 'gentle on embeddings'. SCVI, 'deep clean'. COMBAT, 'for bulk loads'.",
-    "SHELF: A bottle of BBKNN. The label says it only does the neighbours' washing.",
-    "SHELF: Fabric softener. 'Smooths away all variation.' You put it back, carefully.",
+    "货架：一排洗涤剂。Harmony，“温和护嵌入”；scVI，“深度清洁”；ComBat，“大件 bulk 专洗”。",
+    "货架：一瓶 BBKNN，标签上写着它只洗近邻的衣服。",
+    "货架：柔顺剂，“抚平一切变异”。你小心翼翼地放了回去。",
   ],
   cat: [
-    "CAT: Asleep on the warm dryer. It has two cats' worth of fur. Possibly a doublet.",
-    'CAT: You stroke it. It purrs at the same rate on Mondays and Thursdays.',
-    'CAT: It opens one eye, judges your experimental design, and goes back to sleep.',
+    "猫：在暖烘烘的烘干机上睡大觉。它身上的毛量顶两只猫，疑似双细胞。",
+    "猫：你抚摸了它。周一和周四，它打呼噜的频率一模一样。",
+    "猫：它睁开一只眼，审视了一番你的实验设计，又倒头睡了过去。",
   ],
   iron: [
-    'IRON: For over-smoothing. Somebody has left it face down on a UMAP.',
-    'IRON: Still warm. The crease runs exactly along principal component 1.',
+    "熨斗：过度平滑专用。有人把它扣在一张 UMAP 图上了。",
+    "熨斗：还带着余温。烫出的折痕分毫不差地沿着主成分 1 延伸。",
   ],
   vend: [
-    'VENDING: This is the machine the sign in the core facility sends you to. It sells detergent.',
-    'VENDING: You press B4. It thinks about it, and gives you fabric softener. No refunds.',
-    "VENDING: A note taped to the glass. 'Coffee machine: next building. Under construction.'",
+    "自动售货机：核心设施里的指示牌把你支过来的就是这台机器。结果它卖的是洗涤剂。",
+    "自动售货机：你按了 B4。它思索片刻，吐出一瓶柔顺剂。概不退换。",
+    "自动售货机：玻璃上贴着一张纸条：“咖啡机：隔壁楼。施工中。”",
   ],
   dryer: [
-    "DRYER: Somebody's lab coats, going round. You watch for a while. It is better than the seminar.",
-    'DRYER: 40 minutes left. It has said 40 minutes for an hour.',
-    'DRYER: One red sock in with the lab coats. Everything in there is going to be pink.',
+    "烘干机：不知谁的实验服在里面一圈圈翻滚。你盯了一会儿，比学术报告好看多了。",
+    "烘干机：显示还剩 40 分钟。这个“还剩 40 分钟”它已经显示整整一小时了。",
+    "烘干机：实验服里混进了一只红袜子。里头所有衣服全都要变粉红了。",
   ],
   beaIntro: [
-    'BEA: I am Bea. Samples come in here run on different days, and no two runs come out looking alike.',
-    'BEA: We take out what the day did, and leave what the cells did. Start at the sorting table.',
+    "贝娅：我是贝娅。送到这里的样本都在不同日期上机，没有哪两个批次测出来长得一模一样。",
+    "贝娅：我们要洗掉日期带来的影响，留下细胞本身的差异。先从分拣台开始吧。",
   ],
   /* Bea only points the way. What each station teaches is said at the station, once. */
   bea: [
-    ['BEA: The sorting table first. See what you have before you wash anything.'],
-    ['BEA: The machines are next along. Mind the knob.'],
-    ['BEA: A new bag came in this morning. Lost and found, along the wall.'],
-    ['BEA: Vera is at the counter with three study plans, and a bell. The bell has already been rung.'],
+    ["贝娅：先去分拣台。动手洗之前，先看清楚手里都有什么。"],
+    ["贝娅：往前就是洗涤区的机器了。调旋钮时留点神。"],
+    ["贝娅：今早刚送来一袋新样本。靠墙那边就是失物招领处。"],
+    ["贝娅：维拉正在柜台等着，带着三份研究方案，还有一个服务铃。铃她已经按响了。"],
     /* what comes next depends on the project: the pack of its cell system says */
     /* where the project's next stage is built, Bea sends the player on; where it is not, she says so */
-    [() => 'BEA: The next stage ' + G.sys.runs.next + '. ' + (G.route().indexOf('runs') < G.route().length - 1 ? 'It is up the road, and it is open.' : 'The builders have not agreed on a design yet.')],
+    [() => G.fmtText("贝娅：下一阶段{0}。{1}", [G.sys.runs.next, G.route().indexOf('runs') < G.route().length - 1 ? "顺着路往前走就到了，现在已经开放。" : "施工队还没就设计方案达成一致呢。"])],
   ],
 };
 
 /* the stage's page in the notebook: its steps, and its field notes */
-const GOALS = [['sort', '4-1 Sorting table: find what the two runs share'], ['wash', '4-2 The Wash: take the run out, and nothing else'], ['lost', '4-3 Lost and found: map a new sample, and check it'],
-  ['counter', 'Serve the customer']];
+const GOALS = [['sort', "4-1 分拣台：找出两个批次共有的细胞类型"], ['wash', "4-2 洗涤区：只去除批次效应，不伤及其他"], ['lost', "4-3 失物招领处：映射新样本并核验标签"],
+  ['counter', "接待客户"]];
 const NOTES = [
-  { id: 'w-one', open: true, html: 'Three runs of the same kind of sample: 136 cells on Monday, 132 on Thursday, and 66 a month later. Each run left its own mark on every gene. The washing line fills in as you work.' },
-  { id: 'w-jump', open: true, html: 'Press <b>L</b>, or tap MAP, to step out to the map from anywhere. If a station has no data, Tomo can run the steps before it. No stars for work you did not do.' },
+  { id: 'w-one', open: true, html: "同一类样本分三个批次测序：周一 136 个细胞，周四 132 个细胞，一个月后 66 个细胞。每个批次都在各个基因上留下了各自的印记。随着你的推进，晾衣绳上会陆续挂满成果。" },
+  { id: 'w-jump', open: true, html: "在任何地方按 <b>L</b> 或点击“地图”都能回到总览地图。如果某个站点缺少前置数据，托莫可以帮你代跑前面的步骤，但不是你亲手做的步骤不会给星。" },
 ];
 /* the first time in, Bea has something to say */
 const arrive = () => (G.state.met4 ? null : { say: LINES.beaIntro, then: () => { G.state.met4 = true; G.save(); } });
@@ -134,7 +134,7 @@ function plate(it, x, y, locked) {
 /* how a station was left: stars, or a note that the student did it. Up here they hang under the name plate. */
 function marks(it, x) {
   const room = G.state.rooms[it.id];
-  if (room.done && room.by) T('BY TOMO', x, 66, C.fog, { a: 'center' });
+  if (room.done && room.by) T("托莫代跑", x, 66, C.fog, { a: 'center' });
   else if (room.done) G.stars(x - 13, 66, room.stars);
 }
 /* draws one thing in the hall; returns false for the things hall.js draws itself (the way out) */
@@ -190,7 +190,7 @@ function draw(it, x, o) {
       return true;
     }
     case 'bea':
-      G.panel(x - 14, 52, 28, 12, { border: C.oil, fill: C.ink }); T('BEA', x, 53, C.oil, { a: 'center' });
+      G.panel(x - 14, 52, 28, 12, { border: C.oil, fill: C.ink }); T("贝娅", x, 53, C.oil, { a: 'center' });
       G.person(x, WALL - 11, BEA, { dir: 1, t });
       /* a folding table, and a stack of towels that is never finished */
       R(x - 26, 114, 52, 3, '#b9a98a'); R(x - 22, 117, 2, 15, '#6b5f4a'); R(x + 20, 117, 2, 15, '#6b5f4a');
@@ -206,7 +206,7 @@ function draw(it, x, o) {
     }
     case 'socks': {
       const sh = since('socks') < 0.8 ? Math.round(Math.sin(t * 40)) : 0;
-      R(x - 14, 114, 28, 18, '#8a6c40'); R(x - 14, 114, 28, 3, '#b08a55'); R(x - 9, 121, 18, 7, C.paper); T('ODD', x, 121, C.ink, { a: 'center' });
+      R(x - 14, 114, 28, 18, '#8a6c40'); R(x - 14, 114, 28, 3, '#b08a55'); R(x - 9, 121, 18, 7, C.paper); T("单只袜", x, 121, C.ink, { a: 'center' });
       [[-10, A], [-4, C.lilac], [2, B], [7, C.mint]].forEach((q, i) => sock(x + q[0] + (i % 2 ? sh : -sh), 106 + (i * 2) % 3, q[1]));
       return true;
     }
@@ -224,7 +224,7 @@ function draw(it, x, o) {
       for (let i = 0; i < 4; i++) { const a = t * 1.4 + i * 1.6; R(Math.round(x + Math.cos(a) * 4), Math.round(114 + Math.sin(a) * 4), 2, 2, C.paper); }
       R(x - 9, 90 - br, 16, 7, '#e0a04a'); R(x + 5, 87 - br, 6, 6, '#e0a04a'); R(x + 5, 85 - br, 2, 2, '#e0a04a'); R(x + 9, 85 - br, 2, 2, '#e0a04a'); R(x - 12, 93, 5, 2, '#e0a04a');
       R(x - 6, 91 - br, 3, 5, '#b9782f'); R(x, 91 - br, 3, 5, '#b9782f');
-      if (purr) { R(x + 7, 89 - br, 1, 1, C.ink); T('PRR', x + 14, 78, C.fog); } else R(x + 6, 90 - br, 3, 1, C.ink);
+      if (purr) { R(x + 7, 89 - br, 1, 1, C.ink); T("呼噜", x + 14, 78, C.fog); } else R(x + 6, 90 - br, 3, 1, C.ink);
       return true;
     }
     case 'iron': {

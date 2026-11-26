@@ -10,15 +10,15 @@
 'use strict';
 const { R, T, C, VW } = G;
 G.REQUESTS = [
-  { kind: 'tissue', head: 'A TISSUE', items: [['tumour', 'A TUMOUR'], ['bone marrow', 'BONE MARROW'], ['gut', 'GUT'], ['lung', 'LUNG'], ['skin', 'SKIN']] },
-  { kind: 'data', head: 'A KIND OF DATA', items: [['spatial', 'SPATIAL'], ['chromatin', 'CHROMATIN (ATAC)'], ['surface proteins', 'SURFACE PROTEINS'], ['perturbations', 'PERTURBATIONS']] },
+  { kind: 'tissue', head: "组织类型", items: [['tumour', "肿瘤"], ["bone marrow", "骨髓"], ['gut', "肠道"], ['lung', "肺"], ['skin', "皮肤"]] },
+  { kind: 'data', head: "数据类型", items: [['spatial', "空间转录组"], ['chromatin', "染色质可及性 (ATAC)"], ["surface proteins", "表面蛋白"], ['perturbations', "基因扰动"]] },
 ];
 const PX = 8, PY = 16, PW = 304, PH = 160, COLX = [16, 164], ROWW = 140, ROWH = 12, ROW0 = 58, PITCH = 14, BY = 152;
-const BTN = [{ x: 16, w: 176, label: 'SOMETHING ELSE: OPEN GITHUB' }, { x: 200, w: 104, label: 'DONE' }];
+const BTN = [{ x: 16, w: 176, label: "其他想法：打开 GitHub" }, { x: 200, w: 104, label: "完成" }];
 const asked = () => (G.profile.asked || (G.profile.asked = {}));
 const github = () => {
-  try { window.open(G.REPO + '/issues/new?title=' + encodeURIComponent('Request: a cell system or a scenario'), '_blank', 'noopener'); } catch (e) {}
-  G.toast('IF NOTHING OPENED, THE LINK IS IN THE NOTEBOOK.', 4);
+  try { window.open(G.REPO + '/issues/new?title=' + encodeURIComponent("需求提议：新细胞系统或分析场景"), '_blank', 'noopener'); } catch (e) {}
+  G.toast("若未弹出页面，链接就在实验记录本里。", 4);
 };
 
 /* a sheet to put in front of the player: { update(), draw() }, and close() is called when it is put away */
@@ -29,7 +29,7 @@ function sheet(from, close) {
   let col = 0, row = 0, foot = -1, fresh = 0, down = null, flash = null;
   const rect = (c, r) => [COLX[c], ROW0 + r * PITCH, ROWW, ROWH];
   function done() {
-    if (fresh) G.toast(fresh === 1 ? 'ONE REQUEST COUNTED. THANK YOU.' : fresh + ' REQUESTS COUNTED. THANK YOU.', 4);
+    if (fresh) G.toast(fresh === 1 ? "已记录 1 条需求，感谢反馈。" : G.fmtText("已记录 {0} 条需求，感谢反馈。", [fresh]), 4);
     close();
   }
   function tick(c, r) {
@@ -58,7 +58,7 @@ function sheet(from, close) {
   }
   return {
     /* for the tests: where everything is, and what is ticked */
-    dbg: { rows: () => cols.map((c, ci) => c.items.map((it, ri) => ({ id: it[0], kind: c.kind, at: [COLX[ci] + ROWW / 2, ROW0 + ri * PITCH + ROWH / 2], ticked: !!asked()[it[0]] }))), buttons: () => BTN.map(b => [b.x + b.w / 2, BY + 7]), marker: () => (foot >= 0 ? 'button ' + foot : cols[col].items[row][0]) },
+    dbg: { rows: () => cols.map((c, ci) => c.items.map((it, ri) => ({ id: it[0], kind: c.kind, at: [COLX[ci] + ROWW / 2, ROW0 + ri * PITCH + ROWH / 2], ticked: !!asked()[it[0]] }))), buttons: () => BTN.map(b => [b.x + b.w / 2, BY + 7]), marker: () => (foot >= 0 ? G.fmtText("button {0}", [foot]) : cols[col].items[row][0]) },
     update() {
       if (G.hit('b')) { done(); return; }
       if (G.hit('up')) move(0, -1); else if (G.hit('down')) move(0, 1); else if (G.hit('left')) move(-1, 0); else if (G.hit('right')) move(1, 0);
@@ -67,8 +67,8 @@ function sheet(from, close) {
     draw() {
       R(0, 13, VW, 167, 'rgba(8,12,26,.72)');
       G.panel(PX, PY, PW, PH, { border: C.amber, fill: C.ink });
-      T('WHAT SHOULD COME NEXT?', PX + 8, PY + 5, C.amber, { f: 'smb' });
-      T('TICK AS MANY AS YOU LIKE.', PX + 8, PY + 16, C.fog);
+      T("接下来最想看到什么？", PX + 8, PY + 5, C.amber, { f: 'smb' });
+      T("想勾几个就勾几个。", PX + 8, PY + 16, C.fog);
       cols.forEach((c, ci) => {
         T(c.head, COLX[ci] + 1, ROW0 - 12, C.mist);
         c.items.forEach((it, ri) => {
@@ -82,7 +82,7 @@ function sheet(from, close) {
           if (flash && flash.c === ci && flash.r === ri && G.t - flash.t < 0.35) R(x + 1, y + 1, w - 2, h - 2, 'rgba(123,224,161,.25)');
         });
       });
-      T('A TICK IS COUNTED ONCE. NO NAME GOES WITH IT.', PX + 8, BY - 13, C.steel);
+      T("每个选项仅计数一次，不记录姓名。", PX + 8, BY - 13, C.steel);
       BTN.forEach((b, k) => { if (G.button('rq-b' + k, b.x, BY, b.w, 15, b.label, { focus: foot === k, primary: k === 1 })) press(k); });
     },
   };

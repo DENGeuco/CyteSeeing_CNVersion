@@ -6,8 +6,7 @@
 const $ = id => document.getElementById(id);
 const book = G.book = { cfg: null, onParam: null, lang: {}, states: {} };
 
-const SRC = 'Built on the <a href="https://www.sc-best-practices.org/" target="_blank" rel="noopener">Single-cell best practices</a> book ' +
-  'and the papers behind each method.';
+const SRC = "基于<a href=\"https://www.sc-best-practices.org/\" target=\"_blank\" rel=\"noopener\">《单细胞最佳实践》（Single-cell best practices）</a>一书及各方法背后的原始论文构建。";
 
 function fmtParam(k, v) {
   if (v === undefined || v === null) return '';
@@ -21,7 +20,7 @@ book.show = function (cfg) {
   /* a page with an aim belongs to a game: the screen shows the same goals as a job card and as lights */
   G.job = cfg.aim ? { title: cfg.room, aim: cfg.aim, goals: cfg.goals } : null;
   document.querySelector('.book').classList.toggle('code-first', !!cfg.codeFirst);
-  $('nb-floor').textContent = cfg.floor || 'Lab notebook';
+  $('nb-floor').textContent = cfg.floor || "实验记录本";
   $('nb-room').textContent = cfg.room;
   $('nb-goals').innerHTML = cfg.goals.map(g => '<li data-g="' + g.id + '">' + g.text + '</li>').join('');
   renderNotes();
@@ -29,18 +28,17 @@ book.show = function (cfg) {
   $('nb-src').innerHTML = SRC;
   /* the game is open source: every notebook page points at the file behind the room it describes */
   const link = (href, text) => '<a href="' + href + '" target="_blank" rel="noopener">' + text + '</a>';
-  $('nb-edit').innerHTML = 'Open source. ' + link(G.REPO, 'Fork it on GitHub') +
-    (cfg.file ? ', or ' + link(G.REPO + '/edit/main/' + cfg.file, cfg.fileText || 'edit this room') + (cfg.fileTail || ' if you spot a mistake or have a better joke.')
-      : ' to change it, extend it or build the next stage.');
+  $('nb-edit').innerHTML = G.fmtText("本项目开源。{0}{1}", [link(G.REPO, "在 GitHub 上 Fork"), cfg.file ? G.fmtText("，或{0}{1}", [link(G.REPO + '/edit/main/' + cfg.file, cfg.fileText || "编辑此房间"), cfg.fileTail || "（如果你发现了错误，或有更好的段子）。"])
+      : "，即可修改、扩展，或搭建下一阶段。"]);
   const meth = cfg.methods ? book.methods() : '';
   $('nb-meth-box').hidden = !meth;
   $('nb-meth').textContent = meth;
 
   const t = cfg.term;
-  $('term-title').textContent = t ? (t.title || 'Same step, in code') : 'No code in this room';
+  $('term-title').textContent = t ? (t.title || "用代码完成同一步") : "此房间暂无代码";
   if (!t) {
     $('term-langs').innerHTML = '';
-    $('term-body').innerHTML = '<p class="term-intro">' + (cfg.termNote || 'Terminals light up inside the rooms. Each one shows the step you are playing in the syntax of real tools.') + '</p>';
+    $('term-body').innerHTML = '<p class="term-intro">' + (cfg.termNote || "进入各个房间后，终端就会亮起，用真实生信工具的语法展示你当前正在体验的分析步骤。") + '</p>';
     return;
   }
   const pick = book.lang[cfg.room] || t.tabs[0].id;
@@ -78,95 +76,86 @@ book.goal = function (id, state) {
    is '' until there is something to say. s is the save, and w the cell system's words: on the
    title screen the cell system has not arrived yet, and a line that needs its words waits for it. */
 const LOG = {
-  droplets: s => (s.load ? 'Loaded <b>' + s.load.lanes + (s.load.lanes > 1 ? ' lanes' : ' lane') + ' × ' + G.fmt(s.load.R) + '</b> cells: <b>' +
-    G.fmt(s.load.singlets) + '</b> singlets and <b>' + G.fmt(s.load.doublets) + '</b> doublets (' + (s.load.rate * 100).toFixed(1) + '%).' : ''),
-  cliff: s => (s.calls ? 'Called <b>' + G.fmt(s.calls.called) + '</b> cells in lane 1. Kept ' + Math.round(s.calls.recall * 100) + '% of the real cells, with ' +
-    (s.calls.empties * 100).toFixed(1) + '% empty droplets, and <b>' + G.fmt(s.calls.doublets) + '</b> hidden doublets.' : ''),
-  qc: s => (s.qc ? 'Filtered to <b>' + G.fmt(s.qc.kept) + '</b> cells. <b>' + G.fmt(s.qc.junkIn) + '</b> damaged cells got through' +
-    (s.qc.lost ? ', and you lost most of the <b>' + s.qc.lost + '</b>.' : '.') : ''),
-  soup: s => (s.soup ? 'Removed a soup share of <b>' + s.soup.rho + '%</b>. The real share was ' + s.soup.truth + '%.' : ''),
-  doublet: s => (s.dbl ? 'Removed <b>' + G.fmt(s.dbl.removed) + '</b> flagged cells. <b>' + G.fmt(s.dbl.missed) + '</b> doublets are still in the data.' : ''),
+  droplets: s => (s.load ? G.fmtText("已上样 <b>{0}{1} × {2}</b> 个细胞：<b>{3}</b> 个单细胞，<b>{4}</b> 个双细胞（{5}%）。", [s.load.lanes, s.load.lanes > 1 ? " 条通道" : " 条通道", G.fmt(s.load.R), G.fmt(s.load.singlets), G.fmt(s.load.doublets), (s.load.rate * 100).toFixed(1)]) : ''),
+  cliff: s => (s.calls ? G.fmtText("在第 1 通道识别出 <b>{0}</b> 个细胞：保留了 {1}% 的真实细胞，混入 {2}% 的空液滴，以及 <b>{3}</b> 个隐藏的双细胞。", [G.fmt(s.calls.called), Math.round(s.calls.recall * 100), (s.calls.empties * 100).toFixed(1), G.fmt(s.calls.doublets)]) : ''),
+  qc: s => (s.qc ? G.fmtText("过滤后保留 <b>{0}</b> 个细胞，其中 <b>{1}</b> 个受损细胞通过了筛选{2}", [G.fmt(s.qc.kept), G.fmt(s.qc.junkIn), s.qc.lost ? G.fmtText("，而且你丢失了大部分<b>{0}</b>。", [s.qc.lost]) : '.']) : ''),
+  soup: s => (s.soup ? G.fmtText("按 <b>{0}%</b> 的比例去除了背景“汤”，真实比例为 {1}%。", [s.soup.rho, s.soup.truth]) : ''),
+  doublet: s => (s.dbl ? G.fmtText("移除了 <b>{0}</b> 个被标记的细胞，数据中仍残留 <b>{1}</b> 个双细胞。", [G.fmt(s.dbl.removed), G.fmt(s.dbl.missed)]) : ''),
   /* the room that closes a stage makes nothing to carry: its line says how it went. Its stars count what was answered. */
-  review: s => (s.rooms.review.done && s.rooms.review.stars ? 'Answered <b>' + (s.rooms.review.stars + 2) + '</b> of Reviewer 2\'s five questions.' : ''),
-  norm: s => (s.rooms.norm.done && !s.rooms.norm.by ? 'Normalised the counts: divided by depth, then log(1 + x).' : ''),
-  hvg: s => { const cl = s.cloud || {}; return s.rooms.hvg.done && cl.n ? 'Picked <b>' + cl.n + '</b> of 207 genes by ' + (cl.method === 'raw' ? 'plain variance' : 'variance above the trend') +
-    (cl.block ? ', skipping MT- and RP genes.' : '. MT- and RP genes are in the list.') : ''; },
-  pca: s => (s.rooms.pca.done && (s.cloud || {}).dims ? 'Kept <b>' + s.cloud.dims + '</b> principal components.' : ''),
-  knn: s => (s.rooms.knn.done && (s.cloud || {}).k ? 'Linked every cell to its <b>' + s.cloud.k + '</b> nearest neighbours.' : ''),
-  umap: s => (s.rooms.umap.done && (s.cloud || {}).seed ? 'Drew the map with seed <b>' + s.cloud.seed + '</b>. A map, not a result.' : ''),
-  club: s => (s.rooms.club.done && s.rooms.club.stars ? 'Judged <b>' + (s.rooms.club.stars + 4) + '</b> of Tomo\'s seven claims about the map correctly.' : ''),
-  cut: s => { const bu = s.bureau || {}; return s.rooms.cut.done && bu.res ? 'Clustered at resolution <b>' + bu.res + '</b>, then ' + (bu.fix === 'merge' ? 'merged two clusters that no gene told apart' : 'zoomed into one cluster to split it') + ': <b>8</b> clusters.' : ''; },
-  lineup: s => (s.rooms.lineup.done && (s.bureau || {}).pins ? 'Pinned a marker gene on <b>' + s.bureau.pins.filter(g => g).length + '</b> clusters, and took a cluster of <b>doublets</b> off the board.' : ''),
-  name: s => (s.rooms.name.done && (s.bureau || {}).names ? 'Named the clusters from their markers.' : ''),
-  oracle: (s, w) => (s.rooms.oracle.done && (s.bureau || {}).ref && w.ref ? 'Took a second opinion from ' + w.ref + ': took one of its names, kept one of yours.' : ''),
-  chief: s => (s.rooms.chief.done && s.rooms.chief.stars ? 'Settled <b>' + (s.rooms.chief.stars + 2) + '</b> of the Chief\'s five objections.' : ''),
-  sort: (s, w) => (s.rooms.sort.done && !s.rooms.sort.by && w.loner ? 'Paired <b>5</b> cell types across two runs. ' + w.loner.charAt(0).toUpperCase() + w.loner.slice(1) + ' were in one run only.' : ''),
-  wash: (s, w) => (s.rooms.wash.done && (s.laundry || {}).theta && w.loner ? 'Corrected the run with Harmony at theta <b>' + s.laundry.theta + '</b>, and checked that the ' + w.loner + ' kept their island.' : ''),
-  lost: (s, w) => (s.rooms.lost.done && !s.rooms.lost.by && w.unseen ? 'Mapped a third run onto the corrected map, and flagged <b>' + w.unseen + '</b> that had been labelled ' + w.called + '.' : ''),
-  counter: s => (s.rooms.counter.done && !s.rooms.counter.by ? 'Fixed three study designs before anything was sequenced.' : ''),
-  scales: s => (s.rooms.scales.done && (s.weigh || {}).stamps ? 'Weighed three claims about responders on donors instead of cells. <b>' + s.weigh.stamps.filter(h => h).length + '</b> held.' : ''),
-  formula: s => (s.rooms.formula.done && (s.weigh || {}).formula ? 'Compared every patient with their own baseline, and found what changed in responders only: <b>~ ' + s.weigh.formula + '</b>.' : ''),
-  stairs: s => { const we = s.weigh || {}; return s.rooms.stairs.done && we.found ? 'Called <b>' + we.found + '</b> of 200 genes ' + (we.rule === 'bh' ? 'at a false discovery rate of' : 'with a threshold of') + ' <b>' + Math.round(we.rate * 100) + '%</b>.' : ''; },
-  census: (s, w) => { const we = s.weigh || {}; return s.rooms.census.done && we.ref !== undefined && w.types ? 'Entered in the ledger that <b>' + w.grew + '</b> grew in number in responders, against ' + w.types[we.ref] + '.' : ''; },
-  readout: s => (s.rooms.readout.done && (s.weigh || {}).sentence ? 'Sent the clinic one sentence: <b>' + s.weigh.sentence + '</b>' : ''),
-  turntable: s => { const ya = s.yard || {}; return s.rooms.turntable.done && ya.root && ya.sent ? 'Sent <b>' + ya.sent + '</b> ' + (ya.sent === 1 ? 'engine' : 'engines') + ' over the band of cells, and set the root of the line among the <b>' + ya.root + '</b>.' : ''; },
-  track: (s, w) => { const ya = s.yard || {}; return s.rooms.track.done && ya.pieces ? 'Laid <b>' + ya.pieces + '</b> pieces of track where the cells link, with <b>' + ya.wagons + '</b> test wagons' + (w.apart ? ', and left the ' + w.apart + ' off the line.' : '.') : ''; },
-  timetable: s => { const ya = s.yard || {}; return s.rooms.timetable.done && ya.genes ? 'Smoothed five genes along pseudotime at a span of <b>' + ya.span + '</b>, and read the order they come on in: <b>' + ya.genes.join(', ') + '</b>.' : ''; },
-  clock: s => { const ya = s.yard || {}; return s.rooms.clock.done && ya.oldest ? 'Checked the direction against real time: the <b>' + ya.oldest.toLowerCase() + '</b> sample has <b>' + ya.far + '%</b> of its cells past half-way, more than either younger one.' : ''; },
-  board: s => (s.rooms.board.done && (s.yard || {}).lines ? 'Hung the departure board for Vera: <b>' + s.yard.lines.length + '</b> lines, with an order on it and no times.' : ''),
+  review: s => (s.rooms.review.done && s.rooms.review.stars ? G.fmtText("回答了审稿人 2 五个问题中的 <b>{0}{1}</b> 个。", [s.rooms.review.stars + 2, '']) : ''),
+  norm: s => (s.rooms.norm.done && !s.rooms.norm.by ? "对表达计数做了归一化：先除以测序深度，再取 log(1 + x)。" : ''),
+  hvg: s => { const cl = s.cloud || {}; return s.rooms.hvg.done && cl.n ? G.fmtText("按{1}从 207 个基因中选出了 <b>{0}</b> 个基因{2}", [cl.n, cl.method === 'raw' ? "原始方差" : "高于趋势的方差", cl.block ? "，并排除了 MT- 与 RP 基因。" : "。MT- 与 RP 基因仍在列表中。"]) : ''; },
+  pca: s => (s.rooms.pca.done && (s.cloud || {}).dims ? G.fmtText("保留了 <b>{0}</b> 个主成分。", [s.cloud.dims]) : ''),
+  knn: s => (s.rooms.knn.done && (s.cloud || {}).k ? G.fmtText("将每个细胞与其 <b>{0}</b> 个最近邻相连。", [s.cloud.k]) : ''),
+  umap: s => (s.rooms.umap.done && (s.cloud || {}).seed ? G.fmtText("以随机种子 <b>{0}</b> 绘制了图谱。这只是地图，不是结果。", [s.cloud.seed]) : ''),
+  club: s => (s.rooms.club.done && s.rooms.club.stars ? G.fmtText("正确判断了托莫关于这张图谱的七条论断中的 <b>{0}{1}</b> 条。", [s.rooms.club.stars + 4, '']) : ''),
+  cut: s => { const bu = s.bureau || {}; return s.rooms.cut.done && bu.res ? G.fmtText("以 <b>{0}</b> 的分辨率完成聚类，随后{1}，最终得到 <b>8</b> 个细胞簇。", [bu.res, bu.fix === 'merge' ? "合并了两个没有任何基因能区分开的细胞簇" : "放大其中一个细胞簇并将其拆分"]) : ''; },
+  lineup: s => (s.rooms.lineup.done && (s.bureau || {}).pins ? G.fmtText("为 <b>{0}</b> 个细胞簇钉上了标记基因，并把一个<b>双细胞</b>簇撤下了白板。", [s.bureau.pins.filter(g => g).length]) : ''),
+  name: s => (s.rooms.name.done && (s.bureau || {}).names ? "根据标记基因为各个细胞簇完成了命名。" : ''),
+  oracle: (s, w) => (s.rooms.oracle.done && (s.bureau || {}).ref && w.ref ? G.fmtText("向 {0} 征询了第二意见：采纳了它的一个命名，同时坚持了你的一个命名。", [w.ref]) : ''),
+  chief: s => (s.rooms.chief.done && s.rooms.chief.stars ? G.fmtText("解决了局长五项质疑中的 <b>{0}{1}</b> 项。", [s.rooms.chief.stars + 2, '']) : ''),
+  sort: (s, w) => (s.rooms.sort.done && !s.rooms.sort.by && w.loner ? G.fmtText("在两个测序批次间配对了 <b>5</b> 种细胞类型。{0}{1}仅出现在其中一个批次中。", [w.loner.charAt(0).toUpperCase(), w.loner.slice(1)]) : ''),
+  wash: (s, w) => (s.rooms.wash.done && (s.laundry || {}).theta && w.loner ? G.fmtText("用 Harmony（theta = <b>{0}</b>）校正了测序批次，并确认{1}依然保有独立的细胞岛。", [s.laundry.theta, w.loner]) : ''),
+  lost: (s, w) => (s.rooms.lost.done && !s.rooms.lost.by && w.unseen ? G.fmtText("将第三个测序批次映射到校正后的图谱上，并标记出此前被标为“{1}”的<b>{0}</b>。", [w.unseen, w.called]) : ''),
+  counter: s => (s.rooms.counter.done && !s.rooms.counter.by ? "在任何样本测序前修正了三项实验设计。" : ''),
+  scales: s => (s.rooms.scales.done && (s.weigh || {}).stamps ? G.fmtText("以供体而非细胞为单位，权衡检验了三条关于应答者的论断，最终有 <b>{0}</b> 条成立。", [s.weigh.stamps.filter(h => h).length]) : ''),
+  formula: s => (s.rooms.formula.done && (s.weigh || {}).formula ? G.fmtText("将每位患者与其自身基线配对比较，找出仅在应答者中发生的变化：<b>~ {0}</b>。", [s.weigh.formula]) : ''),
+  stairs: s => { const we = s.weigh || {}; return s.rooms.stairs.done && we.found ? G.fmtText("在{1} <b>{2}%</b> 的条件下，从 200 个基因中检出了 <b>{0}</b> 个显著基因。", [we.found, we.rule === 'bh' ? "错误发现率（FDR）为" : "阈值为", Math.round(we.rate * 100)]) : ''; },
+  census: (s, w) => { const we = s.weigh || {}; return s.rooms.census.done && we.ref !== undefined && w.types ? G.fmtText("已在台账中记下：以{1}为参照，应答者中的<b>{0}</b>数量有所增加。", [w.grew, w.types[we.ref]]) : ''; },
+  readout: s => (s.rooms.readout.done && (s.weigh || {}).sentence ? G.fmtText("向临床发送了一句话结论：<b>{0}</b>", [s.weigh.sentence]) : ''),
+  turntable: s => { const ya = s.yard || {}; return s.rooms.turntable.done && ya.root && ya.sent ? G.fmtText("沿细胞带派出了 <b>{0}</b> {1}，并将线路起点设在<b>{2}</b>之中。", [ya.sent, ya.sent === 1 ? "辆机车" : "辆机车", ya.root]) : ''; },
+  track: (s, w) => { const ya = s.yard || {}; return s.rooms.track.done && ya.pieces ? G.fmtText("在细胞相连之处铺设了 <b>{0}</b> 段轨道，并配有 <b>{1}</b> 辆测试车厢{2}", [ya.pieces, ya.wagons, w.apart ? G.fmtText("，同时将{0}留在了线路之外。", [w.apart]) : '.']) : ''; },
+  timetable: s => { const ya = s.yard || {}; return s.rooms.timetable.done && ya.genes ? G.fmtText("以 <b>{0}</b> 的窗口宽度沿拟时序平滑了五个基因，读出它们依次开启的顺序：<b>{1}</b>。", [ya.span, ya.genes.join(', ')]) : ''; },
+  clock: s => { const ya = s.yard || {}; return s.rooms.clock.done && ya.oldest ? G.fmtText("对照真实发育时间校验了轨迹方向：<b>{0}</b> 样本中有 <b>{1}%</b> 的细胞已越过中点，高于另外两个更早期的样本。", [ya.oldest.toLowerCase(), ya.far]) : ''; },
+  board: s => (s.rooms.board.done && (s.yard || {}).lines ? G.fmtText("为维拉挂上了发车牌：共 <b>{0}</b> 行，上面列出了先后顺序，没有标时长。", [s.yard.lines.length]) : ''),
   /* the end of the project: its stars count the slips over the questions from the floor */
-  close: s => (s.rooms.close.done && s.rooms.close.stars ? 'Took the project through its review, ' + ['', 'with <b>more than one slip</b>', 'with <b>one slip</b>', '<b>without a slip</b>'][s.rooms.close.stars] + '.' : ''),
+  close: s => (s.rooms.close.done && s.rooms.close.stars ? G.fmtText("带项目通过了最终评审，{0}。", [['', "出现了<b>不止一次失误</b>", "出现了<b>一次失误</b>", "全程<b>零失误</b>"][s.rooms.close.stars]]) : ''),
 };
 /* the line of one room: the log is made of these, and the long gallery hangs each under its frame */
 book.line = function (room) { const f = LOG[room], s = G.state; return f && s.rooms[room] ? f(s, (G.sys && G.sys.book) || {}) : ''; };
 book.log = function () {
   const s = G.state, rows = Object.keys(LOG).map(book.line).filter(r => r);
   const lent = Object.keys(s.rooms).filter(k => s.rooms[k].by).length;
-  if (lent) rows.push('Tomo ran <b>' + lent + '</b> ' + (lent === 1 ? 'step' : 'steps') + ' for you, with default settings.');
-  if (!rows.length) rows.push('Nothing yet. What you do in each room follows you to the next one.');
+  if (lent) rows.push(G.fmtText("托莫已用默认设置替你代跑了 <b>{0}</b> {1}。", [lent, lent === 1 ? 'step' : 'steps']));
+  if (!rows.length) rows.push("目前还没有记录。你在每个房间里所做的选择，都会一路延续到下一个房间。");
   $('nb-log').innerHTML = rows.map(r => '<li>' + r + '</li>').join('');
 };
 
 /* a methods section, written from what the player actually did in each room */
 book.methods = function () {
   const s = G.state, m = [];
-  if (s.load) m.push('Cells were loaded at ' + G.fmt(s.load.R) + ' per lane across ' + s.load.lanes + (s.load.lanes > 1 ? ' lanes' : ' lane') +
-    ' of a droplet chip, for an expected doublet rate of ' + (s.load.rate * 100).toFixed(1) + '%.');
-  if (s.calls) m.push('Cell-containing droplets were called with EmptyDrops' + (s.calls.lower ? ' (lower = ' + s.calls.lower + ', FDR ' + s.calls.fdr + ')' : '') +
-    ', giving ' + G.fmt(s.calls.called) + ' cells in the first lane.');
-  if (s.qc && s.qc.minG) m.push('Cells with fewer than ' + G.fmt(s.qc.minG) + ' detected genes or more than ' + s.qc.maxM + '% mitochondrial counts were removed' +
-    (s.qc.nmad ? ' (' + s.qc.nmad + ' median absolute deviations from the median)' : '') + ', leaving ' + G.fmt(s.qc.kept) + '.');
-  if (s.soup) m.push('Ambient RNA was removed with a contamination fraction of ' + (s.soup.rho / 100).toFixed(2) + '.');
-  if (s.dbl && s.dbl.thr) m.push('Doublets were called from simulated doublets at a score cut-off of ' + s.dbl.thr + ', and ' + G.fmt(s.dbl.removed) + ' cells were removed.');
+  if (s.load) m.push(G.fmtText("在液滴芯片的 {1}{2}中，每条通道上样 {0} 个细胞，预期双细胞率为 {3}%。", [G.fmt(s.load.R), s.load.lanes, s.load.lanes > 1 ? ' lanes' : ' lane', (s.load.rate * 100).toFixed(1)]));
+  if (s.calls) m.push(G.fmtText("用 EmptyDrops 识别出含细胞的液滴{0}，在第 1 通道共获得 {1} 个细胞。", [s.calls.lower ? G.fmtText("（lower = {0}, FDR {1}）", [s.calls.lower, s.calls.fdr]) : '', G.fmt(s.calls.called)]));
+  if (s.qc && s.qc.minG) m.push(G.fmtText("移除了检出基因数少于 {0} 个或线粒体基因占比超过 {1}% 的细胞{2}，最终保留 {3} 个细胞。", [G.fmt(s.qc.minG), s.qc.maxM, s.qc.nmad ? G.fmtText("，阈值取偏离中位数 {0} 倍中位数绝对偏差（MAD）", [s.qc.nmad]) : '', G.fmt(s.qc.kept)]));
+  if (s.soup) m.push(G.fmtText("按 {0} 的污染比例去除了环境游离 RNA。", [(s.soup.rho / 100).toFixed(2)]));
+  if (s.dbl && s.dbl.thr) m.push(G.fmtText("基于人工模拟双细胞，以 {0} 为评分阈值识别双细胞，共移除了 {1} 个细胞。", [s.dbl.thr, G.fmt(s.dbl.removed)]));
   const cl = s.cloud || {};
-  if (s.rooms.norm.done) m.push('Counts were normalised to the median library size and log-transformed (log1p).');
-  if (s.rooms.hvg.done && cl.n) m.push('The ' + cl.n + ' most variable of 207 genes were selected' + (cl.method === 'raw' ? ' by variance' : ' by variance above the mean-variance trend') +
-    (cl.block ? ', excluding mitochondrial and ribosomal genes.' : '.'));
-  if (s.rooms.pca.done && cl.dims) m.push('Genes were scaled to unit variance and the first ' + cl.dims + ' principal components were kept.');
-  if (s.rooms.knn.done && cl.k) m.push('A neighbour graph was built on these components with k = ' + cl.k + '.');
-  if (s.rooms.umap.done && cl.seed) m.push('The graph was laid out in two dimensions (random seed ' + cl.seed + ') for display only.');
+  if (s.rooms.norm.done) m.push("表达计数经文库大小中位数归一化后，进行对数变换（log1p）。");
+  if (s.rooms.hvg.done && cl.n) m.push(G.fmtText("从 207 个基因中{1}筛选出变异最大的 {0} 个高变基因{2}", [cl.n, cl.method === 'raw' ? "按原始方差" : "按高于均值-方差趋势的方差", cl.block ? "，并排除了线粒体基因和核糖体基因。" : '.']));
+  if (s.rooms.pca.done && cl.dims) m.push(G.fmtText("各基因表达量缩放至单位方差后，保留前 {0} 个主成分。", [cl.dims]));
+  if (s.rooms.knn.done && cl.k) m.push(G.fmtText("基于上述主成分构建近邻图（k = {0}）。", [cl.k]));
+  if (s.rooms.umap.done && cl.seed) m.push(G.fmtText("将近邻图投影至二维平面（随机种子 {0}），仅用于可视化展示。", [cl.seed]));
   const bu = s.bureau || {}, w = (G.sys && G.sys.book) || {};
-  if (s.rooms.cut.done && bu.res) m.push('Cells were clustered on the neighbour graph by modularity optimisation (Louvain; resolution ' + bu.res + '), and ' +
-    (bu.fix === 'merge' ? 'two clusters without distinguishing genes were merged' : 'one cluster was sub-clustered') + ', giving 8 clusters.');
-  if (s.rooms.lineup.done) m.push('Marker genes were required to be detected in at least 60% of the cells of a cluster and in at most 20% of all other cells. One cluster had no such gene, co-expressed ' + w.doublet + ' and carried more RNA per cell; it was removed as doublets.');
-  if (s.rooms.name.done) m.push('The remaining clusters were annotated manually from marker genes, to the most specific level the markers supported.');
-  if (s.rooms.oracle.done) m.push('Annotations were compared with labels transferred from ' + w.refMethods + ', and disagreements were resolved from marker genes.');
+  if (s.rooms.cut.done && bu.res) m.push(G.fmtText("采用模块度优化算法（Louvain；分辨率 {0}）在近邻图上对细胞聚类，随后{1}，最终得到 8 个细胞簇。", [bu.res, bu.fix === 'merge' ? "合并了两个缺乏特异性差异基因的细胞簇" : "对其中一个细胞簇进行了子聚类"]));
+  if (s.rooms.lineup.done) m.push(G.fmtText("标记基因需满足在目标细胞簇中至少 60% 的细胞内检出，且在其余所有细胞中的检出比例不超过 20%。其中一个细胞簇不存在此类基因，同时共表达 {0}，且单细胞 RNA 总量偏高，因此作为双细胞予以移除。", [w.doublet]));
+  if (s.rooms.name.done) m.push("其余细胞簇依据标记基因进行人工注释，精细程度以标记基因所能支持的最具体层级为准。");
+  if (s.rooms.oracle.done) m.push(G.fmtText("将人工注释结果与从 {0} 迁移而来的标签进行比对，存在分歧之处均依据标记基因裁定。", [w.refMethods]));
   const la = s.laundry || {};
-  if (s.rooms.wash.done && la.theta) m.push('Two sequencing runs were analysed together. Variable genes were selected within each run, and the principal components were corrected for run with Harmony (theta = ' + la.theta + '); counts were left unchanged. The correction was checked by run mixing among nearest neighbours and by the marker genes of a population present in one run only.');
-  if (s.rooms.lost.done) m.push('A third run was mapped onto the corrected reference and labels were transferred from the 5 nearest reference cells. Transferred labels were checked against marker genes; one group of cells lacked the marker of its label and was annotated separately as ' + w.unseen + '.');
+  if (s.rooms.wash.done && la.theta) m.push(G.fmtText("将两个测序批次合并分析。在各批次内部分别筛选高变基因后，使用 Harmony（theta = {0}）对主成分进行批次校正；原始表达计数保持不变。校正效果通过检验最近邻中的批次混合程度，以及仅在单一批次中出现的细胞群的标记基因加以评估。", [la.theta]));
+  if (s.rooms.lost.done) m.push(G.fmtText("将第三个测序批次映射至校正后的参考图谱，并从最近的 5 个参考细胞中迁移标签。随后结合标记基因核查迁移标签；其中一群细胞缺乏其对应标签的标记基因，故单独注释为{0}。", [w.unseen]));
   const we = s.weigh || {};
-  if (s.rooms.scales.done) m.push('To compare conditions, counts were summed per donor, visit and cell type (pseudobulk), and donors, not cells, were treated as replicates.');
-  if (s.rooms.formula.done) m.push('Effects of treatment were tested within patients (~ donor + visit), and effects specific to responders as the interaction of visit and response.');
-  if (s.rooms.stairs.done && we.rule) m.push(we.rule === 'bh' ? 'P-values were adjusted for the number of genes tested by the Benjamini-Hochberg procedure, and genes were called at a false discovery rate of ' + Math.round(we.rate * 100) + '%.'
-    : we.rule === 'bonf' ? 'P-values were adjusted for the number of genes tested by the Bonferroni method (threshold ' + we.rate + ').' : 'Genes were called at an unadjusted p-value of ' + we.rate + '.');
-  if (s.rooms.census.done && we.ref !== undefined && w.types) m.push('Changes in cell-type composition were assessed with all cell types considered together, and are reported relative to ' + w.types[we.ref] + ' as the reference.');
-  if (s.rooms.readout.done) m.push('The findings are associations in twelve patients. Whether they predict response was not tested in new patients.');
+  if (s.rooms.scales.done) m.push("为比较不同实验条件，按供体、访视时间点与细胞类型分别汇总表达计数（伪 bulk），并以供体而非单个细胞作为生物学重复。");
+  if (s.rooms.formula.done) m.push("在患者个体内检验治疗效应（~ donor + visit），并通过访视与应答状态的交互项检验应答者特异性效应。");
+  if (s.rooms.stairs.done && we.rule) m.push(we.rule === 'bh' ? G.fmtText("采用 Benjamini-Hochberg 方法按检验基因数对 P 值进行多重检验校正，并以 {0}% 的错误发现率（FDR）筛选显著基因。", [Math.round(we.rate * 100)])
+    : we.rule === 'bonf' ? G.fmtText("采用 Bonferroni 方法按检验基因数对 P 值进行多重检验校正（显著性阈值 {0}）。", [we.rate]) : G.fmtText("以未校正的 p 值阈值 {0} 筛选显著基因。", [we.rate]));
+  if (s.rooms.census.done && we.ref !== undefined && w.types) m.push(G.fmtText("综合考量所有细胞类型以评估细胞组成变化，结果均以{0}作为参照进行报告。", [w.types[we.ref]]));
+  if (s.rooms.readout.done) m.push("上述发现仅为这 12 名患者中的相关性结果，能否预测治疗应答尚未在新患者中进行检验。");
   const ya = s.yard || {};
-  if (s.rooms.turntable.done) m.push('Cells of one lineage were ordered by pseudotime, the distance through the neighbour graph from a root' + (ya.root ? ' placed among the ' + ya.root + ' on the basis of marker genes.' : '.'));
-  if (s.rooms.track.done) m.push('Which cell types the lineage joins was assessed from the number of neighbour-graph links between them, relative to the number expected for links made at random (as in PAGA)' + (w.apart ? '; ' + w.apart + ' were not connected to it and were left out.' : '.'));
-  if (s.rooms.timetable.done && ya.span) m.push('Expression was smoothed along pseudotime with a Gaussian kernel (width ' + ya.span + ' of the range) to find the order in which marker genes come on.');
-  if (s.rooms.clock.done) m.push('The direction of the ordering was checked against the age of the samples. Pseudotime was not read as elapsed time.');
-  if (s.rooms.board.done) m.push('The ordering describes cell states. It gives no durations, and does not show that any one cell descends from another.');
+  if (s.rooms.turntable.done) m.push(G.fmtText("同一谱系的细胞按拟时序（即在近邻图上距根节点的路径距离）进行排序{0}", [ya.root ? G.fmtText("，该根节点依据标记基因设于{0}之中。", [ya.root]) : '.']));
+  if (s.rooms.track.done) m.push(G.fmtText("该谱系所连接的细胞类型，依据它们在近邻图上的实际连接数与随机连接预期数之比进行评估（原理同 PAGA）{0}", [w.apart ? G.fmtText("；{0}未与之相连，因而未纳入该谱系。", [w.apart]) : '.']));
+  if (s.rooms.timetable.done && ya.span) m.push(G.fmtText("采用高斯核（带宽为拟时序全长的 {0}）沿拟时序对基因表达进行平滑处理，以确定各标记基因依次开启的顺序。", [ya.span]));
+  if (s.rooms.clock.done) m.push("对照样本的发育阶段校验了排序方向，并未将拟时序解读为实际流逝的时间。");
+  if (s.rooms.board.done) m.push("该排序仅描述细胞状态的过渡顺序，既不代表持续时长，也不证明某个细胞直接由另一个细胞分化而来。");
   return m.join(' ');
 };
 

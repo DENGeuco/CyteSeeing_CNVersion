@@ -23,9 +23,9 @@ const cleared = () => phase === 'lamps' || phase === 'push' || phase === 'result
 /* the board, row by row, as it will be quoted */
 function lines() {
   const out = [];
-  for (let r = 0; r < 4; r++) { const s = ST[rail[r]].name + ', ' + gene(r) + '. ORDER: SUPPORTED'; out.push(s.length <= 42 ? (r + 1) + ' ' + s : s); }
-  out.push(ST[rail[4]].name + ', ' + gene(4) + '. NOT ON THIS LINE');
-  out.push('DIRECTION: CHECKED AGAINST AGE'); out.push('DURATION: UNKNOWN');
+  for (let r = 0; r < 4; r++) { const s = G.fmtText("{0}，{1}。顺序：有据支持", [ST[rail[r]].name, gene(r)]); out.push(s.length <= 42 ? (r + 1) + ' ' + s : s); }
+  out.push(G.fmtText("{0}，{1}。不在此线路上", [ST[rail[4]].name, gene(4)]));
+  out.push("方向：已按胎龄验证"); out.push('DURATION: UNKNOWN');
   return out.map(s => s.slice(0, 44));
 }
 
@@ -54,17 +54,17 @@ function fault() {
   const seq = L().sequence().order, word = s => ST[s].word;
   for (let r = 0; r < 4; r++) if (rail[r] !== seq[r]) {
     const back = [0, 1, 2, 3].every(k => rail[k] === seq[3 - k]);
-    return { rail: r, why: back ? 'The wagon will not start. This is the line read from its far end, and the root was set among the ' + word(seq[0]) + '.'
-      : rail[r] === L().APART ? W.apart : 'The wagon stopped at rail ' + (r + 1) + '. On the line that was laid, a different island comes next.' };
+    return { rail: r, why: back ? G.fmtText("车厢发不了车。你把这条线路从远端倒着排了，而起点明明设在{0}中。", [word(seq[0])])
+      : rail[r] === L().APART ? W.apart : G.fmtText("车厢停在了第 {0}{1} 条轨道。按已铺设的线路，接下来应当是另一座岛。", [r + 1, '']) };
   }
   for (let r = 0; r < NR; r++) {
     const m = L().marks(gene(r), rail[r]);
-    if (!m.ok) return { rail: r, gene: true, why: m.shared ? gene(r) + ' will not do for ' + word(rail[r]) + ': ' + word(m.best) + ' carry more of it. Choose a gene to know them by.' : gene(r) + ' does not belong with ' + word(rail[r]) + '. Its lamp was lit elsewhere.' };
+    if (!m.ok) return { rail: r, gene: true, why: m.shared ? G.fmtText("{0} 不适合代表{1}：{2}中它的表达量更高。挑一个能辨认它们的基因。", [gene(r), word(rail[r]), word(m.best)]) : G.fmtText("{0} 不属于{1}。它的指示灯是在别处亮起的。", [gene(r), word(rail[r])]) };
   }
   return null;
 }
 function pull() {
-  if (hold >= 0 || !full()) { G.sfx('bad'); tell('A rail is still empty, or a flap is still blank. The signal stays at danger until the board is full.', 'play'); return; }
+  if (hold >= 0 || !full()) { G.sfx('bad'); tell("还有轨道空着，或者还有翻牌是空白的。发车牌填满之前，信号机将一直保持禁行状态。", 'play'); return; }
   G.state.tries.board++; G.save();
   const f = fault(); run = { t: 0, fail: f, upto: f && !f.gene ? f.rail : 4 }; phase = 'run'; G.sfx('door');
 }
@@ -104,19 +104,19 @@ function restart() { slips = 0; orderSlip = geneSlip = timeSlip = false; res = n
 
 function showBook() {
   G.book.show({
-    floor: 'The Marshalling Yard · Departures', room: 'The departure board', aim: 'Vera wants the order of events, with times. Put on the board what the yard found, and no more.',
+    floor: "编组站 · 发车牌", room: "发车牌", aim: "维拉想要事件顺序，还要标上耗时。只把编组站查明的结果挂上发车牌，多一个字也别写。",
     file: 'js/stages/order/board.js',
     goals: [
-      { id: 'order', text: 'The cells of the line stand in order, and the rest stand apart' },
-      { id: 'genes', text: 'Every rail shows a gene that its cells carry' },
-      { id: 'time', text: 'The board gives an order, and claims no times' },
+      { id: 'order', text: "线路上的细胞按顺序排列，其余细胞单列一旁" },
+      { id: 'genes', text: "每条轨道都标出对应细胞携带的基因" },
+      { id: 'time', text: "发车牌只写明顺序，不臆断耗时" },
     ],
     notes: [
-      { id: 'b-say', open: true, html: 'A trajectory supports statements of <b>order</b>: which state comes before which, and which genes change on the way.' },
-      { id: 'b-not', html: 'It does not support durations or rates, and it says nothing of single cells: not "this cell will become that one". Those need time points, labelled RNA or lineage tracing.' },
-      { id: 'b-real', html: 'The cells of this project are invented, and their line is tidier than a real one. In real tissue the states overlap, some radial glia make neurons without an intermediate progenitor, and one cluster can hold cells of several lineages.' },
+      { id: 'b-say', open: true, html: "轨迹分析支持关于<b>顺序</b>的结论：哪个状态在前、哪个状态在后，以及沿途哪些基因发生了变化。" },
+      { id: 'b-not', html: "它不支持推断持续时间或转化速率，也无法针对单个细胞下结论——绝不能说“这个细胞会变成那个细胞”。要回答这些问题，需要多时间点采样、标记 RNA 或谱系追踪。" },
+      { id: 'b-real', html: "本项目中的细胞数据是模拟构建的，它们的轨迹比真实组织整齐得多。在真实组织中，不同状态彼此重叠，部分放射状胶质细胞可以不经过中间祖细胞直接分化出神经元，而同一个细胞簇里也可能混杂着来自多个谱系的细胞。" },
     ],
-    term: null, termNote: 'No code in this room. What a trajectory is said to show is decided by the people who present it.',
+    term: null, termNote: "这个房间没有代码。一条轨迹被说成证明了什么，取决于展示它的人。",
   });
 }
 
@@ -162,25 +162,25 @@ G.scenes.board = {
   draw() {
     R(0, 0, VW, VH, '#0f1118');
     drawBoard(); drawSide();
-    G.roomHeader('DEPARTURES', C.coral, true);
+    G.roomHeader("发车牌", C.coral, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act2 = G.resultDraw(y0, W.done, true, rsel, 'START AGAIN', 'HANG IT UP');
+      const act2 = G.resultDraw(y0, W.done, true, rsel, "重新开始", "挂上发车牌");
       if (act2 === 'keep') keep(); else if (act2 === 'retry') restart();
-      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
+      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }
     G.strip(y0);
-    G.face(10, y0 + 8, G.LOOKS.VERA, phase === 'ask'); T('VERA', 32, y0 + 6, C.fog);
+    G.face(10, y0 + 8, G.LOOKS.VERA, phase === 'ask'); T("维拉", 32, y0 + 6, C.fog);
     if (phase === 'push') {
       /* Vera's question is answered in the strip, with the board still in view above it */
-      T('WANTS TIMES ON THE BOARD', 64, y0 + 6, C.white); T(G.kt('LEFT, RIGHT: CHOOSE', ''), 312, y0 + 6, C.steel, { a: 'right' });
+      T("要在发车牌上标出耗时", 64, y0 + 6, C.white); T(G.kt("左右键：选择", ''), 312, y0 + 6, C.steel, { a: 'right' });
       W.pushOpts.forEach((o, i) => { if (G.button('push' + i, PUSHX[i], y0 + 19, PUSHW, 22, o, { focus: psel === i }) && G.t - pushT > 0.4) answer(i); });
       return;
     }
     const live = phase === 'play';
-    T(G.kt('ARROWS: MOVE', 'TAP A PLATE, THEN A RAIL.'), 32, y0 + 18, C.steel); T(G.kt('SPACE: PLATE OR FLAP', 'TAP A FLAP TO TURN IT.'), 32, y0 + 27, C.steel);
-    if (G.button('pull', 212, y0 + 8, 100, 28, 'PULL THE SIGNAL', { primary: true, focus: live && row === SIGNAL, disabled: !full() || hold >= 0 }) && live) { row = SIGNAL; pull(); }
+    T(G.kt("方向键：移动", "先点名牌，再点轨道。"), 32, y0 + 18, C.steel); T(G.kt("空格：放名牌 / 翻牌", "点击翻牌即可翻转。"), 32, y0 + 27, C.steel);
+    if (G.button('pull', 212, y0 + 8, 100, 28, "拉下信号杆", { primary: true, focus: live && row === SIGNAL, disabled: !full() || hold >= 0 }) && live) { row = SIGNAL; pull(); }
     if (live && full() && hold < 0 && row !== SIGNAL) G.cue(262, y0 + 7, true);
     if (phase === 'ask') beats.draw();
     if (phase === 'said') say.draw();
@@ -198,12 +198,12 @@ function plate(x, y, s, o) {
 function drawBoard() {
   const live = phase === 'play', ok = cleared();
   R(BX - 1, BY - 1, BW + 2, BH + 2, C.slate); R(BX, BY, BW, BH, '#10131c');
-  T('DEPARTURES', BX + 5, BY + 3, C.amber, { f: 'smb' }); T('GENE', FX + 2, BY + 3, C.steel);
+  T("发车牌", BX + 5, BY + 3, C.amber, { f: 'smb' }); T("基因", FX + 2, BY + 3, C.steel);
   /* the signal on the board: at danger until the yard has borne the board out */
   R(BX + BW - 8, BY + 2, 2, 11, IRON);
   if (ok) { G.line(BX + BW - 8, BY + 4, BX + BW - 17, BY + 11, C.paper); G.line(BX + BW - 8, BY + 5, BX + BW - 17, BY + 12, C.paper); R(BX + BW - 6, BY + 8, 4, 4, C.mint); }
   else { R(BX + BW - 19, BY + 3, 12, 3, RED); R(BX + BW - 16, BY + 3, 2, 3, C.paper); R(BX + BW - 6, BY + 8, 4, 4, Math.floor(G.t * 2) % 2 ? RED : '#7a2a28'); }
-  T('SIDING', BX + 5, 86, C.steel); G.hdash(BX + 46, BX + BW - 6, 90, '#2a3350', 3, 3);
+  T("侧线", BX + 5, 86, C.steel); G.hdash(BX + 46, BX + BW - 6, 90, '#2a3350', 3, 3);
   for (let r = 0; r < NR; r++) {
     const y = RYS[r], s = rail[r], jig = shake && shake.rail === r && G.t - shake.t < 0.45 ? Math.round(Math.sin(G.t * 60)) : 0;
     if (r < 4) T(String(r + 1), BX + 5, y + 1, C.amber, { f: 'smb' });
@@ -227,8 +227,8 @@ function drawBoard() {
   if (run && phase === 'run') { const k = Math.min(run.upto, Math.floor(run.t / STEP)), wy = RYS[Math.min(3, k)] + 2, jig = run.fail && !run.fail.gene && k >= run.upto ? Math.round(Math.sin(G.t * 50)) : 0; R(BX + 3 + jig, wy, 9, 7, C.ink); R(BX + 4 + jig, wy + 1, 7, 5, C.paper); }
   /* the time between stops: empty until Vera has had her answer */
   const tx = BX + 34, tw = BW - 42;
-  T('TIME', BX + 5, TY + 2, C.steel);
-  if (timeTag) { R(tx, TY, tw, 12, '#3a2c1e'); R(tx + 1, TY + 1, tw - 2, 10, CREAM); T('DURATION: UNKNOWN', tx + Math.round(tw / 2), TY + 1, C.ink, { a: 'center', f: 'smb' }); }
+  T("时间", BX + 5, TY + 2, C.steel);
+  if (timeTag) { R(tx, TY, tw, 12, '#3a2c1e'); R(tx + 1, TY + 1, tw - 2, 10, CREAM); T("耗时：未知", tx + Math.round(tw / 2), TY + 1, C.ink, { a: 'center', f: 'smb' }); }
   else { R(tx, TY, tw, 12, phase === 'push' && Math.floor(G.t * 3) % 2 ? C.amber : '#2a3350'); R(tx + 1, TY + 1, tw - 2, 10, '#151a2c'); }
   if (live && hold >= 0 && col === 0 && row < NR && Math.floor(G.t * 3) % 2 === 0) for (let k = 0; k < 3; k++) R(PXS - 6 + k, RYS[row] + 3 + k, 1, 5 - 2 * k, C.amber);
 }
@@ -238,22 +238,22 @@ function drawSide() {
   G.panel(RX - 2, 14, RW + 4, 114, { border: C.slate, fill: '#0e1630' });
   if (cleared()) {
     const t = phase === 'lamps' ? G.t - lampT : 9, seqOk = true, off = !L().joined(L().APART), dir = L().byProgress().every((s, k) => s === k);
-    T('THE YARD FOUND', RX + 4, 17, C.mist);
-    [[['ORDER:', 'SUPPORTED'], seqOk, 0.3], [['NOT ON', 'THIS LINE'], off, 1], [['DIRECTION:', 'CHECKED', 'AGAINST AGE'], dir, 1.7]].forEach((q, i) => {
+    T("编组站结果", RX + 4, 17, C.mist);
+    [[['ORDER:', 'SUPPORTED'], seqOk, 0.3], [["不在", "此线路上"], off, 1], [['DIRECTION:', 'CHECKED', "已按胎龄验证"], dir, 1.7]].forEach((q, i) => {
       const y = 30 + i * 22, on = q[1] && t >= q[2];
       R(RX + 4, y + 3, 9, 9, C.ink); R(RX + 5, y + 4, 7, 7, on ? (i === 1 ? C.amber : C.mint) : '#2a3350');
       q[0].forEach((s, k) => T(s, RX + 18, y + k * 9, on ? C.white : C.steel));
     });
     R(RX + 2, 106, RW - 4, 1, C.slate);
-    T(timeTag ? 'DURATION: UNKNOWN' : 'TIME: NOT YET SAID', RX + 4, 112, timeTag ? C.white : C.steel);
+    T(timeTag ? "耗时：未知" : "时间：尚未填写", RX + 4, 112, timeTag ? C.white : C.steel);
     return;
   }
-  T('PLATES', RX + 4, 17, C.mist);
+  T("名牌", RX + 4, 17, C.mist);
   for (let i = 0; i < NR; i++) {
     const p = rackAt(i), at = live && col === 2 && row === i;
     if (rack[i] >= 0) plate(p[0], p[1], rack[i], { hot: at });
     else { R(p[0], p[1], PWD, 12, at ? C.amber : '#1c2748'); R(p[0] + 1, p[1] + 1, PWD - 2, 10, '#0e1630'); }
   }
-  if (hold >= 0) { T('IN HAND', RX + 4, 104, C.amber); plate(RX + 2, 113, hold); }
+  if (hold >= 0) { T("已拿起", RX + 4, 104, C.amber); plate(RX + 2, 113, hold); }
 }
 })();

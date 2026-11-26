@@ -9,90 +9,90 @@ const WALL = 132, W = 1166;
 const IDA = { skin: C.skin2, hair: '#5a2a1a', style: 'short', coat: '#b08a55', shirt: '#2a2a33', pants: '#3a3028', shoes: C.ink, hat: '#6b5230' };
 
 const ITEMS = [
-  { id: 'lift', kind: 'lift', x: 44, label: 'GO OUT' },
-  { id: 'hatstand', kind: 'prop', x: 104, label: 'TRY ON' },
-  { id: 'ida', kind: 'npc', x: 170, label: 'TALK' },
-  { id: 'cut', kind: 'station', x: 280, code: '3-1', name: 'THE CUT', col: C.cyan, ay: 25 },
-  { id: 'doughnuts', kind: 'prop', x: 372, label: 'TAKE ONE', stick: true },
-  { id: 'lineup', kind: 'station', x: 452, code: '3-2', name: 'THE LINE-UP', col: C.lilac, need: 'cut', ay: 39 },
-  { id: 'suspect', kind: 'prop', x: 532, label: 'QUESTION' },
-  { id: 'wanted', kind: 'prop', x: 600, label: 'READ' },
-  { id: 'name', kind: 'station', x: 676, code: '3-3', name: 'NAME DESK', col: C.amber, need: 'lineup', ay: 43 },
-  { id: 'phone', kind: 'prop', x: 752, label: 'ANSWER' },
-  { id: 'cold', kind: 'prop', x: 816, label: 'OPEN' },
-  { id: 'oracle', kind: 'station', x: 892, code: '3-4', name: 'THE ORACLE', col: C.mint, need: 'name', ay: 35 },
-  { id: 'blinds', kind: 'prop', x: 970, label: 'PEEK' },
-  { id: 'chief', kind: 'station', x: 1048, code: 'BOSS', name: 'THE CHIEF', col: C.coral, need: 'oracle', ay: 45, label: 'KNOCK' },
-  { id: 'ficus', kind: 'prop', x: 1120, label: 'WATER' },
+  { id: 'lift', kind: 'lift', x: 44, label: "出门" },
+  { id: 'hatstand', kind: 'prop', x: 104, label: "试戴" },
+  { id: 'ida', kind: 'npc', x: 170, label: "对话" },
+  { id: 'cut', kind: 'station', x: 280, code: '3-1', name: "分群切分", col: C.cyan, ay: 25 },
+  { id: 'doughnuts', kind: 'prop', x: 372, label: "拿一个", stick: true },
+  { id: 'lineup', kind: 'station', x: 452, code: '3-2', name: "列队辨认", col: C.lilac, need: 'cut', ay: 39 },
+  { id: 'suspect', kind: 'prop', x: 532, label: "盘问" },
+  { id: 'wanted', kind: 'prop', x: 600, label: "阅读" },
+  { id: 'name', kind: 'station', x: 676, code: '3-3', name: "命名台", col: C.amber, need: 'lineup', ay: 43 },
+  { id: 'phone', kind: 'prop', x: 752, label: "接听" },
+  { id: 'cold', kind: 'prop', x: 816, label: "打开" },
+  { id: 'oracle', kind: 'station', x: 892, code: '3-4', name: "神谕机", col: C.mint, need: 'name', ay: 35 },
+  { id: 'blinds', kind: 'prop', x: 970, label: "偷看" },
+  { id: 'chief', kind: 'station', x: 1048, code: 'BOSS', name: "局长", col: C.coral, need: 'oracle', ay: 45, label: "敲门" },
+  { id: 'ficus', kind: 'prop', x: 1120, label: "浇水" },
 ];
 
 const LINES = {
   hatstand: [
-    'HAT STAND: A trench coat and a fedora. The pockets are full of marker pens. Of course they are.',
-    'HAT STAND: You try the hat on. Your confidence interval narrows at once.',
+    "帽架：一件风衣和一顶软呢帽。口袋里塞满了标记笔。那当然了。",
+    "帽架：你试戴了那顶帽子。你的置信区间立刻收窄了。",
   ],
   doughnuts: [
-    'DOUGHNUTS: Evidence of a torus-shaped manifold. You eat the evidence.',
-    'DOUGHNUTS: One left, with sprinkles. You count them, and then you check the count for doublets.',
-    'DOUGHNUTS: The box is empty. The Chief will hear of this.',
+    "甜甜圈：存在环面流形的铁证。你把证物吃掉了。",
+    "甜甜圈：还剩最后一个，撒着彩色糖针。你数了数上面的糖针，然后又排查了一遍计数，以防混进双细胞。",
+    "甜甜圈：盒子空了。这事肯定会传到局长耳朵里。",
   ],
   wanted: [
-    'WANTED: THE DOUBLET. Last seen in two places at once. Do not approach. There are two of them.',
-    "WANTED: AMBIENT RNA. Has been in every droplet in town. Goes by 'the soup'.",
-    'WANTED: BATCH EFFECT. Travels with a confounded design. Believed to be hiding in the Laundry.',
-    'MISSING: Cluster 12. Vanished when somebody changed the resolution. The family is not concerned.',
+    "通缉令：双细胞。最后一次目击时同时出现在两个地方。切勿靠近——它们有两个。",
+    "通缉令：环境游离 RNA。城里每一个液滴都留有它的踪迹。绰号“汤”。",
+    "通缉令：批次效应。惯常与混杂设计结伴同行。据信正躲藏在洗衣房里。",
+    "失踪启事：簇 12。在有人调了分辨率后凭空消失。家属表示并不担心。",
   ],
   cold: [
-    "COLD CASES: A box of clusters nobody could name. The top file says 'Unknown 1'. So does the one under it.",
+    "悬案：一整箱没人能命名的细胞簇。最上面那份档案写着“未知 1”，下面那份也是。",
     /* the second file names a kind of cell: see lines() */
     '',
-    "COLD CASES: A cluster labelled 'interesting'. Nobody has been interested since.",
+    "悬案：一个标着“有趣”的细胞簇。打那以后再也没人感兴趣过。",
   ],
   blinds: [
-    'BLINDS: Rain on the glass. In this city it always rains, and the reads are always shallow.',
-    "BLINDS: Across the street a neon sign says 'P < 0.05'. It flickers.",
+    "百叶窗：雨点打在玻璃上。这座城市总是下着雨，测序读段也总是很浅。",
+    "百叶窗：街对面的霓虹灯牌写着“P < 0.05”，忽明忽暗地闪烁着。",
   ],
   suspect: [
-    "SUSPECT: A tall cell in a long coat, waiting for the line-up. 'I am one cell,' it says. In two voices.",
-    'SUSPECT: The coat has four feet. You decide not to mention it.',
+    "嫌疑人：一个穿着长风衣的高个子细胞，正等着列队辨认。“我就只是一个细胞。”它说道——用两种声音。",
+    "嫌疑人：风衣底下露出四只脚。你决定还是别点破了。",
   ],
-  suspectGone: ['BENCH: Empty. One long coat, folded. Two small hats.'],
+  suspectGone: ["长椅：空无一人。只剩一件叠好的长风衣，和两顶小帽子。"],
   phone: [
-    "PHONE: It rings. 'Identity Bureau? I seem to have lost mine.' Click.",
-    "PHONE: It rings again. 'Is this cluster 12?' You say there is no cluster 12. A long silence.",
-    "PHONE: A recorded voice. 'Your call is important to us. You are cell 258 in the queue.'",
+    "电话：铃响了。“是身份鉴定局吗？我好像把自己的身份弄丢了。”咔嗒，挂断了。",
+    "电话：又响了。“请问是簇 12 吗？”你说这里没有簇 12。电话那头陷入了长久的沉默。",
+    "电话：一段自动语音。“你的来电对我们非常重要。你是队列中的第 258 号细胞。”",
   ],
   ficus: [
-    'FICUS: The office plant. It has outlived three reference genomes.',
-    'FICUS: You water it. It remains unannotated.',
+    "榕树盆栽：办公室的绿植。它熬走了三个版本的参考基因组。",
+    "榕树盆栽：你给它浇了水。它依然处于未注释状态。",
   ],
   idaIntro: [
-    'IDA: I am Ida. I name cells for a living. Yours are pinned to the board, and nobody knows who they are.',
-    'IDA: Everything in this building ends up in a file, and the Chief reads every file. Start at the board.',
+    "艾达：我是艾达，干的就是给细胞命名的活儿。你的细胞已经钉在案情板上了，可谁也不知道它们是谁。",
+    "艾达：这栋楼里的一切最终都会归入档案，而局长每份档案都要过目。先从案情板开始吧。",
   ],
   /* Ida only points the way. What each station teaches is said at the station, once. */
   ida: [
-    ['IDA: The board first. It will not cut itself.'],
-    ['IDA: Clusters are numbers, not names. The line-up is next along.'],
-    ['IDA: The name desk is next. Mind the drawers, they stick.'],
-    ['IDA: Before the Chief sees those names, ask the machine. Then check the machine.'],
-    ['IDA: The Chief is in. Knock. The Chief objects to everything, and now and then the Chief is right.'],
-    ['IDA: One sample, one donor. The Laundry is where the next sample comes in. Bea runs it.'],
+    ["艾达：先去案情板。它可不会自己切分好。"],
+    ["艾达：细胞簇只是编号，还算不上名字。下一站往这边走，去列队辨认。"],
+    ["艾达：下一站是命名台。小心点抽屉，有点发涩卡顿。"],
+    ["艾达：在把这些名字呈给局长之前，先问问那台机器——然后再核查一遍机器的答案。"],
+    ["艾达：局长在里面，敲门吧。局长看什么都要挑刺，不过偶尔也确实有道理。"],
+    ["艾达：一份样本，一位供体。下一份样本会送到洗衣房去，那里归贝娅管。"],
   ],
 };
 
 /* One line in the hall names a kind of cell, and the pack of the cell system has the word for it
    (js/systems/<id>.who.js). The hall asks for the lines each time the player walks in. */
 function lines() {
-  LINES.cold[1] = "COLD CASES: '" + G.sys.who.hall.vague + ", probably.' Filed in 2019. The 'probably' is underlined twice.";
+  LINES.cold[1] = G.fmtText("悬案：“{0}，大概吧。”2019 年归档。“大概吧”下面画了两条下划线。", [G.sys.who.hall.vague]);
   return LINES;
 }
 /* the stage's page in the notebook: its steps, and its field notes */
-const GOALS = [['cut', '3-1 The Cut: turn the graph into clusters'], ['lineup', '3-2 The line-up: find a gene for each cluster'], ['name', '3-3 Name desk: name them, as far as the evidence goes'],
-  ['oracle', '3-4 The Oracle: get a second opinion, and check it'], ['chief', 'Face the Chief']];
+const GOALS = [['cut', "3-1 分群切分：将近邻图划分为细胞簇"], ['lineup', "3-2 列队辨认：为每个细胞簇找到标记基因"], ['name', "3-3 命名台：按证据所能支持的深度为它们命名"],
+  ['oracle', "3-4 神谕机：获取第二意见，并加以核验"], ['chief', "直面局长"]];
 const NOTES = [
-  { id: 'b-one', open: true, html: 'One case, one board. The sample is new: 258 cells and 178 genes, already normalised and turned into a neighbour graph and a map, the way the Cloud does it. The board on the wall fills in as you work.' },
-  { id: 'b-jump', open: true, html: 'Press <b>L</b>, or tap MAP, to step out to the map from anywhere. If a station has no data, Tomo can run the steps before it. No stars for work you did not do.' },
+  { id: 'b-one', open: true, html: "一桩案子，一块案情板。这是一份新样本：包含 258 个细胞和 178 个基因，已经像在点云楼那样完成了归一化，并构建好了近邻图与降维地图。随着你的推进，墙上的案情板会一步步填满。" },
+  { id: 'b-jump', open: true, html: "在任何地方按 <b>L</b> 或点击“地图”都能回到总览地图。如果某个站点缺少前置数据，托莫可以帮你代跑前面的步骤，但不是你亲手做的步骤不会给星。" },
 ];
 /* the first time in, Ida has something to say */
 const arrive = () => (G.state.met3 ? null : { say: LINES.idaIntro, then: () => { G.state.met3 = true; G.save(); } });
@@ -115,13 +115,13 @@ function board(x, t) {
   if (fin && !pins.cent) pins.cent = fin.mem.map(m => { let a = 0, b = 0; m.forEach(i => { a += pins[i][0]; b += pins[i][1]; }); return [Math.round(a / m.length), Math.round(b / m.length)]; });
   const gone = fin ? at.gone() : -1;
   pins.forEach((q, i) => R(bx + q[0], by + q[1], 2, 2, !fin ? '#4a3a2c' : fin.lab[i] === gone ? '#8a6a4a' : at.COLS[fin.lab[i]]));
-  if (!cut) { if (Math.floor(t * 1.5) % 2) T('WHO ARE THEY?', x, by + bh - 11, '#3a2a1c', { a: 'center' }); return; }
+  if (!cut) { if (Math.floor(t * 1.5) % 2) T("它们是谁？", x, by + bh - 11, '#3a2a1c', { a: 'center' }); return; }
   /* gene tags from the line-up, name flags from the desk, and at the end a stamp */
   if (done('lineup') && !done('name')) pins.cent.forEach((c, k) => { if (k === gone) return; R(bx + c[0] - 3, by + c[1] - 5, 7, 4, C.paper); R(bx + c[0], by + c[1] - 6, 1, 1, C.coral); });
   if (gone >= 0) { const c = pins.cent[gone]; G.line(bx + c[0] - 4, by + c[1] - 4, bx + c[0] + 5, by + c[1] + 5, '#b0303a'); G.line(bx + c[0] - 4, by + c[1] + 5, bx + c[0] + 5, by + c[1] - 4, '#b0303a'); }
   if (done('name')) pins.cent.forEach((c, k) => { if (k === gone) return; R(bx + c[0] - 5, by + c[1] - 6, 11, 5, C.ink); R(bx + c[0] - 4, by + c[1] - 5, 9, 3, at.COLS[k]); });
   if (done('oracle')) { R(bx + bw - 15, by + 3, 11, 13, C.paper); for (let i = 0; i < 4; i++) R(bx + bw - 13, by + 5 + i * 3, 4 + (i * 3) % 4, 1, C.steel); }
-  if (done('chief')) { G.panel(x - 37, by + 22, 74, 14, { border: '#b0303a', fill: 'rgba(239,233,214,.92)' }); T('CASE CLOSED', x, by + 24, '#b0303a', { a: 'center', f: 'smb' }); }
+  if (done('chief')) { G.panel(x - 37, by + 22, 74, 14, { border: '#b0303a', fill: 'rgba(239,233,214,.92)' }); T("已结案", x, by + 24, '#b0303a', { a: 'center', f: 'smb' }); }
 }
 
 function plate(it, x, y, locked) {
@@ -130,7 +130,7 @@ function plate(it, x, y, locked) {
 }
 function marks(it, x) {
   const room = G.state.rooms[it.id];
-  if (room.done && room.by) T('BY TOMO', x, 121, C.fog, { a: 'center' });
+  if (room.done && room.by) T("托莫代跑", x, 121, C.fog, { a: 'center' });
   else if (room.done) G.stars(x - 13, 121, room.stars);
 }
 
@@ -155,7 +155,7 @@ function draw(it, x, o) {
         [0, 2, 4, 5, 6].forEach((k, i) => { const cx = x - 29 + i * 12, bob = Math.round(Math.sin(t * 2 + i) * 0.6); G.cell(cx, 76 + bob, s.rooms.cut.done ? cols[k] : '#7a7f8c', 8); if (done) { R(cx - 1, 84, 10, 4, C.paper); R(cx + 1, 85, 6, 1, C.ink); } });
         /* two cells in a trench coat: the doublet cluster has turned up to the line-up */
         R(x - 32, 42, 64, 46, 'rgba(180,220,255,.06)'); G.line(x - 28, 84, x - 6, 44, 'rgba(255,255,255,.08)');
-      } else T('NO DATA', x, 60, '#4a4038', { a: 'center' });
+      } else T("无数据", x, 60, '#4a4038', { a: 'center' });
       plate(it, x, 96, locked);
       R(x - 12, 114, 24, 18, '#2a1d16'); R(x - 14, 112, 28, 3, '#6b4630'); R(x - 3, 106, 6, 6, C.ink); R(x - 2, 107, 4, 2, locked ? C.steel : it.col);
       marks(it, x);
@@ -186,7 +186,7 @@ function draw(it, x, o) {
       R(x - 9, 76, 18, 6, C.ink); R(x - 7, 78, 14, 2, on ? '#33707a' : '#2a2420');
       R(x - 9, 86, 18, 5, C.ink); if (s.rooms.oracle.done) R(x - 6, 88, 12, 8 + Math.round(Math.abs(Math.sin(t)) * 2), C.paper);
       plate(it, x, 96, locked);
-      T('25c', x, 110, on ? C.amber : C.steel, { a: 'center' });
+      T("25c", x, 110, on ? C.amber : C.steel, { a: 'center' });
       marks(it, x);
       return true;
     }
@@ -196,14 +196,14 @@ function draw(it, x, o) {
       R(x - 19, 46, 38, 86, '#140e0c'); R(x - 17, 48, 34, 84, '#4a3626');
       R(x - 13, 52, 26, 40, in_ ? '#c9b78a' : '#3a332c');
       if (in_) { R(x - 4 + sway, 66, 8, 8, 'rgba(40,25,15,.55)'); R(x - 7 + sway, 74, 14, 18, 'rgba(40,25,15,.55)'); R(x - 6 + sway, 64, 12, 2, 'rgba(40,25,15,.55)'); }
-      T('CHIEF', x, 54, in_ ? '#3a2a1c' : '#55493f', { a: 'center' });
+      T("局长", x, 54, in_ ? '#3a2a1c' : '#55493f', { a: 'center' });
       R(x + 11, 110, 3, 5, C.oil);
       plate(it, x, 96, locked);
       marks(it, x);
       return true;
     }
     case 'ida':
-      G.panel(x - 14, 52, 28, 12, { border: C.oil, fill: C.ink }); T('IDA', x, 53, C.oil, { a: 'center' });
+      G.panel(x - 14, 52, 28, 12, { border: C.oil, fill: C.ink }); T("艾达", x, 53, C.oil, { a: 'center' });
       G.person(x, WALL - 11, IDA, { dir: 1, t });
       R(x - 26, 116, 52, 16, '#4a3626'); R(x - 26, 114, 52, 3, '#6b4630');
       /* a desk lamp and a typewriter */
@@ -236,7 +236,7 @@ function draw(it, x, o) {
     }
     case 'cold': {
       const open = since('cold') < 1.2;
-      R(x - 14, 106, 28, 26, '#6b5230'); R(x - 14, 106, 28, 3, '#8a6c40'); R(x - 9, 113, 18, 8, C.paper); T('COLD', x, 113, C.ink, { a: 'center' });
+      R(x - 14, 106, 28, 26, '#6b5230'); R(x - 14, 106, 28, 3, '#8a6c40'); R(x - 9, 113, 18, 8, C.paper); T("悬案", x, 113, C.ink, { a: 'center' });
       R(x - 12, 100 - (open ? 5 : 0), 24, 6, '#7a5c36');
       if (open) { R(x - 8, 99, 5, 8, C.paper); R(x - 1, 97, 5, 10, '#d8d2bf'); R(x + 6, 100, 4, 7, C.paper); }
       return true;

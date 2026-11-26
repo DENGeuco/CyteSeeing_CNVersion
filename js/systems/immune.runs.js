@@ -8,13 +8,13 @@ G.systems.immune.runs = {
   /* what the cells really are, and how many of each kind every load holds. label: what one such
      cell is called on a reference. short: the name tag on a map. mark: the gene the label is known by. */
   types: [
-    { id: 'CD4T', name: 'CD4 T CELLS', label: 'CD4 T CELL', short: 'CD4 T', mark: 'IL7R', n: [40, 34, 16], size: 0.95 },
-    { id: 'CD8T', name: 'CD8 T CELLS', label: 'CD8 T CELL', short: 'CD8 T', mark: 'CD8B', n: [22, 20, 9], size: 0.95 },
-    { id: 'NK', name: 'NK CELLS', label: 'NK CELL', short: 'NK', mark: 'GNLY', n: [18, 16, 8], size: 1 },
-    { id: 'B', name: 'B CELLS', label: 'B CELL', short: 'B', mark: 'MS4A1', n: [24, 20, 12], size: 0.95 },
-    { id: 'MONO', name: 'MONOCYTES', label: 'MONOCYTE', short: 'MONO', mark: 'CD14', n: [32, 28, 14], size: 1.1 },
-    { id: 'PLT', name: 'PLATELETS', label: 'PLATELET', short: 'PLT', mark: 'PPBP', n: [0, 14, 0], size: 0.45 },
-    { id: 'PLASMA', name: 'PLASMA CELLS', label: 'PLASMA CELL', mark: 'JCHAIN', n: [0, 0, 7], size: 1.3 },
+    { id: 'CD4T', name: "CD4 T 细胞", label: "CD4 T 细胞", short: "CD4 T", mark: "IL7R", n: [40, 34, 16], size: 0.95 },
+    { id: 'CD8T', name: "CD8 T 细胞", label: "CD8 T 细胞", short: "CD8 T", mark: "CD8B", n: [22, 20, 9], size: 0.95 },
+    { id: 'NK', name: "NK 细胞", label: "NK 细胞", short: "NK", mark: "GNLY", n: [18, 16, 8], size: 1 },
+    { id: 'B', name: "B 细胞", label: "B 细胞", short: "B", mark: "MS4A1", n: [24, 20, 12], size: 0.95 },
+    { id: 'MONO', name: "单核细胞", label: "单核细胞", short: "单核", mark: "CD14", n: [32, 28, 14], size: 1.1 },
+    { id: 'PLT', name: "血小板", label: "血小板", short: "PLT", mark: "PPBP", n: [0, 14, 0], size: 0.45 },
+    { id: 'PLASMA', name: "浆细胞", label: "浆细胞", mark: "JCHAIN", n: [0, 0, 7], size: 1.3 },
   ],
   /* name, kind, then the mean count in CD4 T, CD8 T, NK, B, monocytes, platelets and plasma cells */
   genes: [
@@ -48,25 +48,25 @@ G.systems.immune.runs = {
   /* three slots of `types` that the runs are built around. bench: monocytes take being left on the bench worse than lymphocytes do */
   bench: 4,
   /* the cells only Thursday's run holds: a wash that is too strong pushes them in among other cells */
-  lone: { slot: 5, word: 'platelets' },
+  lone: { slot: 5, word: "血小板" },
   /* the cells only the third run holds (the last row of `types`). called: the slot whose label the reference gives them.
      found: what is said once the player has flagged them. */
-  unseen: { word: 'plasma cells', called: 3,
-    found: 'Plasma cells. The reference holds none, so each took the label of its nearest relative, and every neighbour agreed.' },
+  unseen: { word: "浆细胞", called: 3,
+    found: "是浆细胞。参考图谱里根本没有这一类，所以每个细胞都领了最接近亲缘类型的标签，而且周围每个近邻还都一致同意。" },
   /* what the next stage of the project does, as Bea puts it when this one is finished */
-  next: 'weighs what changed in the patients',
+  next: "称量患者体内发生了哪些变化",
   /* the counter: the two conditions that Vera's study plans compare */
   counter: {
     /* the letter on a cap, the word in the key, and the tag under a tube */
-    caps: ['P', 'C'], key: ['PATIENT', 'CONTROL'], tag: ['PAT', 'CTL'],
+    caps: ['P', 'C'], key: ["患者", "对照"], tag: ["患者", "对照"],
     /* in a sentence: many of each, one of the first, both together, and what each donor is */
-    many: ['patients', 'controls'], one: 'patient', both: 'patients and controls', either: 'a patient or a control',
+    many: ["患者样本", "对照样本"], one: "患者样本", both: "患者样本与对照样本", either: "要么是患者，要么是对照",
     /* what the condition stands for, what Vera's third plan wants to see, and what she calls the donors */
-    what: 'disease', asks: "patients' cells do that controls' do not", donors: 'people',
+    what: "疾病状态", asks: "患者细胞相比对照细胞有哪些独特变化", donors: "人",
     /* her second plan: why no sample can change its day */
-    days: 'VERA: Next study. The clinic only draws patients on Mondays. The controls are students, and they only turn up on Thursdays.',
+    days: "维拉：下一项研究。诊所只在周一给患者采血；对照组都是学生，他们只在周四露面。",
     /* where this project compares its conditions by a test */
-    test: 'stage 5, the Weigh House',
+    test: "第 5 阶段：称重房",
   },
 };
 })();

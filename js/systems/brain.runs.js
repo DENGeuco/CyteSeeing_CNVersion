@@ -16,13 +16,13 @@ G.systems.brain.runs = {
      cell is called on a reference, cut short to fit its panel. short: the name tag on a map.
      mark: the gene the label is known by. */
   types: [
-    { id: 'DLN', name: 'DEEP-LAYER NEURONS', label: 'DEEP-LAYER', short: 'DEEP', mark: 'SEMA3E', n: [40, 34, 16], size: 0.95 },
-    { id: 'NEW', name: 'NEWBORN NEURONS', label: 'NEWBORN', short: 'NEWBORN', mark: 'BHLHE22', n: [22, 20, 9], size: 0.95 },
-    { id: 'IPC', name: 'INTERMEDIATE PROGENITORS', label: 'IPC', short: 'IPC', mark: 'PPP1R17', n: [18, 16, 8], size: 1 },
-    { id: 'INH', name: 'INTERNEURONS', label: 'INTERNEURON', short: 'INH', mark: 'NXPH1', n: [24, 20, 12], size: 0.95 },
-    { id: 'RG', name: 'RADIAL GLIA', label: 'RADIAL GLIA', short: 'RG', mark: 'PAX6', n: [32, 28, 14], size: 1.1 },
-    { id: 'MG', name: 'MICROGLIA', label: 'MICROGLIA', short: 'MG', mark: 'AIF1', n: [0, 14, 0], size: 0.45 },
-    { id: 'MSN', name: 'STRIATAL NEURONS', label: 'STRIATAL NEURON', mark: 'EBF1', n: [0, 0, 7], size: 1.3 },
+    { id: 'DLN', name: "深层神经元", label: "深层", short: "深层", mark: "SEMA3E", n: [40, 34, 16], size: 0.95 },
+    { id: 'NEW', name: "新生神经元", label: "新生", short: "新生", mark: "BHLHE22", n: [22, 20, 9], size: 0.95 },
+    { id: 'IPC', name: "中间祖细胞", label: "IPC", short: "IPC", mark: "PPP1R17", n: [18, 16, 8], size: 1 },
+    { id: 'INH', name: "中间神经元", label: "中间神经元", short: "抑制性", mark: "NXPH1", n: [24, 20, 12], size: 0.95 },
+    { id: 'RG', name: "放射状胶质细胞", label: "放射状胶质细胞", short: "RG", mark: "PAX6", n: [32, 28, 14], size: 1.1 },
+    { id: 'MG', name: "小胶质细胞", label: "小胶质细胞", short: "MG", mark: "AIF1", n: [0, 14, 0], size: 0.45 },
+    { id: 'MSN', name: "纹状体神经元", label: "纹状体神经元", mark: "EBF1", n: [0, 0, 7], size: 1.3 },
   ],
   /* the name tags are short forms, so the notebook at Lost and found says each one in full */
   spell: true,
@@ -62,23 +62,23 @@ G.systems.brain.runs = {
      alike: a choice of the game, not a finding about radial glia. */
   bench: 4,
   /* the cells only Thursday's run holds: a wash that is too strong pushes them in among other cells */
-  lone: { slot: 5, word: 'microglia' },
+  lone: { slot: 5, word: "小胶质细胞" },
   /* the cells only the third run holds (the last row of `types`). called: the slot whose label the reference gives them.
      found: what is said once the player has flagged them. */
-  unseen: { word: 'striatal neurons', called: 3,
-    found: 'Striatal neurons. The reference has none, so each took the label of its nearest relative, and every neighbour agreed.' },
+  unseen: { word: "纹状体神经元", called: 3,
+    found: "纹状体神经元。参考图谱里并没有这类细胞，于是每个细胞都拿了跟它最相近亲戚的标签，而且每个邻居还全都投了赞成票。" },
   /* what the next stage of the project does, as Bea puts it when this one is finished */
-  next: 'asks in what order the cells arise',
+  next: "要探究细胞按什么顺序出现",
   /* the counter: the two conditions that Vera's study plans compare. Here they are two ages of tissue. */
   counter: {
     /* the letter on a cap, the word in the key, and the tag under a tube */
-    caps: ['E', 'L'], key: ['EARLY', 'LATE'], tag: ['EAR', 'LAT'],
+    caps: ['E', 'L'], key: ["早期", "晚期"], tag: ["早期", "晚期"],
     /* in a sentence: many of each, one of the first, both together, and what each donor is */
-    many: ['early samples', 'late ones'], one: 'early sample', both: 'early and late samples', either: 'early or late',
+    many: ["早期样本", "晚期样本"], one: "早期样本", both: "早期样本与晚期样本", either: "要么属于早期，要么属于晚期",
     /* what the condition stands for, what Vera's third plan wants to see, and what she calls the donors */
-    what: 'age', asks: 'late cells do that early cells do not', donors: 'donors',
+    what: "发育阶段", asks: "晚期细胞相比早期细胞有哪些独特变化", donors: "供体",
     /* her second plan: why no sample can change its day */
-    days: 'VERA: Next study. The tissue bank only sends early tissue on Mondays. Late tissue comes from another bank, and only on Thursdays.',
+    days: "维拉：下一项研究。组织库只在周一寄送早期组织，而晚期组织来自另一家组织库，只在周四送达。",
   },
 };
 })();

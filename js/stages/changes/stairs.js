@@ -11,7 +11,7 @@
 const { R, T, C, VW, VH } = G;
 const PX = 6, PY = 16, PW = 206, PH = 110, SX = 216, SW = 100, X0 = PX + 8, CW = PW - 14, Y0 = PY + PH - 12, CH = PH - 32;
 const TR = () => G.trial;
-const RULES = [{ id: 'plain', name: 'FLAT LINE', w: 58 }, { id: 'bonf', name: 'BONFERRONI', w: 66 }, { id: 'bh', name: 'BENJAMINI-HOCHBERG', w: 106 }];
+const RULES = [{ id: 'plain', name: "水平线", w: 58 }, { id: 'bonf', name: "Bonferroni", w: 66 }, { id: 'bh', name: "Benjamini-Hochberg", w: 106 }];
 RULES.forEach((r, i) => { r.x = i ? RULES[i - 1].x + RULES[i - 1].w + 3 : 8; });
 /* what the chart shows: the first steps and the lowest p-values, close up for the two rules that live at the foot of the stairs */
 const VIEW = { plain: [72, 0.25], bonf: [36, 0.012], bh: [36, 0.012] };
@@ -30,16 +30,16 @@ function lights() {
 }
 function sync() {
   const key = ri + '|' + qi; if (key === lastSync) return; lastSync = key;
-  G.params.wrule = rule(); G.params.wrate = String(rate()); G.params.wadj = { plain: 'none', bonf: 'bonferroni', bh: 'fdr_bh' }[rule()]; G.params.wradj = { plain: 'none', bonf: 'bonferroni', bh: 'BH' }[rule()];
+  G.params.wrule = rule(); G.params.wrate = String(rate()); G.params.wadj = { plain: 'none', bonf: 'bonferroni', bh: 'fdr_bh' }[rule()]; G.params.wradj = { plain: 'none', bonf: 'bonferroni', bh: "BH" }[rule()];
   G.book.sync();
 }
 /* why a rule fails, or what makes the one that passes work. The counts are on the screen, so Amara gives the reason only. */
 function verdict() {
-  if (res.clean && res.full) return 'The ruler rises step by step: the more genes pass, the more it lets in. About one lit step in twenty is false, as asked.';
-  if (!res.clean) return rule() === 'bh' ? 'The slope is the share of false alarms you accept among the lit steps. This slope accepts more than one in twenty.'
-    : 'Every gene where nothing changed has that chance of passing a flat line. Test two hundred of them, and some are sure to.';
-  return rule() === 'bonf' ? 'Bonferroni guards against even one false alarm. The price is on the floor: most of what is real stays dark.'
-    : 'One false alarm in a hundred is a strict order. To fill it the ruler lies so flat that real effects are left out.';
+  if (res.clean && res.full) return "标尺逐级抬升：通过的基因越多，它放行的门槛也就越高。正如要求的那样，每二十级点亮的台阶中，大约只有一级是假阳性。";
+  if (!res.clean) return rule() === 'bh' ? "斜率代表你在点亮的台阶中所能容忍的假阳性比例。这条斜线容忍的假阳性超过了二十分之一。"
+    : "每个其实毫无变化的基因，都有这个概率撞过一条水平阈值线。一连检验两百个，必然会有不少混过去。";
+  return rule() === 'bonf' ? "Bonferroni 严防死守，连一次假阳性都不愿放过。代价就摆在地上：阈值线被压贴近地面，绝大多数真实效应都只能暗着。"
+    : "百分之一的假阳性上限要求太苛刻了。为了满足它，标尺压得过于平缓，把许多真实效应也挡在了外面。";
 }
 function check() {
   G.state.tries.stairs++; G.save();
@@ -61,25 +61,25 @@ function retry() { if (phase === 'result') slips = 0; phase = 'play'; res = null
 function showBook() {
   const q = '<span class="p" data-b="wrate"></span>', on = (k, t) => '<span class="hl" data-on="wrule=' + k + '">' + t + '</span>';
   G.book.show({
-    floor: 'The Weigh House · Station 5-3', room: 'The Stairs', aim: 'Two hundred genes were tested. Choose the rule that lights the real effects, and few others.',
+    floor: "称重房 · 5-3 站", room: "阶梯", aim: "已检验了两百个基因。请选择一条规则，把真实效应点亮，同时尽量不点亮假阳性。",
     codeFirst: true, file: 'js/stages/changes/stairs.js',
     goals: [
-      { id: 'clean', text: 'At most 1 lit step in 20 is a false alarm' },
-      { id: 'full', text: 'At least two thirds of the real effects are lit' },
+      { id: 'clean', text: "每 20 级点亮的台阶中，假阳性至多 1 级" },
+      { id: 'full', text: "至少点亮三分之二的真实效应" },
     ],
     notes: [
-      { id: 't-p', open: true, html: 'A <b>p-value</b> is the chance of a result at least this extreme if the gene did not change. Where nothing changed, every p-value is as likely as any other, so of 200 such genes about 10 have p below 0.05.' },
-      { id: 't-fwer', html: '<b>Bonferroni</b> divides the threshold by the number of tests. That keeps the chance of even one false alarm below the rate (the family-wise error rate), which is the right aim for a handful of claims and too strict for a screen of thousands of genes.' },
-      { id: 't-bh', html: '<b>Benjamini-Hochberg</b>: sort the p-values, find the last one that is at most rank × rate ÷ number of tests, and call it and every gene before it. The expected share of false calls among the calls is then at most the rate: the <b>false discovery rate</b>. A gene\'s adjusted p-value (padj, FDR) is the smallest rate at which it would be called.' },
-      { id: 't-avg', html: 'The rate is kept on average over many experiments, not in each one. The guarantee is for tests that are independent, or that tend to agree with one another. Genes are not independent, and the procedure is used all the same.' },
-      { id: 't-filter', html: 'The number of tests is partly a choice. Genes with too few counts to ever reach significance are removed before the correction (edgeR\'s filterByExpr, the independent filtering of DESeq2), which leaves fewer tests to pay for.' },
-      { id: 't-tools', html: 'Check what "adjusted" means in the table you are reading. DESeq2, edgeR and limma report Benjamini-Hochberg by default. Seurat\'s FindMarkers reports Bonferroni over all the genes in the data.' },
-      { id: 't-known', html: 'The game knows which effects are real because it made the data. With real data nobody knows, which is why a rule is chosen for the rate of false alarms it keeps, and not for the result it gives.' },
-      { id: 't-toy', html: 'The test on the stairs is the one from the formula bench, ~ donor + visit, on the log2 pseudobulk level of each of 200 genes in ' + G.sys.changes.stairs.cells + '. With twelve patients that is a paired t-test.' },
+      { id: 't-p', open: true, html: "<b>p 值</b>是指在基因实际上并未发生变化的前提下，观测到至少同样极端结果的概率。在没有真实变化时，p 值呈均匀分布，取任何数值的可能性相同；因此 200 个无变化的基因中，大约会有 10 个的 p 值低于 0.05。" },
+      { id: 't-fwer', html: "<b>Bonferroni</b> 校正将阈值直接除以检验次数。这能把“哪怕出现一次假阳性”的概率控制在设定错误率以下（即族错误率）。检验寥寥几个假说时这很合适，但用于筛选成千上万个基因时则过于严苛。" },
+      { id: 't-bh', html: "<b>Benjamini-Hochberg</b> 校正的做法是：将所有 p 值从小到大排序，找到最后一个满足“p 值 ≤ 排序位次 × 设定错误率 ÷ 检验总数”的基因，并将它以及排在它前面的所有基因一并判为显著。由此，在所有被判为显著的结果中，假阳性的期望占比不超过该设定错误率——即<b>错误发现率</b>。某个基因的校正后 p 值（padj、FDR），就是能使它被判为显著的最小错误率阈值。" },
+      { id: 't-avg', html: "这一错误率控制是在大量重复实验的平均意义下成立的，而非保证每一次实验都恰好不超标。其理论前提是各项检验相互独立或呈正相关；尽管基因之间并不完全独立，这一方法在实践中仍被广泛采用。" },
+      { id: 't-filter', html: "检验总数在一定程度上是可以主动选择的。那些计数过低、根本不可能达到显著的基因会在多重检验校正前被预先滤除（如 edgeR 的 filterByExpr、DESeq2 的独立过滤），需要校正的检验次数随之减少。" },
+      { id: 't-tools', html: "看结果表时，务必核对“校正后（adjusted）”具体指哪种方法。DESeq2、edgeR 和 limma 默认报告 Benjamini-Hochberg 校正结果，而 Seurat 的 FindMarkers 默认则按数据集中的全部基因数做 Bonferroni 校正。" },
+      { id: 't-known', html: "游戏之所以知道哪些效应是真实的，是因为数据由它自己生成。面对真实数据时没人知道标准答案，正因如此，校正规则必须依据它所控制的假阳性率来事先选定，而不能看着结果反过来挑规则。" },
+      { id: 't-toy', html: G.fmtText("阶梯上所用的检验沿用公式台的 ~ donor + visit，对 {0} 中 200 个基因各自的 log2 伪 bulk 表达水平进行检验。在 12 位患者都配对采样的情况下，这等价于配对 t 检验。", [G.sys.changes.stairs.cells]) },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'The <b>highlighted values</b> are the rate and the rule on the stairs. The bright line is the rule in use.',
+      title: "用代码完成同一步",
+      intro: "<b>高亮显示的值</b>对应你在阶梯上选定的错误率与校正规则；高亮的那行代码即当前启用的规则。",
       tabs: [
         { id: 'r', label: 'R', html:
           '<pre class="code"><span class="c"># p: one p-value for each gene tested</span>\n' +
@@ -92,7 +92,7 @@ function showBook() {
           '<span class="k">sum</span>(res$padj &lt; ' + q + ', na.rm = TRUE)\n\n' +
           '<span class="c"># edgeR, limma: BH unless told otherwise</span>\n' +
           '<span class="k">topTags</span>(qlf, n = Inf,\n    adjust.method = <span class="s">"BH"</span>)</pre>' },
-        { id: 'py', label: 'Python · statsmodels', html:
+        { id: 'py', label: "Python · statsmodels", html:
           '<pre class="code"><span class="k">from</span> statsmodels.stats.multitest <span class="k">import</span> (\n    multipletests)\n\n' +
           '<span class="c"># p: one p-value for each gene tested</span>\n' +
           on('plain', 'called = p &lt; ' + q) + '\n' +
@@ -102,7 +102,7 @@ function showBook() {
           '<span class="c"># PyDESeq2 adjusts by BH. Tell it the rate</span>\n' +
           'res = <span class="k">DeseqStats</span>(\n    dds,\n    contrast=[<span class="s">"visit"</span>, <span class="s">"after"</span>, <span class="s">"before"</span>],\n    alpha=' + q + ',\n)\nres.<span class="k">summary</span>()\n' +
           '(res.results_df[<span class="s">"padj"</span>] &lt; ' + q + ').<span class="k">sum</span>()</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="k">from</span> cytearc.plotting <span class="k">import</span> (\n    CellField, StudyDesign)\n\n' +
           '<span class="c"># each donor after against before, gene\n# by gene, on the mean of their cells</span>\n' +
           'result = ds.compare.<span class="k">test</span>(\n    genes,\n    CellField(<span class="s">"visit"</span>),\n    cell_selection=cells,\n    groups=[<span class="s">"before"</span>, <span class="s">"after"</span>],\n    study_design=StudyDesign(\n        sample_by=<span class="s">"sample"</span>,\n        pair_by=<span class="s">"donor"</span>),\n    test=<span class="s">"wilcoxon"</span>,\n' +
@@ -124,9 +124,9 @@ G.scenes.stairs = {
     phase = 'load'; load = 0; ri = 0; qi = 1; res = null; rsel = 0; slips = 0; lastSync = null; swing = -9; view = null;
     cells = G.sys.changes.stairs.cells;
     beats = new G.Beats([
-      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: '200 genes in ' + cells + ', each tested on the twelve patients and sorted by p-value. The smallest p is the lowest step.' },
-      { spot: [SX, 14, SW, 114], say: 'Where nothing changed, a p-value can land anywhere, so the bars are level. The tall bar near zero is where something did.' },
-      { spot: [0, 130, VW, 50], say: 'Pick a rule and a rate. Steps under the line light up: allow one false alarm in twenty, and keep most of what is real.' },
+      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: G.fmtText("{0} 中的 200 个基因，均在 12 位患者上逐一检验并按 p 值从小到大排序。p 值最小的那一个就是最底下的那级台阶。", [cells]) },
+      { spot: [SX, 14, SW, 114], say: "没有发生变化的基因，p 值落在哪儿都有可能，所以直方图呈平坦一片；靠近 0 的那根高柱子，才是真正发生变化的地方。" },
+      { spot: [0, 130, VW, 50], say: "选定一条规则和错误率。标尺线以下的台阶都会点亮：容许每二十个里至多一个假阳性，同时尽量留住真实效应。" },
     ]);
     showBook();
   },
@@ -154,12 +154,12 @@ G.scenes.stairs = {
   },
   draw() {
     R(0, 0, VW, VH, '#14100c');
-    if (phase === 'load') { G.roomHeader('5-3  THE STAIRS', C.lilac, true); T('SORTING TWO HUNDRED GENES...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("5-3  阶梯", C.lilac, true); T("正在排序两百个基因……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     drawStairs(); drawSide();
-    G.roomHeader('5-3  THE STAIRS', C.lilac, true);
+    G.roomHeader("5-3  阶梯", C.lilac, true);
     const y0 = 130;
     if (phase === 'locked' || phase === 'result') {
-      const act = G.resultDraw(y0, verdict(), res.pass, rsel, res.pass ? 'TRY ANOTHER' : 'CHANGE THE RULE', 'KEEP THIS RULE');
+      const act = G.resultDraw(y0, verdict(), res.pass, rsel, res.pass ? "换一个试试" : "更换规则", "保留此规则");
       if (act === 'keep') keep(); else if (act === 'retry') retry();
       return;
     }
@@ -167,10 +167,10 @@ G.scenes.stairs = {
     const live = phase === 'play';
     /* the rule and the rate in use are the lit ones */
     RULES.forEach((r, i) => { if (G.button('rule' + i, r.x, y0 + 4, r.w, 16, r.name, { primary: i === ri, fill: '#8a5a12', accent: C.amber }) && live) setRule(i); if (i === ri) R(r.x + 2, y0 + 20, r.w - 4, 1, C.amber); });
-    T('RATE', 10, y0 + 28, C.fog);
+    T("错误率", 10, y0 + 28, C.fog);
     TR().RATES.forEach((q, i) => { if (G.button('rate' + i, 58 + i * 30, y0 + 24, 27, 15, pct(q), { primary: i === qi, fill: '#8a5a12', accent: C.amber }) && live) setRate(i); if (i === qi) R(60 + i * 30, y0 + 39, 23, 1, C.amber); });
-    T(G.kt('LEFT, RIGHT: RULE   UP, DOWN: RATE', 'TAP A RULE AND A RATE'), 10, y0 + 41, C.steel);
-    if (G.button('check', 250, y0 + 8, 64, 28, 'CHECK', { primary: true, focus: live }) && live) check();
+    T(G.kt("左右键：选规则   上下键：调错误率", "点击选择规则与错误率"), 10, y0 + 41, C.steel);
+    if (G.button('check', 250, y0 + 8, 64, 28, "检查", { primary: true, focus: live }) && live) check();
     if (phase === 'intro') beats.draw();
   },
 };
@@ -202,31 +202,31 @@ function drawStairs() {
     const y = Math.round(sy(r.cut)); G.hdash(X0, X0 + Math.round(CW * u), y, C.paper, 4, 2); G.hdash(X0, X0 + Math.round(CW * u), y - 1, '#b0303a', 4, 2);
   }
   /* what the chart is showing */
-  T('P', PX + 3, PY + 3, C.steel); T(view[1] < 0.02 ? view[1].toFixed(3) : view[1].toFixed(2), PX + 11, PY + 3, C.steel);
-  T('THE FIRST ' + Math.round(view[0]) + ' OF ' + m + ' GENES', PX + PW - 4, PY + PH - 10, C.steel, { a: 'right' });
-  const lab = rule() === 'plain' ? 'P UP TO ' + rate() : rule() === 'bonf' ? 'P UP TO ' + rate() + ' / ' + m : 'P UP TO RANK x ' + rate() + ' / ' + m;
+  T("P", PX + 3, PY + 3, C.steel); T(view[1] < 0.02 ? view[1].toFixed(3) : view[1].toFixed(2), PX + 11, PY + 3, C.steel);
+  T(G.fmtText("共 {1} 个基因，前 {0} 个", [Math.round(view[0]), m]), PX + PW - 4, PY + PH - 10, C.steel, { a: 'right' });
+  const lab = rule() === 'plain' ? G.fmtText("P ≤ {0}", [rate()]) : rule() === 'bonf' ? G.fmtText("P ≤ {0} / {1}", [rate(), m]) : G.fmtText("P ≤ 位次 × {0} / {1}", [rate(), m]);
   T(lab, PX + PW - 4, PY + 3, C.paper, { a: 'right' });
 }
 function drawSide() {
   const x = SX, wd = SW, r = now(), shownRes = phase === 'locked' || phase === 'result';
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
   /* every p-value, in twenty bins from 0 to 1 */
-  T('ALL ' + st.m + ' P-VALUES', x + 6, 17, C.mist);
+  T(G.fmtText("全部 {0} 个 p 值", [st.m]), x + 6, 17, C.mist);
   const top = Math.max.apply(null, hist), bw = 4, bx = x + 9, by = 58;
   hist.forEach((h, i) => { const hh = Math.max(1, Math.round(h / top * 28)); R(bx + i * bw, by - hh, bw - 1, hh, i === 0 ? C.amber : C.steel); });
   R(bx - 1, by, 20 * bw + 1, 1, C.slate); T('0', bx - 1, by + 2, C.steel); T('1', bx + 20 * bw - 5, by + 2, C.steel);
   R(x + 5, 70, wd - 10, 1, C.slate);
   if (shownRes) {
-    T('LIT', x + 6, 74, C.fog); T(String(res.lit), x + wd - 6, 74, C.white, { a: 'right', f: 'smb' });
-    R(x + 7, 87, 5, 5, C.mint); T('REAL', x + 16, 85, C.fog); T(res.real + ' OF ' + st.real, x + wd - 6, 85, res.full ? C.mint : C.coral, { a: 'right', f: 'smb' });
-    R(x + 7, 98, 5, 5, C.coral); T('FALSE', x + 16, 96, C.fog); T(String(res.wrong), x + wd - 6, 96, res.clean ? C.mint : C.coral, { a: 'right', f: 'smb' });
-    if (res.pass) G.stars(x + 6, 112, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), x + wd - 6, 112, C.steel, { a: 'right' });
+    T("已点亮", x + 6, 74, C.fog); T(String(res.lit), x + wd - 6, 74, C.white, { a: 'right', f: 'smb' });
+    R(x + 7, 87, 5, 5, C.mint); T("真实效应", x + 16, 85, C.fog); T(G.fmtText("{0} / {1}", [res.real, st.real]), x + wd - 6, 85, res.full ? C.mint : C.coral, { a: 'right', f: 'smb' });
+    R(x + 7, 98, 5, 5, C.coral); T("假阳性", x + 16, 96, C.fog); T(String(res.wrong), x + wd - 6, 96, res.clean ? C.mint : C.coral, { a: 'right', f: 'smb' });
+    if (res.pass) G.stars(x + 6, 112, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), x + wd - 6, 112, C.steel, { a: 'right' });
     return;
   }
-  T('LIT', x + 6, 74, C.fog); T(String(r.lit), x + wd - 6, 71, C.amber, { a: 'right', f: 'lg' });
+  T("已点亮", x + 6, 74, C.fog); T(String(r.lit), x + wd - 6, 71, C.amber, { a: 'right', f: 'lg' });
   /* how many steps this line would light if nothing had changed in any gene */
-  T('BY CHANCE', x + 6, 92, C.fog); T('ALONE', x + 6, 101, C.fog);
+  T("纯属偶然", x + 6, 92, C.fog); T("期望线", x + 6, 101, C.fog);
   T(r.chance >= 10 ? String(Math.round(r.chance)) : r.chance < 0.05 ? '0' : r.chance.toFixed(1), x + wd - 6, 93, C.white, { a: 'right', f: 'lg' });
-  T(G.kt('SPACE: CHECK', 'THEN TAP CHECK'), x + 6, 117, C.steel);
+  T(G.kt("空格：检查", "再点击检查"), x + 6, 117, C.steel);
 }
 })();

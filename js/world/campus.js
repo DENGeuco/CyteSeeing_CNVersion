@@ -13,8 +13,8 @@ const PLOTS = [[20, 150], [62, 146], [114, 134], [168, 146], [222, 132], [276, 1
 const HERO = { skin: C.skin1, hair: '#3a2a22', style: 'short', coat: C.paper, shirt: C.cyan, pants: '#2c3a5e', shoes: C.ink };
 const TREES = [[30, 112], [84, 104], [140, 100], [196, 100], [300, 150], [262, 160], [300, 60], [272, 34], [200, 26], [136, 26], [70, 34], [26, 26], [142, 164], [12, 80]];
 const SUMMON = [
-  'YOU: Tomo, could you run the stages before this one for me? Default settings are fine.',
-  'TOMO: (typing) ...done. Default settings everywhere. Please do not look at the plots.',
+  "你：托莫，能帮我把这之前的几个阶段先跑一下吗？用默认参数就行。",
+  "托莫：（敲键盘）……跑完了，全程默认参数。求你千万别点开图看。",
 ];
 
 let nodes, at, hx, hy, way, facing, moving, talk, talkAfter, ask, lastBook;
@@ -39,12 +39,12 @@ function say(lines, after) { talk = new G.Beats(lines.map(l => ({ say: l }))); t
 function showBook() {
   const sc = G.scenario();
   G.book.show({
-    floor: 'The institute', room: sc.title.charAt(0) + sc.title.slice(1).toLowerCase(), file: 'js/scenarios.js', fileText: 'add a stage or a project', fileTail: ' yourself.', methods: true,
+    floor: "研究所", room: sc.title.charAt(0) + sc.title.slice(1).toLowerCase(), file: 'js/scenarios.js', fileText: "添加新阶段或新项目", fileTail: "，亲自参与。", methods: true,
     goals: nodes.filter(n => n.kind === 'stage' && n.open).map(n => ({ id: n.id, text: (n.n ? n.n + '. ' : '') + n.name.charAt(0) + n.name.slice(1).toLowerCase() + ': ' + G.STAGES[n.id].what.toLowerCase() + (done(n) ? ' (' + stars(n) + (stars(n) === 1 ? ' star)' : ' stars)') : '') })),
     notes: [
-      { id: 'm-road', open: true, html: 'The road is the project. Every project starts the same way, because the data is made the same way. Where it goes after that depends on the question.' },
-      { id: 'm-skip', open: true, html: 'A stage works on what the stages before it make. Skip one and your student Tomo will run it for you, with default settings and no stars.' },
-      { id: 'm-more', open: true, html: 'More tissues and more kinds of project are on the way. To ask for one, use the request board by the gate, or <a href="' + G.REPO + '/issues/new" target="_blank" rel="noopener">open an issue on GitHub</a>.' },
+      { id: 'm-road', open: true, html: "这条路就是你的项目流程。每个项目的起点都相同，因为单细胞数据的生成方式本就一样；至于后面通向何方，则取决于你的科学问题。" },
+      { id: 'm-skip', open: true, html: "每个阶段都以前面阶段产出的数据为基础。如果你跳过某个阶段，你的学生托莫会用默认参数替你代跑，但跳过的部分不会获得星级。" },
+      { id: 'm-more', open: true, html: G.fmtText("更多组织和项目类型正在路上。想点单的话，可以使用大门口的需求板，或者<a href=\"{0}/issues/new\" target=\"_blank\" rel=\"noopener\">在 GitHub 上提交 Issue</a>。", [G.REPO]) },
     ],
     term: null,
   });
@@ -62,19 +62,19 @@ function goIn(n) {
   if (n.kind === 'board') {
     /* the sheet, where a request is counted; where nothing is counted, the way to GitHub */
     ask = G.requests.sheet('board', () => { ask = null; }) ||
-      { text: 'REQUESTS: Missing a tissue, or a kind of project? Ask for it on GitHub, and it joins the queue.', opts: ['NOT NOW', 'OPEN GITHUB'], sel: 1, pick: k => { ask = null; if (k === 1) G.requests.github(); } };
+      { text: "需求板：缺少某种组织或某类项目？在 GitHub 上提一下，它就会加入开发队列。", opts: ["暂不", "打开 GitHub"], sel: 1, pick: k => { ask = null; if (k === 1) G.requests.github(); } };
     G.sfx('blip'); return;
   }
   if (n.kind === 'bay') { G.sfx('door'); G.go('corridor', { floor: 'bay', from: 'lift' }); return; }
-  if (n.kind === 'soon') { G.sfx('bad'); say(['SIGN: BUILDING SITE. This stage is planned, and nobody has built it yet. It is open source: you could.']); return; }
-  if (!n.open) { G.sfx('bad'); say(['SIGN: This stage is built, but not yet for ' + G.sys.name.toLowerCase() + '. It is next on the list.']); return; }
+  if (n.kind === 'soon') { G.sfx('bad'); say(["告示牌：施工中。这个阶段已列入规划，但还没有人建好。本项目完全开源——你也可以来动手搭建。"]); return; }
+  if (!n.open) { G.sfx('bad'); say([G.fmtText("告示牌：这个阶段已经建好了，只是尚未适配{0}样本，下一个就轮到它了。", [G.sys.name.toLowerCase()])]); return; }
   /* what the stages before this one should have made */
   const r = G.route(), need = []; r.slice(0, r.indexOf(n.id)).forEach(id => G.STAGES[id].makes.forEach(k => need.push(k)));
   const missing = need.filter(k => !G.state.rooms[k].done);
   if (missing.length) {
     G.sfx('blip');
-    ask = { text: n.name + ': This stage works on what the stages before it make, and you have not made it. Do it yourself, or ask Tomo?', opts: ['DO IT MYSELF', 'ASK TOMO'], sel: 0,
-      pick: k => { ask = null; if (k === 1) say(SUMMON, () => { G.hall.summon(missing); G.go('corridor', { floor: n.id, from: 'lift', toast: 'TOMO DID THE STAGES BEFORE THIS ONE. NO STARS FOR THAT.' }); }); } };
+    ask = { text: G.fmtText("{0}：进入本阶段需要前面阶段产出的数据，而你还没有生成这些数据。要自己动手，还是叫托莫代跑？", [n.name]), opts: ["自己动手", "让托莫代跑"], sel: 0,
+      pick: k => { ask = null; if (k === 1) say(SUMMON, () => { G.hall.summon(missing); G.go('corridor', { floor: n.id, from: 'lift', toast: "托莫已代跑前面的阶段，这部分不计星级。" }); }); } };
     return;
   }
   G.sfx('door'); G.go('corridor', { floor: n.id, from: 'lift' });
@@ -211,10 +211,10 @@ function place(n, i) {
 }
 /* what the place the player stands at is, and what can be done there */
 function prompt(n) {
-  const name = n.kind === 'board' ? 'REQUEST BOARD' : n.kind === 'bay' ? 'ARRIVALS: CHOOSE OR CHANGE YOUR PROJECT'
-    : n.kind === 'soon' ? 'BUILDING SITE: ' + n.name : !n.open ? 'BUILDING SITE: ' + n.name + ', FOR THESE CELLS' : (n.n ? n.n + '  ' : '') + n.name + ': ' + G.STAGES[n.id].what;
-  const what = n.kind === 'board' ? 'READ' : n.kind === 'soon' || n.open === false ? 'READ THE SIGN' : 'GO IN';
-  const hint = G.kt('ARROWS: WALK   SPACE: ' + what, 'TAP A PLACE TO GO THERE');
+  const name = n.kind === 'board' ? "需求板" : n.kind === 'bay' ? "到达大厅：选择或切换项目"
+    : n.kind === 'soon' ? G.fmtText("施工中：{0}", [n.name]) : !n.open ? G.fmtText("施工中：{0}（暂未适配此样本）", [n.name]) : (n.n ? n.n + '  ' : '') + n.name + ': ' + G.STAGES[n.id].what;
+  const what = n.kind === 'board' ? "阅读" : n.kind === 'soon' || n.open === false ? "查看告示牌" : "进入";
+  const hint = G.kt(G.fmtText("方向键：移动   空格：{0}", [what]), "点击地点即可前往");
   R(0, VH - 22, VW, 22, 'rgba(8,12,26,.9)'); R(0, VH - 22, VW, 1, C.slate);
   T(name, 6, VH - 20, n.kind === 'stage' && n.open ? n.col : C.fog, { f: 'smb' }); T(hint, 6, VH - 10, C.steel);
 }

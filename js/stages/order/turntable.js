@@ -42,13 +42,13 @@ function release() {
 function arrived() { ran[anim.road] = true; shown = anim.road; front = 1.2; anim = null; G.sfx('drop'); lights(); }
 function setRoot() {
   if (shown < 0) { G.sfx('bad'); return; }
-  if (!bothEnds()) { G.sfx('bad'); tell('The band has two ends, and an engine has gone to one of them. Send one to the other end too, and compare the lamps.', false); return; }
+  if (!bothEnds()) { G.sfx('bad'); tell("这条细胞带有两个端点，你只向其中一端派出了机车。也往另一端派一辆，对比一下指示灯吧。", false); return; }
   G.state.tries.turntable++; G.save();
   const o = L().order(shown);
   if (shown !== L().stem()) {
     slips++; guessed = true; G.sfx('bad'); lights();
-    tell(o.back ? 'Here ' + W.early + ' is brightest at the far end. ' + W.Stem + ' are the stem cells, so this order tells the story backwards.'
-      : 'From the middle the count runs both ways, and cells of the two halves share numbers. A root belongs at an end.', false);
+    tell(o.back ? G.fmtText("这里 {0} 在远端最亮。{1}才是干细胞，所以这个顺序把发育故事讲反了。", [W.early, W.Stem])
+      : "从中间出发，编号会朝两头同时推进，左右两半的细胞就会拿到相同的拟时序编号。起点应当设在端点上。", false);
     return;
   }
   res = { stars: slips === 0 ? 3 : slips === 1 ? 2 : 1 }; phase = 'result'; rsel = 1; onSet = false;
@@ -70,24 +70,24 @@ function restart() { slips = 0; guessed = false; res = null; build(); phase = 'p
 function showBook() {
   const cell = W.label;
   G.book.show({
-    floor: 'The Marshalling Yard · Station 5-1', room: 'The turntable', aim: 'The cells lie in a band. Find the end the line starts from, and set the root there.',
+    floor: "编组站 · 5-1 站", room: "转盘", aim: "细胞排成一条带状。找出轨迹起始的那一端，并将起点设在那里。",
     file: 'js/stages/order/turntable.js',
     goals: [
-      { id: 'ends', text: 'An engine has run from both ends of the band' },
-      { id: 'root', text: 'The root is set where the stem-cell gene comes first' },
+      { id: 'ends', text: "已从细胞带两端各派出一辆机车" },
+      { id: 'root', text: "起点已设在干细胞基因率先亮起的那一端" },
     ],
     notes: [
-      { id: 't-snap', open: true, html: 'A tissue is taken apart once, and its cells are caught wherever each one had got to. Putting them in order along the process they were going through is <b>trajectory inference</b>, and a cell\'s place in the order is its <b>pseudotime</b>.' },
-      { id: 't-root', open: true, html: 'Pseudotime is counted from a <b>root</b>, and most methods have to be told where it is: a cell, or a cluster. The authors of Slingshot recommend choosing it from prior knowledge: when a sample was collected, or established marker genes.' },
-      { id: 't-dpt', html: '<b>Diffusion pseudotime</b> (DPT) measures how far a cell is from the root by random walks over the neighbour graph, which take every route into account and not only the shortest. Monocle 3 measures the distance along a graph that it fits through the cells, and Slingshot along a smooth curve through the clusters.' },
-      { id: 't-many', html: 'Different methods give different orders on the same cells. Compare an order with what is known before building on it: here, that ' + W.stem + ' come first.' },
-      { id: 't-toy', html: 'In this game pseudotime is the shortest way through the neighbour graph from the root cells, as a share of the longest such way. The two ends of the band are found from the graph alone: the cell furthest from any cell, and then the cell furthest from that one.' },
+      { id: 't-snap', open: true, html: "组织在某一刻被解离，每个细胞都被定格在它当时走到的位置。沿着它们正在经历的生物学过程将这些细胞排成顺序，称为<b>轨迹推断</b>；而单个细胞在这个顺序中所处的位置，就是它的<b>拟时序</b>。" },
+      { id: 't-root', open: true, html: "拟时序从一个<b>起点</b>（根节点）开始计算，大多数方法都需要由人指定起点所在——可以是一个细胞，也可以是一个细胞簇。Slingshot 的作者建议依据先验知识来指定起点，例如样本采集时间或公认的标记基因。" },
+      { id: 't-dpt', html: "<b>扩散拟时序</b>（DPT）通过在近邻图上进行随机游走来衡量细胞到起点的距离，从而兼顾所有可能路径，而不仅仅是最短路径。Monocle 3 沿其拟合穿过细胞的主图计算距离，Slingshot 则沿穿过各细胞簇的平滑主曲线计算距离。" },
+      { id: 't-many', html: G.fmtText("不同方法对同一批细胞给出的排序不尽相同。在以此为基础展开后续分析前，先拿它与已知事实对照：在这里，已知{0}排在最前面。", [W.stem]) },
+      { id: 't-toy', html: "在本游戏中，拟时序定义为在近邻图中从起点细胞出发的最短路径长度占最长此类路径的比例。细胞带的两个端点仅由近邻图自动找出：先找到离任意细胞最远的那个细胞，再找到离它最远的细胞。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'Every tool is told where the line starts. Here that is the cluster named <b>' + cell + '</b>.',
+      title: "用代码完成同一步",
+      intro: G.fmtText("每个工具都需要被告知轨迹从哪里开始。在这里，起点是名为 <b>{0}</b> 的细胞簇。", [cell]),
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np\n<span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           'sc.pp.<span class="k">neighbors</span>(adata, n_pcs=10)\nsc.tl.<span class="k">diffmap</span>(adata)\n\n' +
           '<span class="c"># the root: one cell of the cluster\n# that is known to come first</span>\n' +
@@ -95,13 +95,13 @@ function showBook() {
           'sc.tl.<span class="k">dpt</span>(adata)\n\n' +
           '<span class="c"># look: does the stem-cell gene come\n# first, and the late gene last?</span>\n' +
           'sc.pl.<span class="k">umap</span>(adata, color=[\n    <span class="s">"dpt_pseudotime"</span>,\n    <span class="s">"' + W.early + '"</span>, <span class="s">"' + W.late + '"</span>])</pre>' },
-        { id: 'sl', label: 'R · Slingshot', html:
+        { id: 'sl', label: "R · Slingshot", html:
           '<pre class="code"><span class="k">library</span>(slingshot)\n' +
           '<span class="c"># a tree through the clusters, then a\n# smooth curve along each lineage</span>\n' +
           'sce &lt;- <span class="k">slingshot</span>(sce,\n    clusterLabels = <span class="s">"cell_type"</span>,\n    reducedDim = <span class="s">"PCA"</span>,\n    start.clus = <span class="s">"' + cell + '"</span>)\n\n' +
           '<span class="c"># one column of pseudotime per lineage</span>\n' +
           '<span class="k">head</span>(<span class="k">slingPseudotime</span>(sce))</pre>' },
-        { id: 'mo', label: 'R · Monocle 3', html:
+        { id: 'mo', label: "R · Monocle 3", html:
           '<pre class="code"><span class="k">library</span>(monocle3)\n' +
           'cds &lt;- <span class="k">cluster_cells</span>(cds)\n' +
           '<span class="c"># a graph fitted through the cells</span>\n' +
@@ -110,7 +110,7 @@ function showBook() {
           'first &lt;- <span class="k">colnames</span>(cds)[\n    <span class="k">colData</span>(cds)$cell_type ==\n        <span class="s">"' + cell + '"</span>]\n' +
           'cds &lt;- <span class="k">order_cells</span>(cds,\n    root_cells = first)\n' +
           '<span class="k">head</span>(<span class="k">pseudotime</span>(cds))</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># CyteArc is told where cells enter the\n# process and where they leave it</span>\n' +
           'run = ds.pipeline.<span class="k">open</span>(label=<span class="s">"rna"</span>)\n' +
           'graph = run[<span class="s">"connectivity_map"</span>]\n' +
@@ -133,9 +133,9 @@ G.scenes.turntable = {
     phase = 'load'; load = 0; slips = 0; guessed = false; res = null; rsel = 0; say = null; anim = null; shown = -1; road = -1; ran = [false, false, false];
     W = G.sys.order.turntable;
     beats = new G.Beats([
-      { spot: [PX - 1, PY - 1, PW + 2, 72], say: 'Each dot is a cell of one lineage. They lie in a band, because cells were caught at every point of one process.' },
-      { spot: [PIT[0] - 40, PIT[1] - 22, 80, 40], say: 'Swing the bridge to an end and release an engine. A wave numbers each cell by how far along it is: its pseudotime.' },
-      { spot: [SX, 14, SW, 114], say: 'The lamps show two genes along that order: ' + W.early + ', ' + W.earlyIs + ', and ' + W.late + ', ' + W.lateIs + '.' },
+      { spot: [PX - 1, PY - 1, PW + 2, 72], say: "每个圆点代表同一谱系中的一个细胞。它们连成一条细胞带，因为这些细胞恰好定格在同一发育过程的各个节点上。" },
+      { spot: [PIT[0] - 40, PIT[1] - 22, 80, 40], say: "把转盘桥转到一端，放出一辆机车。一道推进波会按每个细胞沿线的远近为其编号——这就是它的拟时序。" },
+      { spot: [SX, 14, SW, 114], say: G.fmtText("指示灯沿这一顺序显示两个基因：{0}，{1}；以及 {2}，{3}。", [W.early, W.earlyIs, W.late, W.lateIs]) },
     ]);
     showBook();
   },
@@ -162,22 +162,22 @@ G.scenes.turntable = {
   },
   draw() {
     R(0, 0, VW, VH, '#0f1118');
-    if (phase === 'load') { G.roomHeader('5-1  THE TURNTABLE', C.cyan, true); T('SHUNTING THE CELLS INTO THE YARD...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("5-1 转盘", C.cyan, true); T("正在将细胞调车入站……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     drawYard(); drawLamps();
-    G.roomHeader('5-1  THE TURNTABLE', C.cyan, true);
+    G.roomHeader("5-1 转盘", C.cyan, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, 'The cells fit either order equally well. Nothing in them says where a line starts. What is known about ' + W.stem + ' does.', true, rsel, 'START AGAIN', 'KEEP THIS ROOT');
+      const act = G.resultDraw(y0, G.fmtText("正反两种顺序都同样契合这批细胞。细胞本身并没有写明轨迹从哪头开始，真正能给出答案的，是关于{0}的已知知识。", [W.stem]), true, rsel, "重新开始", "保留此起点");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
-      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
+      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }
     G.strip(y0);
     const live = phase === 'play' && !anim;
-    T('ENGINES SENT', 10, y0 + 5, C.fog); T(String(sent), 10, y0 + 14, C.white, { f: 'lg' });
-    T(G.kt('ARROWS: SWING', 'TAP THE END'), 10, y0 + 31, C.steel); T(G.kt('DOWN: SET ROOT', 'OF A ROAD'), 10, y0 + 40, C.steel);
-    if (G.button('release', 106, y0 + 8, 98, 28, 'RELEASE ENGINE', { primary: true, focus: live && !onSet, disabled: road < 0 }) && live) { onSet = false; release(); }
-    if (G.button('set', 212, y0 + 8, 100, 28, 'SET THE ROOT', { focus: live && onSet, disabled: shown < 0, accent: C.amber }) && live) { onSet = true; setRoot(); }
+    T("已派机车", 10, y0 + 5, C.fog); T(String(sent), 10, y0 + 14, C.white, { f: 'lg' });
+    T(G.kt("方向键：转动", "点击一条轨道"), 10, y0 + 31, C.steel); T(G.kt("下键：设起点", "的末端"), 10, y0 + 40, C.steel);
+    if (G.button('release', 106, y0 + 8, 98, 28, "放出机车", { primary: true, focus: live && !onSet, disabled: road < 0 }) && live) { onSet = false; release(); }
+    if (G.button('set', 212, y0 + 8, 100, 28, "设定起点", { focus: live && onSet, disabled: shown < 0, accent: C.amber }) && live) { onSet = true; setRoot(); }
     if (live && road < 0) G.cue(PIT[0], PIT[1] - PR - 4, true);
     else if (live && bothEnds() && !onSet) G.cue(262, y0 + 7, true);
     if (phase === 'intro') beats.draw();
@@ -213,12 +213,12 @@ function drawYard() {
   let ex = PIT[0], ey = PIT[1];
   if (anim && anim.t < RUN) { const f = G.ease(anim.t / RUN), q = tips[anim.road]; ex = G.lerp(PIT[0], q[0], f); ey = G.lerp(PIT[1], q[1], f); }
   if (!anim || anim.t < RUN) { R(ex - 3, ey - 3, 7, 7, '#2f6e62'); R(ex - 2, ey - 2, 5, 5, '#3f9a88'); R(ex - 1, ey - 1, 2, 2, '#f6dc8c'); }
-  T(G.fmt(ids.length) + ' CELLS', PX + PW - 4, PY + PH - 10, C.steel, { a: 'right' });
+  T(G.fmtText("{0} 个细胞", [G.fmt(ids.length)]), PX + PW - 4, PY + PH - 10, C.steel, { a: 'right' });
 }
 function drawLamps() {
   const x = SX, wd = SW, o = anim ? L().order(anim.road) : shown >= 0 ? L().order(shown) : null, B = L().BINS;
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
-  T('ALONG THE ORDER', x + 6, 17, C.mist);
+  T("沿排序方向", x + 6, 17, C.mist);
   [[W.early, 30], [W.late, 62]].forEach((q, r) => {
     T(q[0], x + 6, q[1], C.white, { f: 'smb' });
     for (let b = 0; b < B; b++) {
@@ -228,9 +228,9 @@ function drawLamps() {
     }
   });
   /* what the colours of the cells mean: from the root outwards */
-  T('ROOT', x + 6, 94, C.steel); T('FAR END', x + wd - 6, 94, C.steel, { a: 'right' });
+  T("起点", x + 6, 94, C.steel); T("远端", x + wd - 6, 94, C.steel, { a: 'right' });
   RAMP.forEach((c, i) => R(x + 36 + i * 8, 96, 7, 5, c));
   R(x + 5, 106, wd - 10, 1, C.slate);
-  T(o ? (anim ? 'NUMBERING...' : 'ALL CELLS NUMBERED') : 'NO ENGINE SENT YET', x + 6, 112, o && !anim ? C.fog : C.steel);
+  T(o ? (anim ? "正在编号……" : "全部细胞已编号") : "尚未派出机车", x + 6, 112, o && !anim ? C.fog : C.steel);
 }
 })();

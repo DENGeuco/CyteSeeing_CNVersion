@@ -11,83 +11,83 @@ const NOOR = { skin: C.skin3, hair: '#15101f', style: 'long', coat: '#5a3f8c', s
 
 /* one hall, one pipeline, six stations */
 const ITEMS = [
-  { id: 'lift', kind: 'lift', x: 44, label: 'GO OUT' },
-  { id: 'rack', kind: 'prop', x: 122, label: 'LISTEN' },
-  { id: 'noor', kind: 'npc', x: 204, label: 'TALK' },
-  { id: 'norm', kind: 'station', x: 300, code: '2-1', name: 'LEVELLER', col: C.cyan },
-  { id: 'duck', kind: 'prop', x: 372, label: 'EXPLAIN' },
-  { id: 'hvg', kind: 'station', x: 444, code: '2-2', name: 'GENE PICKER', col: C.lilac, need: 'norm' },
-  { id: 'seeds', kind: 'prop', x: 516, label: 'SHAKE' },
-  { id: 'pca', kind: 'station', x: 588, code: '2-3', name: 'ROTATOR', col: C.amber, need: 'hvg' },
-  { id: 'elbow', kind: 'prop', x: 660, label: 'LOOK', fig: 'elbow' },
-  { id: 'clog', kind: 'prop', x: 726, label: 'LOOK', ay: 62 },
-  { id: 'knn', kind: 'station', x: 794, code: '2-4', name: 'NEIGHBOURS', col: C.mint, need: 'pca' },
-  { id: 'stickies', kind: 'prop', x: 866, label: 'READ' },
-  { id: 'umap', kind: 'station', x: 938, code: '2-5', name: 'MAP TABLE', col: C.pink, need: 'knn' },
-  { id: 'gpu', kind: 'prop', x: 1010, label: 'WARM HANDS' },
-  { id: 'club', kind: 'station', x: 1086, code: 'FRI', name: 'JOURNAL CLUB', col: C.coral, need: 'umap', label: 'TAKE A SEAT' },
-  { id: 'sky', kind: 'prop', x: 1162, label: 'LOOK OUT' },
+  { id: 'lift', kind: 'lift', x: 44, label: "出门" },
+  { id: 'rack', kind: 'prop', x: 122, label: "凑近听" },
+  { id: 'noor', kind: 'npc', x: 204, label: "对话" },
+  { id: 'norm', kind: 'station', x: 300, code: '2-1', name: "均衡器", col: C.cyan },
+  { id: 'duck', kind: 'prop', x: 372, label: "向它解释" },
+  { id: 'hvg', kind: 'station', x: 444, code: '2-2', name: "基因筛选器", col: C.lilac, need: 'norm' },
+  { id: 'seeds', kind: 'prop', x: 516, label: "摇一摇" },
+  { id: 'pca', kind: 'station', x: 588, code: '2-3', name: "旋转仪", col: C.amber, need: 'hvg' },
+  { id: 'elbow', kind: 'prop', x: 660, label: "查看", fig: 'elbow' },
+  { id: 'clog', kind: 'prop', x: 726, label: "查看", ay: 62 },
+  { id: 'knn', kind: 'station', x: 794, code: '2-4', name: "近邻站", col: C.mint, need: 'pca' },
+  { id: 'stickies', kind: 'prop', x: 866, label: "阅读" },
+  { id: 'umap', kind: 'station', x: 938, code: '2-5', name: "制图台", col: C.pink, need: 'knn' },
+  { id: 'gpu', kind: 'prop', x: 1010, label: "烤烤手" },
+  { id: 'club', kind: 'station', x: 1086, code: 'FRI', name: "期刊俱乐部", col: C.coral, need: 'umap', label: "入座" },
+  { id: 'sky', kind: 'prop', x: 1162, label: "往外看" },
 ];
 
 const LINES = {
   rack: [
-    'SERVER RACK: The cluster. The other kind of cluster. Neither one is ever free.',
-    "SERVER RACK: A label says DO NOT TURN OFF. Underneath, in pencil: 'again'.",
-    'SERVER RACK: Job 4,471 has been pending since Tuesday. It still believes in you.',
+    "服务器机架：集群——是计算集群，不是细胞簇。不管哪一种，都永远不会空闲。",
+    "服务器机架：标签上写着“切勿关机”。下面有人用铅笔添了一句：“别再关了”。",
+    "服务器机架：4,471 号任务从周二就开始排队了。它依然相信你。",
   ],
   duck: [
-    'RUBBER DUCK: You explain your bug to it. Halfway through, you find the bug. The duck takes no credit.',
-    'RUBBER DUCK: It has reviewed more code than anyone else in this building.',
+    "橡皮鸭：你把代码里的 bug 讲给它听，讲到一半自己就找到毛病了。鸭子从不居功。",
+    "橡皮鸭：它审过的代码比这栋楼里任何人都多。",
   ],
   seeds: [
-    'JAR OF SEEDS: Random seeds. Every single one of them is 42.',
-    "JAR OF SEEDS: A note inside: 'If your result needs one particular seed, it is not a result.'",
+    "种子罐：装满随机种子。每一颗都是 42。",
+    "种子罐：里面塞了张纸条：“如果你的结果非得靠某个特定种子才能跑出来，那它就不是结果。”",
   ],
   stickies: [
-    "STICKY NOTES: 'TODO: rerun everything with the correct metadata.' Dated last spring.",
-    "STICKY NOTES: 'final_v2_REAL_final.h5ad'. Somebody has added: 'no'.",
-    "STICKY NOTES: 'Which normalisation did we use?' Three answers, in three different pens.",
+    "便利贴：“TODO：用正确的元数据把所有分析重跑一遍。”落款日期是去年春天。",
+    "便利贴：“final_v2_REAL_final.h5ad”。下面有人补了一句：“并不”。",
+    "便利贴：“我们到底用了哪种归一化方法？”下面有三个答案，用了三支不同的笔。",
   ],
   gpu: [
-    'SPACE HEATER: On closer inspection it is a GPU. It is training something. It heats the whole building.',
-    "SPACE HEATER: The model has been 'almost converged' for a week.",
+    "取暖器：凑近一看，原来是块 GPU。它正在训练什么模型，顺便给整栋楼供暖。",
+    "取暖器：这个模型已经“快要收敛了”整整一周。",
   ],
   sky: [
-    'WINDOW: Clouds. They call this building the Cloud. The actual compute is in the basement.',
-    'WINDOW: A point cloud has no weather. You check anyway.',
+    "窗户：窗外飘着云。大家都管这栋楼叫点云楼，但真正的计算服务器其实都在地下室。",
+    "窗户：点云可没有什么天气。不过你还是看了一眼。",
   ],
   clog: {
-    idle: 'PIPE: A valve and a gauge. The label says "Solving environment". Nothing is stuck in it. Yet.',
+    idle: "管道：一个阀门配一块压力表。标签上写着“正在求解环境”。目前还没卡住——至少暂时没有。",
     hit: [
-      'PIPE: Your data is stuck right here. The label says "Solving environment". It has said that since Tuesday.',
-      'PIPE: You hit it. It prints four thousand lines of dependency conflicts, and one line that matters.',
-      'PIPE: You delete the environment and build it again from nothing. The data moves. Nobody will ever know why.',
+      "管道：你的数据正好卡在这儿。标签上写着“正在求解环境”——从周二起就一直这么写着。",
+      "管道：你敲了它一下。它吐出四千行依赖冲突报错，里面只有一行真正有用。",
+      "管道：你删掉整个环境从零重建。数据居然通了。永远不会有人知道为什么。",
     ],
-    clear: 'PIPE: It flows. Do not update anything. Do not even look at it.',
+    clear: "管道：通了。别更新任何包，甚至别多看它一眼。",
   },
   noorIntro: [
-    'NOOR: I am Noor. I do the analysis round here. No rooms in this hall: one pipeline, six stations, and you walk beside your data.',
-    'NOOR: Start at the first station. Your cells were sequenced to different depths, and right now that is all anyone can see.',
+    "努尔：我叫努尔，这片儿的分析归我管。这座大厅不分房间：一条分析管道，六个站点，你可以一路跟着自己的数据往下走。",
+    "努尔：先去第一站。你的细胞测序深度参差不齐，眼下大家能看到的就只有深度差异。",
   ],
   /* what Noor says depends on how many stations are done */
   noor: [
-    ['NOOR: First station. Until depth is dealt with, every plot you make is a plot of depth.'],
-    ['NOOR: Depth is out of the way. Follow your data down the pipe, and pick the genes that differ between cells.'],
-    ['NOOR: Good genes. The next station squeezes them into a few axes. Bring your sense of direction.'],
-    ['NOOR: Axes found. If the pipe jams on the way, hit it. Then give every cell some neighbours.'],
-    ['NOOR: Every cell knows its neighbours now. The map table turns that web into a picture. Do not fall in love with it.'],
-    ['NOOR: You have a map. Journal club is at the far end, and somebody is about to read far too much into it.'],
-    ['NOOR: That is the whole pipeline. The Bureau turns the web into clusters and names. Ida runs it.',
-      'NOOR: It is next along the road. And remember: a UMAP is a map, not a result. I will keep saying it.'],
+    ["努尔：去第一站吧。在解决测序深度之前，你画出来的每一张图，本质上都只是测序深度图。"],
+    ["努尔：深度问题解决了。顺着管道跟着你的数据往下走，挑出在细胞之间有差异的基因。"],
+    ["努尔：基因挑得不错。下一站会把它们压缩到少数几条坐标轴上。带上你的方向感。"],
+    ["努尔：坐标轴找好了。路上要是管道堵了，敲它两下就行。然后去给每个细胞找些近邻。"],
+    ["努尔：现在每个细胞都认得自己的近邻了。制图台会把这张关系网摊成一幅图。千万别对它动真感情。"],
+    ["努尔：图谱画好了。走廊尽头就是期刊俱乐部，有人正准备对着这张图大做文章呢。"],
+    ["努尔：整条分析流程就到这里。接下来身份鉴定局会把这张网划分成细胞簇并命名，那边由艾达负责。",
+      "努尔：顺着路往前走就是。记住：UMAP 只是图谱，不是结论。这话我会反复强调。"],
   ],
 };
 
 /* the stage's page in the notebook: its steps, and its field notes */
-const GOALS = [['norm', '2-1 Leveller: take sequencing depth out'], ['hvg', '2-2 Gene picker: keep the genes that vary'], ['pca', '2-3 Rotator: find the main axes'],
-  ['knn', '2-4 Neighbours: link each cell to its nearest'], ['umap', '2-5 Map table: draw the map, twice'], ['club', 'Journal club: nod or object']];
+const GOALS = [['norm', "2-1 均衡器：消除测序深度影响"], ['hvg', "2-2 基因筛选器：保留细胞间差异基因"], ['pca', "2-3 旋转仪：找出主要坐标轴"],
+  ['knn', "2-4 近邻站：将每个细胞与最近邻相连"], ['umap', "2-5 制图台：绘制两遍图谱"], ['club', "期刊俱乐部：认同或质疑"]];
 const NOTES = [
-  { id: 'c-one', open: true, html: 'No rooms up here. One pipeline, six stations, and the same 174 cells and 207 genes all the way. What you choose at one station is what the next one gets.' },
-  { id: 'c-jump', open: true, html: 'Press <b>L</b>, or tap MAP, to step out to the map from anywhere. If a station has no data, Tomo can run the steps before it. No stars for work you did not do.' },
+  { id: 'c-one', open: true, html: "这里没有隔间。一条流程贯穿六个站点，自始至终都是同样的 174 个细胞和 207 个基因。你在这一站做出的选择，会直接传给下一站。" },
+  { id: 'c-jump', open: true, html: "在任何地方按 <b>L</b> 或点击“地图”都能回到总览地图。如果某个站点缺少前置数据，托莫可以帮你代跑前面的步骤，但不是你亲手做的步骤不会给星。" },
 ];
 
 /* ---------- the jam ---------- */
@@ -99,12 +99,12 @@ let hit = -99;
 /* what happens when the player uses something that only this hall has */
 function use(it, api) {
   const s = G.state;
-  if (it.id === 'knn' && stuck()) { G.sfx('bad'); api.say(['NO DATA: Your data is stuck in the pipe, just before this station. Go back and hit it.']); return true; }
+  if (it.id === 'knn' && stuck()) { G.sfx('bad'); api.say(["无数据：你的数据卡在管道里了，就在这一站前面。回去敲打管道吧。"]); return true; }
   if (it.id === 'clog') {
     hit = G.t;
     if (stuck()) {
       s.clogHits = (s.clogHits || 0) + 1; G.sfx('pop');
-      if (s.clogHits >= 3) { s.unclog = true; G.save(); api.say([LINES.clog.hit[2]], () => { api.found('clog'); G.toast('THE PIPE IS CLEAR. FOLLOW YOUR DATA.', 4); }); }
+      if (s.clogHits >= 3) { s.unclog = true; G.save(); api.say([LINES.clog.hit[2]], () => { api.found('clog'); G.toast("管道疏通了，跟上你的数据。", 4); }); }
       else { G.save(); api.say([LINES.clog.hit[s.clogHits - 1]]); }
     } else { G.sfx('blip'); api.say([s.unclog ? LINES.clog.clear : LINES.clog.idle], () => api.found('clog')); }
     return true;
@@ -136,7 +136,7 @@ function over(cx) {
   R(x - 9, PIPE + 1, 18, 6, 'rgba(200,240,255,.30)'); R(x - 9, PIPE + 1, 18, 1, 'rgba(255,255,255,.45)'); R(x - 10, PIPE + 2, 1, 4, '#bfe8f4'); R(x + 9, PIPE + 2, 1, 4, '#bfe8f4');
   G.TYPES.forEach((c, i) => R(x - 7 + i * 3, PIPE + 3 + ((i + (moving ? Math.floor(t * 12) : 0)) % 2), 2, 2, c));
   const all = STATIONS.every(i => G.state.rooms[i.id].done);
-  if (!moving && !all && Math.floor(t * 2) % 2 === 0) T(jam ? 'STUCK' : 'YOUR DATA', x, PIPE + 10, jam ? C.coral : C.amber, { a: 'center' });
+  if (!moving && !all && Math.floor(t * 2) % 2 === 0) T(jam ? "卡住了" : "你的数据", x, PIPE + 10, jam ? C.coral : C.amber, { a: 'center' });
 }
 /* what a finished station shows on its monitor: its own step, run on the player's data */
 let thumbs = {}, thumbKey = '';
@@ -182,8 +182,8 @@ function draw(it, x, o) {
     R(x - 1, PIPE + 8, 3, 13, '#2c5a66');
     R(x - 21, 44, 42, 26, '#081418'); R(x - 19, 46, 38, 22, locked ? '#0c1417' : '#0e1630');
     if (done) thumb(it.id).forEach(q => { if (q[5]) G.line(x - 18 + q[0], 47 + q[1], x - 18 + q[2], 47 + q[3], q[4]); else R(x - 18 + q[0], 47 + q[1], q[2], q[3], q[4]); });
-    else if (locked) T('NO DATA', x, 53, '#3f5560', { a: 'center' });
-    else if (Math.floor(t * 2) % 2) T('READY', x, 53, it.col, { a: 'center' });
+    else if (locked) T("无数据", x, 53, '#3f5560', { a: 'center' });
+    else if (Math.floor(t * 2) % 2) T("就绪", x, 53, it.col, { a: 'center' });
     const label = it.code + '  ' + it.name, w = Math.ceil(G.tw(label, 'sm')) + 8;
     G.panel(x - w / 2, 73, w, 12, { border: col, fill: C.ink }); T(label, x, 74, locked ? C.steel : C.fog, { a: 'center' });
     if (it.id === 'club') {
@@ -198,7 +198,7 @@ function draw(it, x, o) {
       R(x - 11, 104, 22, 3, '#16262c');
       R(x + 8, 111, 3, 3, locked ? '#8a3a3a' : done ? C.mint : Math.floor(t * 2) % 2 ? it.col : C.steel);
     }
-    if (done && room.by) T('BY TOMO', x, 120, C.fog, { a: 'center' });
+    if (done && room.by) T("托莫代跑", x, 120, C.fog, { a: 'center' });
     else if (done) G.stars(x - 13, 120, room.stars);
     return true;
   }
@@ -215,7 +215,7 @@ function draw(it, x, o) {
     }
     case 'noor':
       G.panel(x - 25, 52, 50, 12, { border: C.lilac, fill: C.ink });
-      T('DRY LAB', x, 53, C.lilac, { a: 'center' });
+      T("干实验室", x, 53, C.lilac, { a: 'center' });
       G.person(x, WALL - 11, NOOR, { dir: -1, t });
       R(x - 5, 100, 10, 1, C.ink); R(x - 6, 102, 2, 4, C.coral); R(x + 4, 102, 2, 4, C.coral);
       R(x - 26, 116, 52, 16, '#33444d'); R(x - 26, 114, 52, 3, '#4b626d');
@@ -279,7 +279,7 @@ function draw(it, x, o) {
       const ang = jam ? -0.3 + Math.sin(t * 40) * 0.2 : -2.2 + Math.sin(t * 1.3) * 0.15;
       G.line(x, 78, x + Math.cos(ang) * 6, 78 + Math.sin(ang) * 6, C.ink);
       G.ring(x, 100, 6, jam ? C.coral : '#8a3a3a'); R(x - (spin ? 5 : 0), 100 - (spin ? 0 : 5), spin ? 11 : 1, spin ? 1 : 11, jam ? C.coral : '#8a3a3a'); R(x - 1, 99, 3, 3, C.ink);
-      R(x - 12, 110, 24, 9, C.paper); T('ENV', x, 110, C.ink, { a: 'center' });
+      R(x - 12, 110, 24, 9, C.paper); T("环境", x, 110, C.ink, { a: 'center' });
       if (jam) for (let i = 0; i < 3; i++) { const u = (t * 0.9 + i * 0.33) % 1; R(x - 6 + i * 5, 68 - u * 12, 2, 2, 'rgba(230,240,255,' + (0.6 - u * 0.6).toFixed(2) + ')'); }
       return true;
     }
@@ -299,7 +299,7 @@ G.kits = G.kits || {};
 G.kits.map = { ITEMS, LINES, W, GOALS, NOTES, draw, room, over, use, tick, arrive, line: () => null,
   /* while the data sticks, the station after the valve has nothing to work on */
   locked: it => it.id === 'knn' && stuck(),
-  label: it => (it.id === 'clog' && stuck() ? 'HIT THE PIPE' : null),
+  label: it => (it.id === 'clog' && stuck() ? "敲打管道" : null),
   /* the arrow points at the valve until the pipe is clear */
   next: () => (stuck() ? 'clog' : null),
   /* green-grey, for the dry lab */

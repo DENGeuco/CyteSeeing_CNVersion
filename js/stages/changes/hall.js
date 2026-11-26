@@ -12,68 +12,68 @@ const BRASS = C.oil, DULL = '#8a6c40', WOOD = '#6b5134', DARK = '#3a2c1e', STONE
 const RESP = C.coral, REST = '#6f8ff0';
 
 const ITEMS = [
-  { id: 'lift', kind: 'lift', x: 44, label: 'GO OUT' },
-  { id: 'rules', kind: 'prop', x: 108, label: 'READ' },
-  { id: 'amara', kind: 'npc', x: 176, label: 'TALK' },
-  { id: 'scales', kind: 'station', x: 292, code: '5-1', name: 'THE SCALES', col: C.oil, ay: 40 },
-  { id: 'weights', kind: 'prop', x: 386, label: 'LIFT' },
-  { id: 'formula', kind: 'station', x: 480, code: '5-2', name: 'FORMULA BENCH', col: C.cyan, need: 'scales', ay: 40 },
-  { id: 'sacks', kind: 'prop', x: 572, label: 'LOOK' },
-  { id: 'dome', kind: 'prop', x: 638, label: 'LOOK' },
-  { id: 'stairs', kind: 'station', x: 728, code: '5-3', name: 'THE STAIRS', col: C.lilac, need: 'formula', ay: 40 },
-  { id: 'stamps', kind: 'prop', x: 818, label: 'TRY' },
-  { id: 'census', kind: 'station', x: 908, code: '5-4', name: 'THE CENSUS', col: C.mint, need: 'stairs', ay: 40 },
-  { id: 'readout', kind: 'station', x: 1024, code: 'VERA', name: 'THE READ-OUT', col: C.coral, need: 'census', ay: 40, label: 'HAND IT IN' },
+  { id: 'lift', kind: 'lift', x: 44, label: "出门" },
+  { id: 'rules', kind: 'prop', x: 108, label: "阅读" },
+  { id: 'amara', kind: 'npc', x: 176, label: "对话" },
+  { id: 'scales', kind: 'station', x: 292, code: '5-1', name: "天平", col: C.oil, ay: 40 },
+  { id: 'weights', kind: 'prop', x: 386, label: "提起" },
+  { id: 'formula', kind: 'station', x: 480, code: '5-2', name: "公式台", col: C.cyan, need: 'scales', ay: 40 },
+  { id: 'sacks', kind: 'prop', x: 572, label: "查看" },
+  { id: 'dome', kind: 'prop', x: 638, label: "查看" },
+  { id: 'stairs', kind: 'station', x: 728, code: '5-3', name: "阶梯", col: C.lilac, need: 'formula', ay: 40 },
+  { id: 'stamps', kind: 'prop', x: 818, label: "试试" },
+  { id: 'census', kind: 'station', x: 908, code: '5-4', name: "细胞普查", col: C.mint, need: 'stairs', ay: 40 },
+  { id: 'readout', kind: 'station', x: 1024, code: 'VERA', name: "结论汇报台", col: C.coral, need: 'census', ay: 40, label: "提交结论" },
 ];
 
 const LINES = {
   rules: [
-    "RULES OF THE HOUSE: 'No thumbs on the scale. This includes thumbs you did not know you had.'",
-    "RULES OF THE HOUSE: 'Outliers may not be removed from the premises without a reason in writing.'",
-    "RULES OF THE HOUSE: 'The weighmaster does not negotiate p-values. Please stop asking.'",
+    "本房守则：“严禁往秤盘上按大拇指——哪怕是你自己都没意识到的那根大拇指。”",
+    "本房守则：“未经书面说明理由，不得擅自将离群值请出本房。”",
+    "本房守则：“司秤官不接受 p 值讨价还价，请勿再来央求。”",
   ],
   weights: [
-    'WEIGHTS: A rack of brass weights, largest to smallest. The smallest is marked 0.05 and worn shiny from handling.',
-    "WEIGHTS: One slot is empty. The label under it reads 'n'. Somebody always needs a bigger one.",
-    "WEIGHTS: You lift the heaviest. It is stamped 'PRIOR'. You put it back before anyone sees.",
+    "砝码架：一排黄铜砝码，由大到小排列。最小的那枚刻着 0.05，早已被人摸得油光锃亮。",
+    "砝码架：有一个槽位空着，下面的标签写着“n”。永远有人需要一枚更大的。",
+    "砝码架：你提起最重的那枚，上面刻着“先验（PRIOR）”。你趁没人看见，赶紧放了回去。",
   ],
   sacks: [
-    'SACKS: Grain, one sack for each patient. One sack is five times the size of the others, and looks pleased with itself.',
-    'SACKS: A mouse looks out of the big sack. It has been sampling, without replacement.',
-    "SACKS: A tag on the smallest sack. 'Underpowered. Handle with care.'",
+    "谷袋：装满谷物的麻袋，每位患者一袋。其中一袋比别的足足大出五倍，一副洋洋得意的样子。",
+    "谷袋：一只小老鼠从大麻袋里探出头来。它一直在里面做无放回抽样。",
+    "谷袋：最小的麻袋上挂着一张标签：“统计功效不足，轻拿轻放。”",
   ],
   dome: [
-    'GLASS DOME: The house standard, under glass. Everything in here is weighed against it. Nobody has ever weighed it.',
-    "GLASS DOME: A card beside it. 'Believed not to change. Do not breathe on it.'",
-    'GLASS DOME: You breathe on it. Somewhere, a result becomes slightly harder to reproduce.',
+    "玻璃罩：罩子里供着本房基准砝码。这屋里的一切都以它为参照来称重，却从未有人称过它自己。",
+    "玻璃罩：旁边摆着一张卡片：“据信恒定不变，切勿对着哈气。”",
+    "玻璃罩：你还是对着它哈了口气。冥冥之中，某个实验结果又难复现了一分。",
   ],
   stamps: [
-    "STAMPS: A rack of rubber stamps. SIGNIFICANT. NOT SIGNIFICANT. One reads 'TRENDING', and has been filed flat.",
-    "STAMPS: The ink pad for 'NOVEL' is dry. The pad for 'AS EXPECTED' has never been opened.",
-    "STAMPS: At the back, a stamp that reads 'MORE PATIENTS NEEDED'. The handle is worn down to the wood.",
+    "印章架：一排橡胶印章：“显著”“不显著”。还有一枚写着“呈显著趋势”——印面已经被锉平了。",
+    "印章架：“全新发现”的印泥早已见底；“不出所料”那盒则压根没拆过封。",
+    "印章架：最里面藏着一枚印章，写着“尚需扩大患者样本量”。手柄已经磨得露出了木头。",
   ],
   amaraIntro: [
-    'AMARA: Amara. I keep the scales. In this house a thing is weighed before anyone is allowed to believe it.',
-    'AMARA: Your twelve patients are on the books. Six responded and six did not. Start at the scales.',
+    "阿玛拉：我叫阿玛拉，管着这里所有的秤。进了称重房，什么结论都得先上秤称过，才准相信。",
+    "阿玛拉：你的十二位患者已经登记在册：六位应答，六位未应答。先从天平开始吧。",
   ],
   /* Amara only points the way. What each station teaches is said at the station, once. */
   amara: [
-    ['AMARA: The scales first. Bring nothing but the grain.'],
-    ['AMARA: The formula bench is next along. Mind your fingers on the tiles.'],
-    ['AMARA: Two hundred genes are waiting on the stairs. The ruler is by the bottom step.'],
-    ['AMARA: The census jars, along the wall. Count before you conclude.'],
-    ['AMARA: Vera is at the read-out desk, and wants one sentence. Give her one that holds.'],
+    ["阿玛拉：先去天平。只把谷物带过去就行。"],
+    ["阿玛拉：旁边就是公式台。摆弄牌块时小心别夹到手。"],
+    ["阿玛拉：两百个基因正排在阶梯上等着呢。标尺就在最底下的台阶旁。"],
+    ["阿玛拉：靠墙那一排就是细胞普查罐。先数清楚，再下结论。"],
+    ["阿玛拉：维拉正在结论汇报台等着要一句话总结。给她一句经得起推敲的话。"],
     /* what comes next depends on the project: the pack of its cell system says */
-    [() => 'AMARA: It is all on the books now. The next stage ' + G.sys.changes.next + '. The builders are still arguing over the plans.'],
+    [() => G.fmtText("阿玛拉：现在全都记入账簿了。下一阶段{0}。施工队还在为图纸吵个不停呢。", [G.sys.changes.next])],
   ],
 };
 
 /* the stage's page in the notebook: its steps, and its field notes */
-const GOALS = [['scales', '5-1 The Scales: weigh donors, not cells'], ['formula', '5-2 Formula bench: say what the test should answer'], ['stairs', '5-3 The Stairs: test many genes, and keep the false ones few'],
-  ['census', '5-4 The Census: find which cell types changed in number'], ['readout', 'Give Vera one sentence for the clinic']];
+const GOALS = [['scales', "5-1 天平：以供体为单位称重，而非细胞"], ['formula', "5-2 公式台：明确检验要回答的问题"], ['stairs', "5-3 阶梯：检验大量基因，并压低假阳性比例"],
+  ['census', "5-4 细胞普查：找出哪些细胞类型的数量发生了变化"], ['readout', "给维拉一句能交给临床的总结"]];
 const NOTES = [
-  { id: 'h-one', open: true, html: 'Twelve patients, each sampled before and after treatment: 24 samples, five cell types in each. Six patients responded. Everything in this house is worked out from those samples.' },
-  { id: 'h-jump', open: true, html: 'Press <b>L</b>, or tap MAP, to step out to the map from anywhere. If a station has no data, Tomo can run the steps before it. No stars for work you did not do.' },
+  { id: 'h-one', open: true, html: "共有 12 位患者，每人都在治疗前和治疗后各采一次样：共 24 份样本，每份包含 5 种细胞类型，其中 6 位患者对治疗有应答。称重房里的所有分析都基于这批样本展开。" },
+  { id: 'h-jump', open: true, html: "在任何地方按 <b>L</b> 或点击“地图”都能回到总览地图。如果某个站点缺少前置数据，托莫可以帮你代跑前面的步骤，但不是你亲手做的步骤不会给星。" },
 ];
 /* the first time in, Amara has something to say */
 const arrive = () => (G.state.met5 ? null : { say: LINES.amaraIntro, then: () => { G.state.met5 = true; G.save(); } });
@@ -87,7 +87,7 @@ function plate(it, x, y, locked) {
 /* how a station was left: stars, or a note that the student did it */
 function marks(it, x) {
   const room = G.state.rooms[it.id];
-  if (room.done && room.by) T('BY TOMO', x, 66, C.fog, { a: 'center' });
+  if (room.done && room.by) T("托莫代跑", x, 66, C.fog, { a: 'center' });
   else if (room.done) G.stars(x - 13, 66, room.stars);
 }
 /* a small balance hanging over a station: crooked until the station is done, then level */
@@ -175,7 +175,7 @@ function draw(it, x, o) {
       return true;
     }
     case 'amara':
-      G.panel(x - 18, 52, 36, 12, { border: BRASS, fill: C.ink }); T('AMARA', x, 53, BRASS, { a: 'center' });
+      G.panel(x - 18, 52, 36, 12, { border: BRASS, fill: C.ink }); T("阿玛拉", x, 53, BRASS, { a: 'center' });
       G.person(x, WALL - 11, AMARA, { dir: 1, t });
       /* a clerk's desk: a ledger lying open, and a hand balance */
       R(x - 24, 113, 48, 4, WOOD); R(x - 24, 117, 48, 2, DARK); R(x - 20, 119, 3, 13, DARK); R(x + 17, 119, 3, 13, DARK);

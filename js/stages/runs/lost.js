@@ -28,41 +28,40 @@ function showBook() {
   /* the code checks the label those cells were given against its marker gene */
   const pack = G.sys.runs, mark = pack.types[called].mark;
   /* where the name tags are short forms that need saying in full, a first note says them */
-  const names = pack.spell ? [{ id: 'l-names', open: true, html: 'The name tags on the map are short: ' +
-    pack.types.filter(t => t.short).map(t => t.short + ' for ' + t.name.toLowerCase()).join(', ') + '.' }] : [];
+  const names = pack.spell ? [{ id: 'l-names', open: true, html: G.fmtText("图谱上的名称标签采用简写：{0}。", [pack.types.filter(t => t.short).map(t => t.short + ' for ' + t.name.toLowerCase()).join(', ')]) }] : [];
   G.book.show({
-    floor: 'The Laundry · Station 4-3', room: 'Lost and found', aim: 'Map a new run onto the finished map, and find what the labels got wrong.',
+    floor: "洗衣房 · 4-3 站", room: "失物招领处", aim: "将新批次的细胞映射到已有图谱上，找出被贴错标签的细胞。",
     file: 'js/stages/runs/lost.js',
     goals: [
-      { id: 'find', text: 'Find the new cells that do not fit their label' },
-      { id: 'calm', text: 'Do not flag a cell for one gene that was missed' },
+      { id: 'find', text: "找出与所获标签不符的新细胞" },
+      { id: 'calm', text: "不要因单个基因未被捕获就误标单个细胞" },
     ],
     notes: names.concat([
-      { id: 'l-what', open: true, html: '<b>Reference mapping</b> places new cells into an analysis that is already finished, without doing it again. Each new cell takes the label most of its nearest reference cells carry: <b>label transfer</b>.' },
-      { id: 'l-fix', open: true, html: 'The reference does not move. That is the point of it: everyone who maps onto the same reference gets labels that can be compared.' },
-      { id: 'l-vote', html: 'A unanimous vote says that the neighbours agree with each other. It does not say that the new cell is one of them. Vote shares and prediction scores are not calibrated probabilities.' },
-      { id: 'l-dist', html: 'Distance to the nearest reference cell flags new cells that differ in the genes the reference was built on. These ' + word + ' differ in genes the reference never selected, so their distance looks ordinary. Marker genes of the new cells are the check that works.' },
-      { id: 'l-new', html: 'When a group of new cells does not fit, analyse the new run on its own as well: cluster it, find its markers, and name the group from those. A reference can only hand out the labels it has.' },
-      { id: 'l-toy', html: 'The game maps in the manner of Symphony: the new cells go through the reference\'s gene scaling and components, have their own run\'s offset removed cluster by cluster, and vote with their 5 nearest reference cells.' },
+      { id: 'l-what', open: true, html: "<b>参考映射</b>能将新细胞直接投射到已完成的分析结果中，无需从头重算。每个新细胞都会采用其最近参考细胞中最常见的标签，这一过程称为<b>标签迁移</b>。" },
+      { id: 'l-fix', open: true, html: "参考图谱本身保持不动——这正是它的意义所在：无论谁把数据映射到同一份参考图谱上，得到的标签都具有可比性。" },
+      { id: 'l-vote', html: "全票通过只说明这些近邻彼此意见一致，并不代表这个新细胞真的属于它们。投票占比和预测得分并不是经过校准的概率。" },
+      { id: 'l-dist', html: G.fmtText("到最近参考细胞的距离，只能筛出在构建参考图谱所用基因上存在差异的新细胞。而这些{0}的差异恰恰落在参考图谱从未入选的基因上，因此它们的映射距离看起来平平无奇。此时，检查新细胞自身的标记基因才是真正管用的方法。", [word]) },
+      { id: 'l-new', html: "当有一群新细胞格格不入时，不妨把新批次单独也分析一遍：重新聚类、寻找标记基因，再据此为这群细胞命名。参考图谱只能发出它自己拥有的标签。" },
+      { id: 'l-toy', html: "本游戏采用类似 Symphony 的映射方式：先用参考图谱的基因缩放参数和主成分投影新细胞，再逐簇去除新批次自身的偏移，最后由最近的 5 个参考细胞投票决定标签。" },
     ]),
     term: {
-      title: 'Same step, in code',
-      intro: 'The reference stays as it is. Only the new cells are placed, and then a label is checked against its <b>marker gene</b>.',
+      title: "用代码完成同一步",
+      intro: "参考图谱保持原样，只把新细胞映射上去，随后用对应的<b>标记基因</b>来核验迁移过来的标签。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># both objects must hold the same genes.\n# The reference keeps its PCA, graph and\n# map; the new cells are projected in.</span>\n' +
           'sc.tl.<span class="k">ingest</span>(\n    adata_new,\n    adata_ref,\n    obs=<span class="s">"cell_type"</span>,\n)\n\n' +
           '<span class="c"># check a label against its marker</span>\n' +
           'sc.pl.<span class="k">umap</span>(\n    adata_new,\n    color=[<span class="s">"cell_type"</span>, <span class="s">"' + mark + '"</span>],\n)</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           'anchors &lt;- <span class="k">FindTransferAnchors</span>(\n    reference = ref,\n    query = new,\n    dims = 1:30,\n    reference.reduction = <span class="s">"pca"</span>)\n\n' +
           '<span class="c"># ref: RunUMAP(..., return.model = TRUE)</span>\n' +
           'new &lt;- <span class="k">MapQuery</span>(\n    anchorset = anchors,\n    query = new,\n    reference = ref,\n    refdata = list(\n        cell_type = <span class="s">"cell_type"</span>),\n    reference.reduction = <span class="s">"pca"</span>,\n    reduction.model = <span class="s">"umap"</span>)\n\n' +
           '<span class="c"># labels: new$predicted.cell_type\n# check one against its marker</span>\n' +
           '<span class="k">FeaturePlot</span>(new, <span class="s">"' + mark + '"</span>,\n    reduction = <span class="s">"ref.umap"</span>)</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># freeze the reference analysis</span>\n' +
           'ref_id = ref_ds.mapping.<span class="k">build_reference</span>(\n    neighbors_ref)\n' +
           'reference = ref_ds.mapping.<span class="k">load_reference</span>(\n    ref_id)\n\n' +
@@ -71,7 +70,7 @@ function showBook() {
           'result = new_ds.mapping.<span class="k">run</span>(\n    reference, cells)\n\n' +
           '<span class="c"># a label needs half of the vote</span>\n' +
           'labels = new_ds.mapping.<span class="k">transfer_labels</span>(\n    result,\n    reference=reference,\n    reference_labels=<span class="s">"cell_type"</span>,\n    threshold_fraction=0.5,\n)</pre>' },
-        { id: 'sy', label: 'R · Symphony', html:
+        { id: 'sy', label: "R · Symphony", html:
           '<pre class="code"><span class="k">library</span>(symphony)\n' +
           '<span class="c"># a Harmony reference new cells can join</span>\n' +
           'ref &lt;- <span class="k">buildReference</span>(\n    exp_ref, meta_ref,\n    vars = c(<span class="s">"batch"</span>),\n    K = 100,\n    theta = 2,\n    d = 20)\n\n' +
@@ -107,8 +106,8 @@ function flag() {
   }
   slips++; G.sfx('bad');
   if (dark.length) false1 = true;
-  tip = new G.Beats([{ say: dark.length ? 'One cell without its marker is a gene that was not caught. Look for many of them in one place.'
-    : 'Every new cell under the lamp carries its marker. Flag the place where a group of them does not.' }]);
+  tip = new G.Beats([{ say: dark.length ? "单个细胞没检测到标记基因，只是该基因漏检了。请找出一整片聚在一起、普遍缺失标记基因的细胞。"
+    : "灯照范围内的每个新细胞都表达了对应标记基因。请把旗子插在一整群不表达标记基因的地方。" }]);
   lights();
 }
 function keep() {
@@ -126,9 +125,9 @@ G.scenes.lost = {
     phase = 'load'; load = 0; slips = 0; res = null; rsel = 0; tip = null; pile = null; lastTick = 0; false1 = false;
     word = G.sys.runs.unseen.word; called = G.sys.runs.unseen.called; found = G.sys.runs.unseen.found;
     beats = new G.Beats([
-      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'A new run, a month later. Each new cell was placed among its nearest cells on the washed map, and took their label.' },
-      { spot: [SX, 14, SW, 114], say: 'The lamp checks a label. Under it, a new cell lights up if it carries the marker gene of the label it was given.' },
-      { say: 'Sweep the lamp over the new cells. Where a whole group stays dark, plant a flag.' },
+      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: "一个月后又来了一个新批次。每个新细胞都按最近邻被放进了洗好的图谱里，并领走了邻居们的标签。" },
+      { spot: [SX, 14, SW, 114], say: "检验灯可以核验标签。在灯光照耀下，只要新细胞表达了对应标签的标记基因，就会亮起。" },
+      { say: "移动检验灯扫过这些新细胞。凡是一整群都暗着不亮的地方，就在那儿插上旗子。" },
     ]);
     showBook();
   },
@@ -158,21 +157,21 @@ G.scenes.lost = {
   },
   draw() {
     R(0, 0, VW, VH, '#16101c');
-    if (phase === 'load') { G.roomHeader('4-3  LOST AND FOUND', C.pink, true); T('OPENING THE NEW BAG...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("4-3  失物招领", C.pink, true); T("正在拆开新样本袋……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     drawMap(); drawSide();
-    G.roomHeader('4-3  LOST AND FOUND', C.pink, true);
+    G.roomHeader("4-3  失物招领", C.pink, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, found, true, rsel, 'START AGAIN', 'KEEP THE FLAG');
+      const act = G.resultDraw(y0, found, true, rsel, "重新开始", "保留标记旗");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
       return;
     }
     G.strip(y0);
     const n = checked();
-    T('CHECKED', 12, y0 + 5, C.fog); T(n + ' OF ' + Q.length, 12, y0 + 14, C.white, { f: 'lg' });
-    T(G.kt('ARROWS: MOVE THE LAMP', 'DRAG THE LAMP ON THE MAP,'), 12, y0 + 30, C.steel); T(G.kt('SPACE: PLANT A FLAG', 'THEN TAP THE BUTTON'), 12, y0 + 39, C.steel);
+    T("已核验", 12, y0 + 5, C.fog); T(G.fmtText("{0} / {1}", [n, Q.length]), 12, y0 + 14, C.white, { f: 'lg' });
+    T(G.kt("方向键：移动检验灯", "在图谱上拖动检验灯，"), 12, y0 + 30, C.steel); T(G.kt("空格：插旗", "再点击按钮"), 12, y0 + 39, C.steel);
     const live = phase === 'sweep' && !tip;
-    if (G.button('flag', 214, y0 + 8, 98, 28, 'PLANT A FLAG', { primary: true }) && live) flag();
+    if (G.button('flag', 214, y0 + 8, 98, 28, "插上旗子", { primary: true }) && live) flag();
     if (live && Q.filter(q => under(q) && !q.lit).length >= NEED) G.cue(263, y0 + 7, true);
     if (phase === 'intro') beats.draw();
     if (tip) tip.draw();
@@ -209,34 +208,34 @@ function drawSide() {
   const x = SX, wd = SW;
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
   if (phase === 'result') {
-    T('LABELLED', x + 6, 18, C.mist); T(L().TYPES[res.label].label, x + wd - 6, 18, L().KIND[res.label], { a: 'right' });
-    T('CELLS', x + 6, 28, C.fog); T(String(pile.length), x + wd - 6, 28, C.white, { a: 'right' });
+    T("所获标签", x + 6, 18, C.mist); T(L().TYPES[res.label].label, x + wd - 6, 18, L().KIND[res.label], { a: 'right' });
+    T("细胞数", x + 6, 28, C.fog); T(String(pile.length), x + wd - 6, 28, C.white, { a: 'right' });
     const all = pile.every(q => q.share > 0.99);
-    T('NEIGHBOURS AGREED', x + 6, 38, C.fog); T(all ? 'ALL' : 'MOST', x + wd - 6, 38, C.white, { a: 'right' });
+    T("近邻一致", x + 6, 38, C.fog); T(all ? "全部" : "多数", x + wd - 6, 38, C.white, { a: 'right' });
     R(x + 5, 50, wd - 10, 1, C.slate);
-    T('THEY CARRY INSTEAD', x + 6, 54, C.mist);
+    T("实际表达", x + 6, 54, C.mist);
     genes.forEach((g, i) => T(g.name, x + 6 + (i % 2) * 58, 65 + Math.floor(i / 2) * 10, C.amber, { f: 'smb' }));
     R(x + 5, 96, wd - 10, 1, C.slate);
-    G.stars(x + 6, 106, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), x + wd - 6, 106, C.steel, { a: 'right' });
+    G.stars(x + 6, 106, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), x + wd - 6, 106, C.steel, { a: 'right' });
     return;
   }
-  T('UNDER THE LAMP', x + 6, 18, C.mist);
+  T("灯照范围内", x + 6, 18, C.mist);
   /* the label most of the new cells under the lamp were given, and how many of them show its marker */
   const here = phase === 'sweep' ? Q.filter(under) : [], cnt = {}; here.forEach(q => { cnt[q.label] = (cnt[q.label] || 0) + 1; });
   const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-  if (top === undefined) { T('NO NEW CELLS', x + 6, 32, C.steel); }
+  if (top === undefined) { T("无新细胞", x + 6, 32, C.steel); }
   else {
     const mine = here.filter(q => q.label === +top), lit = mine.filter(q => q.lit).length;
-    T('LABEL', x + 6, 30, C.fog); T(L().TYPES[top].label, x + wd - 6, 30, L().KIND[top], { a: 'right' });
-    T('MARKER', x + 6, 41, C.fog); T(L().TYPES[top].mark, x + wd - 6, 41, C.amber, { a: 'right', f: 'smb' });
-    T('SEEN IN', x + 6, 52, C.fog); T(lit + ' OF ' + mine.length, x + wd - 6, 52, lit === mine.length ? C.mint : C.coral, { a: 'right', f: 'smb' });
+    T("标签", x + 6, 30, C.fog); T(L().TYPES[top].label, x + wd - 6, 30, L().KIND[top], { a: 'right' });
+    T("标记基因", x + 6, 41, C.fog); T(L().TYPES[top].mark, x + wd - 6, 41, C.amber, { a: 'right', f: 'smb' });
+    T("检出", x + 6, 52, C.fog); T(G.fmtText("{0} / {1}", [lit, mine.length]), x + wd - 6, 52, lit === mine.length ? C.mint : C.coral, { a: 'right', f: 'smb' });
   }
   R(x + 5, 68, wd - 10, 1, C.slate);
   /* the key shows a new cell in the colour of the label the unseen ones are given */
   const k = L().KIND[called];
-  R(x + 7, 76, 5, 5, C.ink); R(x + 8, 77, 3, 3, k); T('NEW CELL', x + 18, 74, C.fog);
-  R(x + 7, 88, 5, 5, k); R(x + 8, 89, 3, 3, C.white); T('MARKER SEEN', x + 18, 86, C.fog);
-  R(x + 7, 100, 5, 5, C.coral); R(x + 8, 101, 3, 3, C.ink); T('MARKER NOT SEEN', x + 18, 98, C.fog);
-  T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), x + wd - 6, 114, C.steel, { a: 'right' });
+  R(x + 7, 76, 5, 5, C.ink); R(x + 8, 77, 3, 3, k); T("新细胞", x + 18, 74, C.fog);
+  R(x + 7, 88, 5, 5, k); R(x + 8, 89, 3, 3, C.white); T("检出标记基因", x + 18, 86, C.fog);
+  R(x + 7, 100, 5, 5, C.coral); R(x + 8, 101, 3, 3, C.ink); T("未检出标记基因", x + 18, 98, C.fog);
+  T(slips + (slips === 1 ? " 次失误" : " 次失误"), x + wd - 6, 114, C.steel, { a: 'right' });
 }
 })();

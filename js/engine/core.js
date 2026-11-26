@@ -19,8 +19,17 @@ setScale(1);
 const G = window.G = { VW, VH, cv, ctx, t: 0, scenes: {}, params: {} };
 /* the game's name: change it here and the title screen and page header follow */
 G.NAME = 'CyteSeeing';
+/* Display text is separate from stable character IDs and evaluated code values. */
+G.fmtText = (template, values) => String(template).replace(/\{(\d+)\}/g, (m, i) => i < values.length ? String(values[i]) : m);
+G.speakerNames = {"VERA":"维拉","MIKA":"米卡","NOOR":"努尔","IDA":"艾达","BEA":"贝娅","AMARA":"阿玛拉","JUN":"俊","REVIEWER 2":"审稿人 2","TOMO":"托莫","CHIEF":"局长","YOU":"你","VISITOR":"访客","CURATOR":"管理员","CLINICIAN":"临床医生"};
+G.speakerAliases = {"维拉":"VERA","米卡":"MIKA","努尔":"NOOR","艾达":"IDA","贝娅":"BEA","阿玛拉":"AMARA","俊":"JUN","审稿人 2":"REVIEWER 2","托莫":"TOMO","局长":"CHIEF","你":"YOU","访客":"VISITOR","管理员":"CURATOR","临床医生":"CLINICIAN"};
+G.speakerId = name => G.speakerAliases[name] || name;
+G.speakerLabel = name => G.speakerNames[G.speakerId(name)] || name;
+const graphemes = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('zh-CN', { granularity: 'grapheme' }) : null;
+G.chars = text => graphemes ? Array.from(graphemes.segment(String(text)), item => item.segment) : Array.from(String(text));
+
 /* where the game's source lives. A fork should point this at itself. */
-G.REPO = 'https://github.com/NygenAnalytics/CyteSeeing';
+G.REPO = 'https://github.com/DENGeuco/CyteSeeing';
 G.setScale = setScale;
 G.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* true on phones and tablets: hints name taps instead of keys, and tap targets get a little slack */
@@ -143,7 +152,7 @@ G.hasProgress = () => !!G.profile.scenario;
 /* a project has been through its review: null, or what was written down when it was */
 G.finished = id => (G.profile.finished && G.profile.finished[id]) || null;
 /* what the player is called */
-G.you = () => (G.profile.name || 'ARI');
+G.you = () => (G.profile.name || "艾瑞");
 /* stars count over the rooms of the current project */
 const counted = () => { const out = []; G.route().forEach(id => { const st = G.STAGES[id]; st.rooms.concat(st.extra || []).forEach(r => out.push(r)); }); return out; };
 G.totalStars = () => counted().reduce((n, k) => n + G.state.rooms[k].stars, 0);
@@ -173,37 +182,61 @@ G.poisson = function (lam, rnd) {
 /* ================= pixel helpers ================= */
 const R = G.R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 const FONTS = {
-  sm: '8px Silkscreen, monospace', smb: 'bold 8px Silkscreen, monospace',
-  md: '16px VT323, monospace', lg: 'bold 16px Silkscreen, monospace',
+  sm: '8px "CyteSeeing Han 8", Silkscreen, "CyteSeeing Han 12", "PingFang SC", "Microsoft YaHei", monospace',
+  smb: '8px "CyteSeeing Han 8", Silkscreen, "CyteSeeing Han 12", "PingFang SC", "Microsoft YaHei", monospace',
+  md: '12px "CyteSeeing Han 12", "CyteSeeing Han 8", "PingFang SC", "Microsoft YaHei", monospace',
+  lg: '16px "CyteSeeing Han 8", Silkscreen, "CyteSeeing Han 12", "PingFang SC", "Microsoft YaHei", monospace',
 };
 const T = G.T = (s, x, y, c, o) => {
-  o = o || {};
-  ctx.font = FONTS[o.f || 'sm']; ctx.textBaseline = 'top'; ctx.textAlign = o.a || 'left';
-  /* align by hand to whole pixels, so centred and right-aligned text stays crisp */
-  if (o.a === 'center') x -= ctx.measureText(s).width / 2;
-  else if (o.a === 'right') x -= ctx.measureText(s).width;
-  ctx.textAlign = 'left';
+  o = o || {}; s = G.speakerLabel(String(s));
+  ctx.font = FONTS[o.f || 'sm']; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  const width = ctx.measureText(s).width;
+  const available = x < 0 || x > VW ? Infinity : o.a === 'center' ? 2 * Math.min(x, VW - x) - 4 : o.a === 'right' ? x - 2 : VW - x - 2;
+  const maxW = o.maxW || Math.max(1, available), scale = width > maxW ? maxW / width : 1;
+  if (o.a === 'center') x -= width * scale / 2;
+  else if (o.a === 'right') x -= width * scale;
   x = Math.round(x); y = Math.round(y);
-  if (o.sh) { ctx.fillStyle = o.sh; ctx.fillText(s, x + 1, y + 1); }
-  ctx.fillStyle = c; ctx.fillText(s, x, y);
+  if (scale < 1) { ctx.save(); ctx.translate(x, y); ctx.scale(scale, 1); x=0; y=0; }
+  if (o.sh) { ctx.fillStyle=o.sh; ctx.fillText(s,x+1,y+1); }
+  ctx.fillStyle=c; ctx.fillText(s,x,y);
+  if (scale < 1) ctx.restore();
 };
-G.tw = (s, f) => { ctx.font = FONTS[f || 'sm']; return ctx.measureText(s).width; };
-const wrapCache = {};
+G.tw = (s, f) => { ctx.font = FONTS[f || 'sm']; return ctx.measureText(G.speakerLabel(String(s))).width; };
+let wrapCache = new Map();
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => wrapCache.clear());
 G.wrap = function (s, maxW, f) {
+  s = String(s); maxW = Math.max(1, Number(maxW) || 1);
   const key = (f || 'sm') + '|' + maxW + '|' + s;
-  if (wrapCache[key]) return wrapCache[key];
+  if (wrapCache.has(key)) return wrapCache.get(key).slice();
   ctx.font = FONTS[f || 'sm'];
-  const out = [];
-  s.split('\n').forEach(par => {
+  const out = [], close = /^[，。！？、；：）》】」』…,.!?;:%]/u, open = /[（《【「『(]$/u;
+  for (const paragraph of s.split(/\r?\n/)) {
     let line = '';
-    par.split(' ').forEach(word => {
-      const tryLine = line ? line + ' ' + word : word;
-      if (ctx.measureText(tryLine).width > maxW && line) { out.push(line); line = word; }
-      else line = tryLine;
-    });
-    out.push(line);
-  });
-  return (wrapCache[key] = out);
+    const words = paragraph.match(/[\u2e80-\u9fff\uf900-\ufaff\u3000-\u303f\uff01-\uff60]|[^\S\r\n]+|[^\s\u2e80-\u9fff\uf900-\ufaff\u3000-\u303f\uff01-\uff60]+/gu) || [''];
+    function push() {
+      let carry = '';
+      if (open.test(line)) { const chars=G.chars(line); carry=chars.pop(); line=chars.join(''); }
+      if (line.trimEnd()) out.push(line.trimEnd());
+      line=carry;
+    }
+    for (const word of words) {
+      if (!line && /^\s+$/.test(word)) continue;
+      if (ctx.measureText(line+word).width <= maxW) { line+=word; continue; }
+      if (line && close.test(word)) {
+        const chars=G.chars(line), tail=chars.pop();
+        if (chars.length && ctx.measureText(tail+word).width<=maxW) { out.push(chars.join('').trimEnd()); line=tail+word; continue; }
+      }
+      if (line) push();
+      if (ctx.measureText(line+word).width<=maxW) { line+=word.trimStart(); continue; }
+      for (const ch of G.chars(word)) {
+        if (line && ctx.measureText(line+ch).width>maxW) push();
+        if (line || !/^\s+$/.test(ch)) line+=ch;
+      }
+    }
+    if (line.trimEnd() || !paragraph) out.push(line.trimEnd());
+  }
+  if(wrapCache.size>=512)wrapCache.clear();
+  wrapCache.set(key,out); return out.slice();
 };
 G.disc = (cx, cy, r, c) => {
   ctx.fillStyle = c; cx = Math.round(cx); cy = Math.round(cy);
@@ -289,7 +322,7 @@ G.stars = (x, y, n) => { for (let i = 0; i < 3; i++) G.star(x + i * 9, y, i < n)
 /* ================= input ================= */
 const KEYMAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
-  a: 'left', d: 'right', w: 'up', s: 'down',
+  a: 'left', d: 'right', w: 'up', s: "down",
   ' ': 'a', Enter: 'a', z: 'a', e: 'a', Escape: 'b', Backspace: 'b', x: 'b',
   g: 'goal', h: 'goal', '?': 'goal', l: 'lift',
 };
@@ -367,7 +400,7 @@ G.button = function (id, x, y, w, h, label, o) {
   const border = o.disabled ? C.slate : (o.focus || over) ? (o.accent || C.cyan) : C.mist;
   const fill = o.disabled ? C.night : pressed ? C.steel : o.primary ? (o.fill || C.teal) : C.slate;
   G.panel(x, y + (pressed ? 1 : 0), w, h, { border, fill });
-  T(label, x + w / 2, y + Math.floor((h - 8) / 2) - 1 + (pressed ? 1 : 0), o.disabled ? C.steel : C.white, { a: 'center', f: o.f || 'sm' });
+  T(label, x + w / 2, y + Math.floor((h - 8) / 2) - 1 + (pressed ? 1 : 0), o.disabled ? C.steel : C.white, { a: 'center', f: o.f || 'sm', maxW: w - 8 });
   if (o.focus && !o.disabled && Math.floor(G.t * 3) % 2 === 0) T('>', x - 7, y + Math.floor((h - 8) / 2) - 1, o.accent || C.cyan);
   if (clicked) G.sfx('blip');
   return clicked;
@@ -403,14 +436,14 @@ G.roomHeader = function (title, col, leave) {
   if (!leave) return;
   /* the way out: Esc, or a tap or click on the label */
   const over = G.over(VW - 64, 0, 64, 12);
-  if (G.touch) { G.panel(VW - 44, 0, 42, 11, { border: over ? C.cyan : C.steel, fill: C.night }); T('LEAVE', VW - 23, 1, C.fog, { a: 'center' }); }
-  else T('ESC: LEAVE', VW - 5, 1, over ? C.fog : C.steel, { a: 'right' });
+  if (G.touch) { G.panel(VW - 44, 0, 42, 11, { border: over ? C.cyan : C.steel, fill: C.night }); T("离开", VW - 23, 1, C.fog, { a: 'center' }); }
+  else T("ESC：离开", VW - 5, 1, over ? C.fog : C.steel, { a: 'right' });
   if (ptr.pressed && over) G.press('b');
   /* the goals of this game, as lights: grey until judged, then green or red. A tap or G opens the job card. */
   const job = G.job;
   if (job) {
     const hot = G.over(146, 0, 30 + job.goals.length * 8, 12);
-    T('GOAL', 148, 1, hot ? C.white : C.amber);
+    T("目标", 148, 1, hot ? C.white : C.amber);
     job.goals.forEach((g, i) => {
       const st = G.book.states[g.id], x = 174 + i * 8;
       R(x, 3, 6, 6, st === true ? C.mint : st === false ? C.coral : C.steel);
@@ -426,7 +459,7 @@ G.strip = function (y0) { R(0, y0, VW, VH - y0, '#0e1630'); R(0, y0, VW, 1, C.sl
 let vd = null;
 G.resultHead = function (y0, pass, head) {
   G.strip(y0);
-  T(head || (pass ? 'PASSED' : 'NOT YET'), 10, y0 + 5, pass ? C.mint : C.coral, { f: 'lg' });
+  T(head || (pass ? "已通过" : "尚未通过"), 10, y0 + 5, pass ? C.mint : C.coral, { f: 'lg' });
 };
 function verdictFor(msg) {
   if (!vd || vd.key !== msg || G.frame - vd.seen > 2) vd = { key: msg, beats: new G.Beats([{ say: msg }]), done: false };
@@ -481,7 +514,7 @@ G.sfx = function (name) {
 G.toggleSound = function () {
   G.state.sound = !G.state.sound; G.save();
   const b = document.getElementById('btn-sound');
-  if (b) { b.textContent = G.state.sound ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', G.state.sound ? 'true' : 'false'); }
+  if (b) { b.textContent = G.state.sound ? "声音：开" : "声音：关"; b.setAttribute('aria-pressed', G.state.sound ? 'true' : 'false'); }
   G.sfx('ok');
 };
 
@@ -489,7 +522,7 @@ G.toggleSound = function () {
 /* Everything the game tells the player is said by somebody in it, in a speech box on the
    screen: a few short lines, a small portrait, press to go on. The mentor of the floor (Mika
    downstairs, Noor upstairs) says whatever is not said by anyone else. */
-const SPEAKER = /^([A-Z0-9 .'-]{2,16}): /;
+const SPEAKER = /^([^:：\n]{1,24})[:：]\s*/u;
 G.LOOKS = {
   MIKA: { skin: C.skin2, hair: '#1b1b2a', style: 'bun', coat: '#2f9e8f', shirt: C.paper, glasses: true },
   NOOR: { skin: C.skin3, hair: '#15101f', style: 'long', coat: '#5a3f8c', shirt: '#2a2140' },
@@ -527,9 +560,9 @@ G.caption = function (text, t, o) {
   const x = 5, w = VW - 10, h = 44, y = o.top ? 15 : VH - h - 4;
   let who = null;
   const m = SPEAKER.exec(text);
-  if (m) { who = m[1]; text = text.slice(m[0].length); }
-  G.said = (who ? who + ': ' : '') + text;     /* the line on screen, for tests */
-  const look = who && G.LOOKS[who], lines = G.wrap(text, textWidth(who), 'md'), total = lines.join('').length;
+  if (m) { who = G.speakerId(m[1].trim()); text = text.slice(m[0].length); }
+  G.said = (who ? G.speakerLabel(who) + '：' : '') + text;     /* the line on screen, for tests */
+  const look = who && G.LOOKS[who], lines = G.wrap(text, textWidth(who), 'md'), total = lines.reduce((n, line) => n + G.chars(line).length, 0);
   let n = G.reduced ? total : Math.floor(t * 70);
   const full = n >= total;
   G.panel(x, y, w, h, { border: o.border || C.fog, fill: C.ink });
@@ -543,24 +576,19 @@ G.caption = function (text, t, o) {
   }
   if (look) { R(x + 6, y + 7, 18, 18, o.border || C.fog); G.face(x + 7, y + 8, look, !full); }
   for (let i = 0; i < lines.length && i < 3; i++) {
-    const s = lines[i].slice(0, Math.max(0, n));
+    const s = G.chars(lines[i]).slice(0, Math.max(0, n)).join('');
     T(s, x + (look ? 30 : 8), y + 4 + i * 12, C.paper, { f: 'md' });
-    n -= lines[i].length;
+    n -= G.chars(lines[i]).length;
   }
   if (full && !o.noPrompt && Math.floor(G.t * 2.5) % 2 === 0) T('>', x + w - 10, y + h - 12, C.cyan);
   return full;
 };
 /* cut a text into pages of at most three lines, at the ends of sentences */
 G.pages = function (text) {
-  const m = SPEAKER.exec(text), who = m ? m[1] : G.mentor(), body = m ? text.slice(m[0].length) : text, width = textWidth(who);
-  const parts = body.match(/[^.?!]+[.?!]+["')]*\s*|[^.?!]+$/g) || [body], pages = [];
-  let cur = '';
-  parts.forEach(p => {
-    const next = (cur + p).trim();
-    if (cur && G.wrap(next, width, 'md').length > 3) { pages.push(cur.trim()); cur = p; } else cur = cur + p;
-  });
-  if (cur.trim()) pages.push(cur.trim());
-  return pages.map(p => who + ': ' + p);
+  const m=SPEAKER.exec(text), who=m?G.speakerId(m[1].trim()):G.mentor(), body=m?text.slice(m[0].length):text;
+  const lines=G.wrap(body,textWidth(who),'md'), pages=[];
+  for(let i=0;i<lines.length;i+=3)pages.push(who+': '+lines.slice(i,i+3).join('\n'));
+  return pages.length?pages:[who+': '];
 };
 /* A list of lines stepped with Right, Space or a click; Left goes back. A line that names its
    speaker ("MIKA: ...") is said by that speaker; any other line is said by the floor's mentor.
@@ -611,9 +639,10 @@ function drawToast(dt) {
   toast.t += dt;
   const a = Math.min(1, toast.t * 6, (toast.secs - toast.t) * 4);
   if (toast.t > toast.secs) { toast = null; return; }
-  const w = Math.ceil(G.tw(toast.text, 'sm')) + 14, x = Math.round((VW - w) / 2), y = Math.round(-14 + 15 * G.ease(a));
-  G.panel(x, y, w, 13, { border: C.amber, fill: C.ink });
-  T(toast.text, VW / 2, y + 2, C.amber, { a: 'center' });
+  const lines=G.wrap(toast.text,VW-28,'sm'), w=Math.min(VW-8,Math.max(...lines.map(l=>G.tw(l,'sm')))+14), h=lines.length*10+5;
+  const x=Math.round((VW-w)/2), y=Math.round(-h+(h+1)*G.ease(a));
+  G.panel(x,y,w,h,{border:C.amber,fill:C.ink});
+  lines.forEach((line,i)=>T(line,VW/2,y+2+i*10,C.amber,{a:'center'}));
 }
 
 /* ================= the job card ================= */
@@ -633,7 +662,7 @@ function drawCard() {
   const aim = G.wrap(job.aim, 236, 'md').slice(0, 3), rows = job.goals.map(g => G.wrap(g.text, 218, 'md').slice(0, 2));
   const h = 36 + aim.length * 12 + rows.reduce((n, r) => n + r.length * 11 + 4, 0) + 16, x = 30, w = 260, y = Math.max(13, Math.round((VH - h) / 2));
   G.panel(x, y, w, h, { border: C.amber, fill: C.ink });
-  T('THE GOAL', x + 10, y + 6, C.amber, { f: 'smb' });
+  T("当前目标", x + 10, y + 6, C.amber, { f: 'smb' });
   T(job.title.toUpperCase(), x + w - 10, y + 6, C.steel, { a: 'right' });
   let yy = y + 19;
   aim.forEach(l => { T(l, x + 10, yy, C.white, { f: 'md' }); yy += 12; });
@@ -645,8 +674,8 @@ function drawCard() {
     rows[i].forEach((l, k) => T(l, x + 24, yy + k * 11 - 1, st === false ? C.coral : st === true ? C.mint : C.paper, { f: 'md' }));
     yy += rows[i].length * 11 + 4;
   });
-  if (Math.floor(G.t * 2.5) % 2 === 0) T(G.kt('SPACE: BACK', 'TAP: BACK'), x + 10, y + h - 12, C.cyan);
-  T(G.kt('G OPENS THIS', 'TAP GOAL TO OPEN THIS'), x + w - 10, y + h - 12, C.steel, { a: 'right' });
+  if (Math.floor(G.t * 2.5) % 2 === 0) T(G.kt("空格：返回", "点击：返回"), x + 10, y + h - 12, C.cyan);
+  T(G.kt("按 G 打开此界面", "点“目标”打开此界面"), x + w - 10, y + h - 12, C.steel, { a: 'right' });
 }
 
 /* ================= scenes and the loop ================= */
@@ -659,7 +688,7 @@ G.go = function (name, args) {
   const wait = G.ready ? G.ready(name, args || {}) : null;
   if (wait) {
     next.ready = false; const mine = next;
-    wait.then(() => { mine.ready = true; }, () => { if (next === mine) { next = null; fadeDir = -1; } G.toast('THAT DID NOT LOAD. CHECK THE CONNECTION AND TRY AGAIN.', 5); });
+    wait.then(() => { mine.ready = true; }, () => { if (next === mine) { next = null; fadeDir = -1; } G.toast("加载失败。请检查网络连接后重试。", 5); });
   }
 };
 function swap() {
@@ -720,7 +749,7 @@ function step(now) {
   drawToast(dt);
   if (fade > 0) { ctx.globalAlpha = Math.min(1, fade); R(0, 0, VW, VH, C.ink); ctx.globalAlpha = 1; }
   /* only said when a script takes long enough to notice */
-  if (next && !next.ready && next.wait > 0.4) T('LOADING' + '.'.repeat(1 + Math.floor(G.t * 3) % 3), VW / 2 - 22, VH / 2 - 4, C.fog);
+  if (next && !next.ready && next.wait > 0.4) T(G.fmtText("加载中{0}", ['.'.repeat(1 + Math.floor(G.t * 3) % 3)]), VW / 2 - 22, VH / 2 - 4, C.fog);
 }
 G.start = function (first) {
   next = { name: first, args: {} }; swap(); fade = 1; fadeDir = -1;

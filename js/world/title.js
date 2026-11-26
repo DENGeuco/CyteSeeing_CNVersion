@@ -23,9 +23,9 @@ const WORD = G.NAME.toUpperCase().replace(/[^A-Z]/g, '');
 /* long names get smaller cells so the logo always fits the screen */
 const PITCH = [6, 5, 4].find(p => p * (6 * WORD.length - 1) <= 312) || 4, LX = Math.round((VW - (WORD.length * 5 * PITCH + (WORD.length - 1) * PITCH)) / 2), LY = 22;
 const TAGS = [
-  'OPEN SOURCE. FORK IT ON GITHUB.', 'TWO PROJECTS: BLOOD AND BRAIN. MORE ON THE WAY.',
-  'NO CELLS WERE HARMED. MANY WERE LYSED.', 'NOW WITH 90% MORE ZEROS.', 'BATCH EFFECTS SOLD SEPARATELY.',
-  'PEER REVIEWED BY NOBODY. YET.', 'A UMAP IS A MAP, NOT A RESULT.', 'DOUBLETS INCLUDED AT NO EXTRA COST.',
+  "完全开源，欢迎在 GitHub 上 Fork。", "两大项目：血液与大脑。更多正在路上。",
+  "没有细胞受伤，只是很多被裂解了。", "重磅升级：额外赠送 90% 零值！", "批次效应需另行购买。",
+  "尚未经过任何同行评审（暂时）。", "UMAP 只是一张地图，不是结果。", "随单附赠双细胞，绝不加价。",
 ];
 const COLS = 35, ROWS = 4, MX = 3, MY = 138, CW = 9, CH = 10;
 
@@ -39,10 +39,10 @@ G.scenes.title = {
     for (let i = 0; i < COLS * ROWS; i++) matrix.push({ v: rnd() < 0.16 ? 1 + Math.floor(rnd() * 3) : 0, flash: 0 });
     for (let i = 0; i < 26; i++) rain.push(newDrop(true));
     G.book.show({
-      floor: 'Lab notebook', room: 'Day one',
-      goals: [{ id: 'start', text: G.kt('Press Space, or click the screen, to start.', 'Tap the screen to start.') }],
-      notes: [{ id: 'how', open: true, html: 'Walk the corridor, step into a room, and play the analysis step that lives there. Your choices follow you from room to room.' },
-              { id: 'who', open: true, html: 'Made for people who learn single-cell analysis by doing: students, clinicians, postdocs. No install, no data to download.' }],
+      floor: "实验记录本", room: "第一天",
+      goals: [{ id: 'start', text: G.kt("按空格键或点击屏幕即可开始。", "点击屏幕即可开始。") }],
+      notes: [{ id: 'how', open: true, html: "沿着走廊漫步，推门走进房间，亲手体验藏在里面的每一个分析步骤。你做出的每项选择，都会从一个房间一路延续到下一个房间。" },
+              { id: 'who', open: true, html: "献给喜欢在动手中学习单细胞分析的你——无论你是学生、临床医生还是博士后。无需安装，也无需下载数据。" }],
       term: null,
     });
   },
@@ -83,18 +83,18 @@ G.scenes.title = {
         else { R(x + 1, y + PITCH, PITCH - 2, 1, 'rgba(0,0,0,.35)'); G.cell(x, y, col, PITCH - 1); }
       }
     }
-    T('A SINGLE-CELL ANALYSIS ADVENTURE', VW / 2, LY + 7 * PITCH + 5, C.fog, { a: 'center', sh: C.ink });
+    T("一场单细胞分析冒险", VW / 2, LY + 7 * PITCH + 5, C.fog, { a: 'center', sh: C.ink });
 
     /* menu */
     G.panel(102, 80, 116, 28, { border: C.fog, fill: 'rgba(8,12,26,.92)' });
-    const label = G.hasProgress() ? 'CONTINUE' : 'START';
+    const label = G.hasProgress() ? "继续" : "开始";
     if (Math.floor(G.t * 2.5) % 2 === 0) T('>', 118, 86, C.amber, { f: 'smb' });
     T(label, 128, 86, C.white, { f: 'smb' });
-    T(G.kt('SPACE OR CLICK', 'TAP TO START'), 128, 96, C.steel);
+    T(G.kt("按空格或点击", "点击开始"), 128, 96, C.steel);
     T(TAGS[Math.floor((G.t - t0) / 3.5) % TAGS.length], VW / 2, 114, C.mist, { a: 'center', sh: C.ink });
 
     /* the count matrix */
-    T('COUNT MATRIX: MOSTLY ZEROS', MX + 1, MY - 11, C.steel);
+    T("计数矩阵：几乎全是零", MX + 1, MY - 11, C.steel);
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const m = matrix[r * COLS + c];
       T(String(m.v), MX + c * CW, MY + r * CH, m.flash > 0 ? C.amber : m.v > 0 ? C.cyan : C.slate);

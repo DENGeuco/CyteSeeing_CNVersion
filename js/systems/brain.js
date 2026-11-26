@@ -11,24 +11,24 @@ G.systems = G.systems || {};
 G.systems.brain = {
   id: 'brain',
   /* words the notebook uses when it writes up stages 3, 4 and 5, wherever the player is standing */
-  book: { ref: 'a fetal cortex reference', refMethods: 'a fetal-cortex reference', doublet: 'neuron and radial glia genes',
-    loner: 'microglia', unseen: 'striatal neurons', called: 'interneurons', root: 'radial glia', apart: 'interneurons' }, name: 'BRAIN CELLS', tissue: 'developing cortex',
+  book: { ref: "胎儿皮层参考图谱", refMethods: "胎儿皮层参考图谱", doublet: "神经元和放射状胶质细胞基因",
+    loner: "小胶质细胞", unseen: "纹状体神经元", called: "中间神经元", root: "放射状胶质细胞", apart: "中间神经元" }, name: "脑细胞", tissue: "发育中的皮层",
 
   /* ---- making the data ---- */
   /* SEMA3E is real but quiet: only some excitatory neurons make it. No brain cell makes haemoglobin: it
      comes from red blood cells that burst when the tissue was taken apart. */
   soup: {
-    rows: ['EXC NEURONS', 'PROGENITORS', 'RADIAL GLIA', 'INH NEURONS'], short: ['EXC', 'IPC', 'RG', 'INH'],
+    rows: ["兴奋性神经元", "祖细胞", "放射状胶质细胞", "抑制性神经元"], short: ["兴奋性", "IPC", "RG", "抑制性"],
     genes: ['SATB2', 'SEMA3E', 'EOMES', 'HES1', 'GAD1', 'HBB'],
-    probe: 'haemoglobin, HBB', cannot: 'haemoglobin in neurons',
-    note: 'haemoglobin in neurons, or neuron genes in glia',
+    probe: "血红蛋白（HBB）", cannot: "神经元中的血红蛋白",
+    note: "神经元中的血红蛋白，或胶质细胞中的神经元基因",
   },
   /* intermediate progenitors turning into excitatory neurons are a real transition, not doublets */
-  doublets: { names: ['EXC', 'INH', 'RG', 'IPC'] },
+  doublets: { names: ["兴奋性", "抑制性", "RG", "IPC"] },
   review: {
-    ambient: { q: 'Your neurons express haemoglobin. Explain yourself.',
-      o: ['IT IS A NEW TYPE OF NEURON', 'IT IS AMBIENT RNA FROM BURST RED BLOOD CELLS', 'STRESSED NEURONS MAKE SOME HAEMOGLOBIN'] },
-    mixed: { q: 'A small cluster shows neuron and radial glia genes together. What is it?' },
+    ambient: { q: "你的神经元竟然表达血红蛋白。解释一下吧。",
+      o: ["这是一种新型神经元", "这是破裂红细胞释放的环境游离 RNA", "应激神经元会产生少量血红蛋白"] },
+    mixed: { q: "一个小细胞簇同时表达神经元基因和放射状胶质细胞基因。它是什么？" },
   },
 
   /* ---- drawing the map ---- */
@@ -37,9 +37,9 @@ G.systems.brain = {
      both cortical progenitors and inhibitory neurons. */
   cloud: {
     types: [
-      { id: 'EXC', name: 'EXC NEURONS', n: 60, size: 0.95 }, { id: 'INH', name: 'INH NEURONS', n: 26, size: 1 },
-      { id: 'IPC', name: 'PROGENITORS', n: 34, size: 0.95 }, { id: 'RG', name: 'RADIAL GLIA', n: 46, size: 1.1 },
-      { id: 'ORG', name: 'OUTER RG', n: 8, size: 1.05 },
+      { id: 'EXC', name: "兴奋性神经元", n: 60, size: 0.95 }, { id: 'INH', name: "抑制性神经元", n: 26, size: 1 },
+      { id: 'IPC', name: "祖细胞", n: 34, size: 0.95 }, { id: 'RG', name: "放射状胶质细胞", n: 46, size: 1.1 },
+      { id: 'ORG', name: "外侧放射状胶质细胞", n: 8, size: 1.05 },
     ],
     genes: [
       ['ACTB', 'house', 600], ['MALAT1', 'house', 800], ['B2M', 'house', 500], ['EEF1A1', 'house', 400],
@@ -55,9 +55,9 @@ G.systems.brain = {
       ['HOPX', 'rare', 0, 0, 0, 0, 16], ['TNC', 'rare', 0, 0, 0, 0, 12], ['FAM107A', 'rare', 0, 0, 0, 0, 10], ['MOXD1', 'rare', 0, 0, 0, 0, 8],
     ],
   },
-  norm: { cell: 'radial glia cell', title: 'TWO RADIAL GLIA', genes: ['VIM', 'SLC1A3', 'TTYH1', 'ACTB', 'RPL13'] },
-  hvg: { known: [['SATB2', 'EXC NEURONS', 'excitatory neurons'], ['EOMES', 'PROGENITORS', 'intermediate progenitors'], ['GAD1', 'INH NEURONS', 'inhibitory neurons'], ['VIM', 'RADIAL GLIA', 'radial glia'], ['HOPX', 'RARE CELLS', 'the rare cells']] },
-  pca: { gx: 'HMGB2', gy: 'VIM', cell: 'radial glia', names: ['excitatory neurons', 'inhibitory neurons', 'progenitors', 'radial glia', 'rare cells'] },
-  umap: { colours: [['VIM', 'A RADIAL GLIA GENE'], ['SATB2', 'AN EXC NEURON GENE'], ['GAD1', 'AN INH NEURON GENE'], ['EOMES', 'A PROGENITOR GENE'], ['HOPX', 'A RARE-CELL GENE']] },
+  norm: { cell: "放射状胶质细胞", title: "两个放射状胶质细胞", genes: ['VIM', 'SLC1A3', 'TTYH1', 'ACTB', 'RPL13'] },
+  hvg: { known: [["SATB2", "兴奋性神经元", "兴奋性神经元"], ["EOMES", "祖细胞", "中间祖细胞"], ["GAD1", "抑制性神经元", "抑制性神经元"], ["VIM", "放射状胶质细胞", "放射状胶质细胞"], ["HOPX", "稀有细胞", "稀有细胞"]] },
+  pca: { gx: 'HMGB2', gy: 'VIM', cell: "放射状胶质细胞", names: ["兴奋性神经元", "抑制性神经元", "祖细胞", "放射状胶质细胞", "稀有细胞"] },
+  umap: { colours: [["VIM", "放射状胶质细胞基因"], ["SATB2", "兴奋性神经元基因"], ["GAD1", "抑制性神经元基因"], ["EOMES", "祖细胞基因"], ["HOPX", "稀有细胞基因"]] },
 };
 })();

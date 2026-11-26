@@ -5,50 +5,50 @@
 const { R, T, C, VW, VH } = G;
 
 const QS = [
-  { q: 'You wanted more cells. Why not load 20,000 of them into one lane?', a: 0,
-    o: ['THE DOUBLET RATE RISES WITH EVERY CELL YOU LOAD', 'THE CHIP CANNOT HOLD THAT MANY CELLS', 'CELLS DIE WHEN THEY ARE PACKED TOGETHER'],
-    why: 'The doublet rate rises with the load: about 0.8% per 1,000 cells. Split the cells across lanes.' },
-  { q: 'A barcode has 300 UMIs. Is it a cell, or an empty droplet?', a: 2,
-    o: ['EMPTY. 300 IS TOO FEW FOR A CELL.', 'A CELL. IT HAS A BARCODE AND COUNTS.', 'IT DEPENDS. DOES ITS RNA LOOK LIKE THE BACKGROUND?'],
-    why: 'A count cannot decide. Small cells and empty droplets overlap. Test whether the RNA looks like the background.' },
-  { q: 'Why did you not simply remove every cell above 5% mitochondrial reads?', a: 1,
-    o: ['A HIGH MITOCHONDRIAL SHARE IS ALWAYS HEALTHY', 'THE THRESHOLD DEPENDS ON THE TISSUE AND THE DATA', 'MITOCHONDRIAL READS ARE REMOVED LATER ANYWAY'],
-    why: 'Thresholds do not transfer between tissues. Read them off your own data, and keep them lenient.' },
-  { q: 'Your T cells express haemoglobin. Explain yourself.', a: 1,
-    o: ['IT IS A NEW TYPE OF T CELL', 'IT IS AMBIENT RNA FROM BURST RED BLOOD CELLS', 'STRESSED T CELLS MAKE SOME HAEMOGLOBIN'],
-    why: 'That is ambient RNA from burst red blood cells. It is in every droplet. Estimate its share and subtract it.' },
-  { q: 'A small cluster shows T cell and monocyte genes together. What is it?', a: 0,
-    o: ['PROBABLY DOUBLETS. CHECK BEFORE NAMING IT.', 'A NEW CELL TYPE WITH BOTH PROGRAMMES', 'A BATCH EFFECT'],
-    why: 'Two lineages in one cluster usually means two cells in one droplet. Check for doublets first.' },
+  { q: "你们不是想要更多细胞吗？为什么不干脆把 20,000 个细胞全塞进同一条通道里？", a: 0,
+    o: ["上样细胞越多，双细胞率就会随之攀升", "芯片根本装不下那么多细胞", "细胞挤在一起就会死掉"],
+    why: "双细胞率会随单通道上样量升高：每增加 1,000 个细胞，双细胞率约增加 0.8%。应当将细胞分摊到多条通道中。" },
+  { q: "某个条形码有 300 个 UMI。它是一个细胞，还是一个空液滴？", a: 2,
+    o: ["空液滴。300 个 UMI 对细胞来说太少了。", "是细胞。它既有条形码，又有表达计数。", "视情况而定：它的 RNA 组成看起来像背景吗？"],
+    why: "单靠 UMI 总数无法判定，小细胞和空液滴在这一区间高度重叠，必须检验它的 RNA 组成是否与背景一致。" },
+  { q: "为什么不干脆一刀切，把线粒体读段超过 5% 的细胞全删掉？", a: 1,
+    o: ["线粒体占比高说明细胞一定很健康", "阈值取决于具体组织和数据集本身", "反正线粒体读段之后本来也会被去掉"],
+    why: "质控阈值不能在不同组织间照搬，必须依据自身数据分布来设定，并且保持适当宽松。" },
+  { q: "你的 T 细胞居然表达血红蛋白。解释一下。", a: 1,
+    o: ["这是一种新型 T 细胞", "这是破裂红细胞释放的环境游离 RNA", "处于应激状态的 T 细胞会少量合成血红蛋白"],
+    why: "那是破裂红细胞释放的环境游离 RNA，每个液滴都会混入一些。应当估算其占比并予以扣除。" },
+  { q: "一个小细胞簇同时表达 T 细胞和单核细胞的基因，这究竟是什么？", a: 0,
+    o: ["大概率是双细胞，命名前必须先做双细胞核查。", "一种同时启动两套转录程序的新细胞类型", "批次效应"],
+    why: "一个簇里同时出现两条谱系的基因，通常意味着同一个液滴里包进了两个细胞。务必先排查双细胞。" },
 ];
-const YES = ['Hm. Acceptable.', 'Fine.', 'I suppose that is correct.', 'Irritatingly, yes.', 'Correct. Do not get used to it.'];
+const YES = ["嗯，勉强过关。", "行吧。", "姑且算你答对了。", "真讨厌，竟然是对的。", "正确。但别习惯这种夸奖。"];
 const HERO = { skin: C.skin1, hair: '#3a2a22', style: 'short', coat: C.paper, shirt: C.cyan, pants: '#2c3a5e', shoes: C.ink };
 
 let phase, beats, qi, sel, pick, right, hearts, flash, rsel, verdict, askT;
 
 function record() {
   const s = G.state, bits = [];
-  if (s.load) bits.push('a doublet rate of ' + (s.load.rate * 100).toFixed(1) + '%');
-  if (s.qc) bits.push(G.fmt(s.qc.kept) + ' cells after QC');
-  if (s.soup) bits.push('a soup share of ' + s.soup.rho + '%');
-  return bits.length ? 'I see ' + bits.join(', ') + '. I have questions.' : 'I have questions.';
+  if (s.load) bits.push(G.fmtText("双细胞率 {0}%", [(s.load.rate * 100).toFixed(1)]));
+  if (s.qc) bits.push(G.fmtText("质控后保留 {0} 个细胞", [G.fmt(s.qc.kept)]));
+  if (s.soup) bits.push(G.fmtText("背景“汤”占比 {0}%", [s.soup.rho]));
+  return bits.length ? G.fmtText("我看到了：{0}。我有几个问题要问你。", [bits.join(', ')]) : "我有几个问题要问你。";
 }
 function showBook() {
   G.book.show({
-    floor: 'Core facility · The last door', room: 'Reviewer 2', aim: 'Show Reviewer 2 that you know why you did what you did.', methods: true, file: 'js/stages/make/review.js', fileText: 'edit the questions', fileTail: ' if one of them is unfair.',
-    goals: [{ id: 'three', text: 'Answer at least 3 of the 5 questions' }, { id: 'five', text: 'Answer all 5 for a clean accept' }],
+    floor: "核心设施 · 最后一扇门", room: "审稿人 2", aim: "向审稿人 2 证明，你清楚自己每一步操作背后的道理。", methods: true, file: 'js/stages/make/review.js', fileText: "修改这些问题", fileTail: "，如果你觉得哪道题太刁钻的话。",
+    goals: [{ id: 'three', text: "5 道题中至少答对 3 道" }, { id: 'five', text: "5 题全对即可获得直接接收" }],
     notes: [
-      { id: 'r-hint', open: true, html: 'Everything Reviewer 2 asks was answered in a room in this building. The right answer is the reasoning, not the number.' },
-      { id: 'r-hearts', open: true, html: 'You have three hearts of reputation. Each wrong answer costs one.' },
+      { id: 'r-hint', open: true, html: "审稿人 2 问的每一道题，都能在这栋楼的某个房间里找到答案。真正重要的是背后的逻辑，而不是死记某个数字。" },
+      { id: 'r-hearts', open: true, html: "你有三颗学术声望心。每答错一题，就会扣掉一颗。" },
     ],
-    term: null, termNote: 'No code in here. Only consequences.',
+    term: null, termNote: "这里没有代码，只有后果。",
   });
 }
 function answer(i) {
   pick = i; phase = 'reply';
   if (i === QS[qi].a) { right++; G.sfx('ok'); } else { hearts--; flash = G.t; G.sfx('bad'); }
   const ok = i === QS[qi].a;
-  beats = new G.Beats([{ say: 'REVIEWER 2: ' + (ok ? YES[qi] : 'Wrong.') + ' ' + QS[qi].why }]);
+  beats = new G.Beats([{ say: G.fmtText("审稿人 2：{0}{1}", [ok ? YES[qi] : "错了。", QS[qi].why]) }]);
 }
 function next() {
   if (hearts <= 0 || qi === QS.length - 1) { finish(); return; }
@@ -56,11 +56,11 @@ function next() {
 }
 function finish() {
   const stars = hearts <= 0 ? 0 : right === 5 ? 3 : right === 4 ? 2 : 1;
-  verdict = { stars, title: stars === 3 ? 'ACCEPT AS IS' : stars === 2 ? 'MINOR REVISIONS' : stars === 1 ? 'MAJOR REVISIONS' : 'REJECT AND RESUBMIT',
-    line: stars === 3 ? 'REVIEWER 2: Accept. I have never typed that word before. I feel unwell.'
-      : stars === 2 ? 'REVIEWER 2: Minor revisions. From me, that is a love letter.'
-      : stars === 1 ? 'REVIEWER 2: Major revisions. See my eleven pages of comments. And the eleven papers to cite.'
-      : 'REVIEWER 2: Reject. Walk the corridor again, and come back with reasons.' };
+  verdict = { stars, title: stars === 3 ? "直接接收" : stars === 2 ? "小修" : stars === 1 ? "大修" : "拒稿并建议重投",
+    line: stars === 3 ? "审稿人 2：接收。我这辈子还从没敲过这两个字，感觉有点头晕。"
+      : stars === 2 ? "审稿人 2：小修。从我嘴里说出这两个字，简直相当于情书了。"
+      : stars === 1 ? "审稿人 2：大修。详见我附上的十一页审稿意见，外加需要补引的那十一篇论文。"
+      : "审稿人 2：拒稿。去走廊重新走一圈，想明白道理再来吧。" };
   phase = 'verdict'; rsel = stars ? 1 : 0;
   G.state.tries.review++;
   G.book.goal('three', right >= 3 && hearts > 0); G.book.goal('five', right === 5);
@@ -71,7 +71,7 @@ function restart() { qi = 0; sel = 0; pick = -1; right = 0; hearts = 3; phase = 
 function leave() {
   const s = G.state;
   if (verdict && verdict.stars) { s.rooms.review = { done: true, stars: Math.max(s.rooms.review.stars, verdict.stars) }; G.save(); }
-  G.go('corridor', { from: 'rev2', toast: verdict && verdict.stars ? 'CORE FACILITY COMPLETE: ' + verdict.title : null, party: !!(verdict && verdict.stars) });
+  G.go('corridor', { from: 'rev2', toast: verdict && verdict.stars ? G.fmtText("核心设施通关：{0}", [verdict.title]) : null, party: !!(verdict && verdict.stars) });
 }
 
 G.scenes.review = {
@@ -81,9 +81,9 @@ G.scenes.review = {
     const rv = G.sys.review; QS[3].q = rv.ambient.q; QS[3].o = rv.ambient.o; QS[4].q = rv.mixed.q;
     qi = 0; sel = 0; pick = -1; right = 0; hearts = 3; flash = -9; verdict = null; rsel = 0; askT = 0;
     beats = new G.Beats([
-      { say: 'REVIEWER 2: Sit. I have read your methods section. All of it. Twice.' },
-      { say: 'REVIEWER 2: ' + record() },
-      { say: 'REVIEWER 2: Five of them. Answer well and I may recommend minor revisions.' },
+      { say: "审稿人 2：坐。你的方法学部分我全都看完了——一字不落，看了两遍。" },
+      { say: G.fmtText("审稿人 2：{0}", [record()]) },
+      { say: "审稿人 2：一共五个问题。答得好，我兴许会给个小修。" },
     ]);
     phase = 'intro';
     showBook();
@@ -105,23 +105,23 @@ G.scenes.review = {
   },
   draw() {
     drawOffice();
-    G.roomHeader('REVIEWER 2', C.coral, true);
+    G.roomHeader("审稿人 2", C.coral, true);
     for (let i = 0; i < 3; i++) heart(VW - 96 + i * 11, 2, i < hearts);
     if (phase === 'intro') { beats.draw({ top: true, border: C.coral, accent: '#8a2f3a' }); return; }
     if (phase === 'verdict') {
       G.panel(40, 16, 240, 30, { border: verdict.stars ? C.mint : C.coral, fill: C.ink });
-      T('DECISION', 50, 20, C.mist); T(verdict.title, 50, 31, verdict.stars ? C.mint : C.coral, { f: 'smb' });
+      T("审稿决定", 50, 20, C.mist); T(verdict.title, 50, 31, verdict.stars ? C.mint : C.coral, { f: 'smb' });
       if (verdict.stars) G.stars(244, 33, verdict.stars);
-      T(right + ' OF 5', 270, 20, C.steel, { a: 'right' });
+      T(G.fmtText("{0} / 5", [right]), 270, 20, C.steel, { a: 'right' });
       beats.draw({ border: C.coral, accent: '#8a2f3a', noPrompt: true, free: true });
       const y = 112;
-      if (G.button('rv-a', 12, y, 110, 15, 'FACE REVIEW AGAIN', { focus: rsel === 0 || !verdict.stars })) restart();
-      if (verdict.stars && G.button('rv-b', 168, y, 140, 15, 'TAKE THE PAPER AND GO', { primary: true, focus: rsel === 1 })) leave();
+      if (G.button('rv-a', 12, y, 110, 15, "再次接受审稿", { focus: rsel === 0 || !verdict.stars })) restart();
+      if (verdict.stars && G.button('rv-b', 168, y, 140, 15, "拿走稿件离开", { primary: true, focus: rsel === 1 })) leave();
       return;
     }
     const q = QS[qi];
     if (phase === 'reply') beats.draw({ top: true, border: C.coral, accent: '#8a2f3a' });
-    else G.caption('QUESTION ' + (qi + 1) + ': ' + q.q, 99, { top: true, noPrompt: true, border: C.fog });
+    else G.caption(G.fmtText("问题 {0}{1}：{2}", [qi + 1, '', q.q]), 99, { top: true, noPrompt: true, border: C.fog });
     q.o.forEach((o, i) => {
       const y = 118 + i * 19;
       if (phase === 'reply') {

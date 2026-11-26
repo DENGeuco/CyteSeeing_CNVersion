@@ -51,14 +51,14 @@ function stamp(holds) {
   G.state.tries.scales++; G.save();
   if (!allBagged()) {
     slips++; loose = true; onStamp = false; G.sfx('bad'); lights();
-    tell('That stamp is on loose grain. Each grain is a cell, and a thousand cells are not a thousand patients. Bag every heap first.', false);
+    tell("你这是对着散装谷粒盖的章。每一粒谷子是一个细胞，一千个细胞可不是一千位患者。先把每一堆谷子装进袋里。", false);
     return;
   }
   const truth = TR().claim(ci).holds;
   if (holds !== truth) {
     slips++; wrong = true; G.sfx('bad'); lights();
-    tell(truth ? 'With one weight per patient the needle is still past the mark. A difference between the groups looks like that.'
-      : 'With one weight per patient the needle sits inside the marks. The grains agreed because so many shared a patient.', false);
+    tell(truth ? "每位患者只算一枚砝码后，指针依然越过了刻度线。真正的组间差异就该是这样。"
+      : "每位患者只算一枚砝码后，指针回到了刻度线以内。散粒之所以显得高度一致，只是因为太多谷粒来自同一位患者。", false);
     return;
   }
   stamped = holds; stampT = G.t; G.sfx('ok');
@@ -91,25 +91,25 @@ function sync() { const key = String(ci); if (key === lastSync) return; lastSync
 function showBook() {
   const g = '<span class="p" data-b="wgene"></span>', cell = W.label;
   G.book.show({
-    floor: 'The Weigh House · Station 5-1', room: 'The Scales', aim: 'Three claims about responders. Weigh each on patients, not on cells, and stamp what holds.',
+    floor: "称重房 · 5-1 站", room: "天平", aim: "关于应答者的三项论断。请以患者而非细胞为单位逐一称重，并盖上对应的印章。",
     file: 'js/stages/changes/scales.js',
     goals: [
-      { id: 'bag', text: 'Every claim is weighed with one weight for each patient' },
-      { id: 'stamp', text: 'Every claim gets the stamp that twelve weights support' },
+      { id: 'bag', text: "每项论断都按“每位患者一枚砝码”来称重" },
+      { id: 'stamp', text: "每项论断都盖上十二枚砝码所支持的印章" },
     ],
     notes: [
-      { id: 'c-pseudo', open: true, html: 'Cells from one person share that person\'s genes, health, treatment and sample handling, so they are not independent observations. A test that counts every cell as a replicate reports p-values far smaller than the number of people can support. This is <b>pseudoreplication</b>.' },
-      { id: 'c-bulk', open: true, html: 'A <b>pseudobulk</b> is one gene\'s counts summed over all the cells of one cell type in one sample. Thousands of cells become one profile per donor and cell type, and the donors are then tested with the methods made for bulk RNA-seq: edgeR, DESeq2, limma.' },
+      { id: 'c-pseudo', open: true, html: "来自同一人的所有细胞共享该人的遗传背景、健康状况、治疗方案与样本处理流程，因此并非相互独立的观测值。如果把每个细胞都当成一个独立重复来检验，算出的 p 值会远小于实际受试人数所能支撑的水平。这就是<b>伪重复</b>。" },
+      { id: 'c-bulk', open: true, html: "<b>伪 bulk</b> 是指将同一个样本中某一细胞类型的所有细胞在各基因上的原始计数分别求和。成千上万个细胞由此汇总为“每位供体、每种细胞类型”一份表达谱，随后即可使用专为 bulk RNA-seq 设计的统计方法（如 edgeR、DESeq2、limma）在供体层面做差异检验。" },
       { id: 'c-geno', html: W.geno },
-      { id: 'c-mixed', html: 'Summing is not the only way to respect the donor. A mixed model keeps every cell and gives each donor a random effect. In benchmarks, pseudobulk methods and such mixed models both did better than tests that ignore the donor, such as a Wilcoxon test on cells.' },
-      { id: 'c-power', html: 'More cells from a donor make that donor\'s number more precise. They do not add donors. The power to find a difference between groups of people comes from the number of people.' },
-      { id: 'c-toy', html: 'In this game the needle is a Welch t-test on log-normalised values: of every cell while the grain is loose, and of twelve pseudobulks once it is bagged. Real pipelines fit a count model to the pseudobulk counts.' },
+      { id: 'c-mixed', html: "求和并不是尊重供体层级的唯一方式。混合效应模型会保留每个细胞，并为每位供体引入一个随机效应。基准测评表明，伪 bulk 方法与这类混合模型都明显优于忽略供体结构的检验（例如直接在单细胞层面做 Wilcoxon 检验）。" },
+      { id: 'c-power', html: "从同一位供体多测一些细胞，只会让这位供体的均值估计更精确，但并不会增加供体数量。检出人群组间差异的统计功效，归根结底来自人数本身。" },
+      { id: 'c-toy', html: "在本游戏中，天平指针对应的是对数归一化表达值上的 Welch t 检验：散粒状态下是对每个单细胞直接检验，装袋后则是对 12 份伪 bulk 样本进行检验。实际分析流程则会对伪 bulk 原始计数拟合计数模型。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'Sum the raw counts of each donor\'s cells, cell type by cell type. The claim on the pans is about <b>' + g + '</b> in ' + cell + '.',
+      title: "用代码完成同一步",
+      intro: G.fmtText("按细胞类型分别将每位供体的细胞原始计数求和。秤盘上正在检验的论断涉及 {1} 中的 <b>{0}</b>。", [g, cell]),
       tabs: [
-        { id: 'dc', label: 'Python · decoupler', html:
+        { id: 'dc', label: "Python · decoupler", html:
           '<pre class="code"><span class="k">import</span> decoupler <span class="k">as</span> dc\n\n' +
           '<span class="c"># one profile per sample and cell type:\n# the raw counts of its cells, summed</span>\n' +
           'pb = dc.pp.<span class="k">pseudobulk</span>(\n    adata,\n    sample_col=<span class="s">"sample"</span>,\n    groups_col=<span class="s">"cell_type"</span>,\n    layer=<span class="s">"counts"</span>,\n    mode=<span class="s">"sum"</span>,\n)\n\n' +
@@ -117,18 +117,18 @@ function showBook() {
           'dc.pp.<span class="k">filter_samples</span>(\n    pb, min_cells=10, min_counts=1000)\n\n' +
           '<span class="c"># the gene on the pans, donor by donor</span>\n' +
           'pb[pb.obs[<span class="s">"cell_type"</span>] == <span class="s">"' + cell + '"</span>,\n   <span class="s">"' + g + '"</span>].X</pre>' },
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># the same sums: one row per sample\n# and cell type</span>\n' +
           'pb = sc.get.<span class="k">aggregate</span>(\n    adata,\n    by=[<span class="s">"sample"</span>, <span class="s">"cell_type"</span>],\n    func=<span class="s">"sum"</span>,\n    layer=<span class="s">"counts"</span>,\n)\n' +
           'pb.X = pb.layers[<span class="s">"sum"</span>]</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           '<span class="c"># sums the counts of every group of cells</span>\n' +
           'pb &lt;- <span class="k">AggregateExpression</span>(obj,\n    assays = <span class="s">"RNA"</span>,\n    return.seurat = TRUE,\n    group.by = c(<span class="s">"sample"</span>, <span class="s">"cell_type"</span>))\n\n' +
           '<span class="c"># each "cell" of pb is now one sample\n# of one cell type</span>\n' +
           '<span class="k">tail</span>(<span class="k">Cells</span>(pb))</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># raw counts summed per donor, for a\n# frozen selection of one cell type</span>\n' +
           'pb = ds.compare.<span class="k">compute_bulk</span>(\n    <span class="s">"donor_id"</span>,\n    cell_selection=cells,\n    aggr_type=<span class="s">"sum"</span>,\n    feature_label=<span class="s">"name"</span>,\n)\n' +
           '<span class="c"># CyteArc 1.3 returns the table itself;\n# later versions hold it in pb.profiles</span></pre>' },
@@ -145,9 +145,9 @@ G.scenes.scales = {
     phase = 'load'; load = 0; ci = 0; slips = 0; loose = false; wrong = false; res = null; rsel = 0; say = null; phi = 0; stampT = -9; held = []; lastSync = null;
     W = G.sys.changes.scales; CLAIMS = W.claims; G.params.wgene = CLAIMS[0].gene;
     beats = new G.Beats([
-      { spot: [PAN[0] - 4, 50, VW - 12, 78], say: 'Each grain is one ' + W.cell + ' after treatment: responders left, the others right. A bright grain carries the gene.' },
-      { spot: [118, 12, 84, 36], say: 'The needle shows how sure the scales are that the pans differ. Weighed grain by grain, they are sure.' },
-      { say: () => G.kt('Hold SPACE on a heap', 'Hold a finger on a heap') + ' to bag it: one weight for each patient. Bag all twelve, then stamp the claim.' },
+      { spot: [PAN[0] - 4, 50, VW - 12, 78], say: G.fmtText("每一粒谷子都是治疗后的一个{0}：左边是应答者，右边是其他患者。发亮的谷粒表达了目标基因。", [W.cell]) },
+      { spot: [118, 12, 84, 36], say: "指针显示天平对两边秤盘存在差异有多笃定。按谷粒一颗颗称时，天平显得把握十足。" },
+      { say: () => G.fmtText("{0}即可装袋：每位患者折成一枚砝码。把十二堆全装好袋，再给论断盖章。", [G.kt("在谷堆上按住空格", "用手指按住谷堆")]) },
     ]);
     showBook();
   },
@@ -174,25 +174,25 @@ G.scenes.scales = {
   },
   draw() {
     R(0, 0, VW, VH, '#14100c');
-    if (phase === 'load') { G.roomHeader('5-1  THE SCALES', C.oil, true); T('POURING OUT THE GRAIN...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("5-1  天平", C.oil, true); T("正在倒出谷粒……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     drawBalance(); drawReadings();
-    G.roomHeader('5-1  THE SCALES', C.oil, true);
+    G.roomHeader("5-1  天平", C.oil, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, 'Cells from one patient agree with each other, whatever the treatment did. The patient is the replicate, not the cell.', true, rsel, 'START AGAIN', 'KEEP THE STAMPS');
+      const act = G.resultDraw(y0, "无论治疗起没起作用，来自同一位患者的细胞天然彼此相似。患者才是生物学重复，细胞不是。", true, rsel, "重新开始", "保留印章");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
-      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), 310, y0 + 18, C.steel, { a: 'right' });
+      G.stars(250, y0 + 7, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), 310, y0 + 18, C.steel, { a: 'right' });
       return;
     }
     G.strip(y0);
-    T('CLAIM ' + (ci + 1) + ' OF ' + CLAIMS.length, 10, y0 + 4, C.amber, { f: 'smb' });
+    T(G.fmtText("第 {0}{1} / {2} 项论断", [ci + 1, '', CLAIMS.length]), 10, y0 + 4, C.amber, { f: 'smb' });
     for (let i = 0; i < CLAIMS.length; i++) R(84 + i * 9, y0 + 7, 7, 4, i < ci ? C.mint : i === ci ? C.amber : C.slate);
-    T(CLAIMS[ci].gene, 10, y0 + 15, C.white, { f: 'smb' }); T('IS HIGHER IN RESPONDERS', 14 + Math.ceil(G.tw(CLAIMS[ci].gene, 'smb')), y0 + 15, C.fog);
-    T(G.kt('LEFT, RIGHT: PICK A HEAP', 'HOLD A FINGER ON A HEAP'), 10, y0 + 30, C.steel);
-    T(G.kt('HOLD SPACE: BAG   DOWN: STAMPS', 'TO BAG IT. THEN STAMP THE CLAIM'), 10, y0 + 39, C.steel);
+    T(CLAIMS[ci].gene, 10, y0 + 15, C.white, { f: 'smb' }); T("在应答者中更高", 14 + Math.ceil(G.tw(CLAIMS[ci].gene, 'smb')), y0 + 15, C.fog);
+    T(G.kt("左右键：选谷堆", "用手指按住谷堆"), 10, y0 + 30, C.steel);
+    T(G.kt("按住空格：装袋   下键：盖章", "装袋，完成后给论断盖章"), 10, y0 + 39, C.steel);
     const live = phase === 'play';
-    if (G.button('holds', 186, y0 + 26, 54, 20, 'HOLDS', { primary: true, focus: live && onStamp && si === 0 }) && live) { onStamp = true; si = 0; stamp(true); }
-    if (G.button('few', 244, y0 + 26, 70, 20, 'FEW DONORS', { focus: live && onStamp && si === 1, accent: C.coral }) && live) { onStamp = true; si = 1; stamp(false); }
+    if (G.button('holds', 186, y0 + 26, 54, 20, "成立", { primary: true, focus: live && onStamp && si === 0 }) && live) { onStamp = true; si = 0; stamp(true); }
+    if (G.button('few', 244, y0 + 26, 70, 20, "仅少数供体", { focus: live && onStamp && si === 1, accent: C.coral }) && live) { onStamp = true; si = 1; stamp(false); }
     if (live && allBagged() && !onStamp) G.cue(250, y0 + 25, true);
     if (phase === 'intro') beats.draw();
     if (phase === 'said') say.draw();
@@ -208,7 +208,7 @@ function drawBalance() {
     R(x, y, 2, 2, far > 0.74 ? C.amber : far > MARK ? '#8a6c40' : C.slate);
   }
   [-1, 1].forEach(s => { const r = s * MARK * SWING * Math.PI / 180; G.line(PIVOT[0] + Math.sin(r) * 26, PIVOT[1] - Math.cos(r) * 26, PIVOT[0] + Math.sin(r) * 34, PIVOT[1] - Math.cos(r) * 34, C.white); });
-  T('SURE', PIVOT[0] - 32, 31, C.amber, { a: 'right' }); T('SURE', PIVOT[0] + 34, 31, C.amber);
+  T("笃定", PIVOT[0] - 32, 31, C.amber, { a: 'right' }); T("笃定", PIVOT[0] + 34, 31, C.amber);
   /* the post, the beam, and the needle */
   R(PIVOT[0] - 2, PIVOT[1], 5, 80, BRASS); R(PIVOT[0] - 2, PIVOT[1], 1, 80, 'rgba(255,255,255,.35)'); R(PIVOT[0] - 16, 124, 33, 4, DULL); R(PIVOT[0] - 16, 124, 33, 1, BRASS);
   G.line(PIVOT[0] - ARM, by[0], PIVOT[0] + ARM, by[1], BRASS); G.line(PIVOT[0] - ARM, by[0] + 1, PIVOT[0] + ARM, by[1] + 1, DULL);
@@ -219,7 +219,7 @@ function drawBalance() {
     const ex = PIVOT[0] + (s ? ARM : -ARM), x = PAN[s], y = fy[s];
     G.line(ex, by[s], x + 3, y, '#5a5346'); G.line(ex, by[s], x + PANW - 4, y, '#5a5346');
     R(x, y, PANW, 3, BRASS); R(x, y, PANW, 1, 'rgba(255,255,255,.4)'); R(x + 4, y + 3, PANW - 8, 1, DULL);
-    T(s ? 'OTHER PATIENTS' : 'RESPONDERS', s ? x + PANW : x, 52, SIDE[s], { a: s ? 'right' : 'left' });
+    T(s ? "其他患者" : "应答者", s ? x + PANW : x, 52, SIDE[s], { a: s ? 'right' : 'left' });
   });
   heaps.forEach(h => {
     const y = fy[h.side], focus = phase === 'play' && !onStamp && cur === h.d;
@@ -234,7 +234,7 @@ function drawBalance() {
   });
   /* the stamp, for a moment after it comes down */
   if (stamped !== null && G.t - stampT < 3 && phase === 'said') {
-    const lab = stamped ? 'HOLDS' : 'A FEW DONORS', c = stamped ? C.mint : C.coral, w = Math.ceil(G.tw(lab, 'lg')) + 12, x = Math.round(PIVOT[0] - w / 2), y = 84;
+    const lab = stamped ? "成立" : "仅少数供体", c = stamped ? C.mint : C.coral, w = Math.ceil(G.tw(lab, 'lg')) + 12, x = Math.round(PIVOT[0] - w / 2), y = 84;
     R(x, y, w, 20, c); R(x + 2, y + 2, w - 4, 16, '#14100c'); T(lab, PIVOT[0], y + 2, c, { a: 'center', f: 'lg' });
   }
 }
@@ -243,11 +243,11 @@ function drawReadings() {
   const h = heaps[cur], d = TR().donors()[cur], t = test(), nb = bagged.filter(b => b).length, grains = heaps.reduce((s, x) => s + (bagged[x.d] ? 0 : x.n), 0);
   if (phase === 'play' && !onStamp) {
     T(d.name, 8, 15, SIDE[h.side], { f: 'smb' });
-    T(bagged[cur] ? 'ONE WEIGHT' : G.fmt(h.n) + ' CELLS', 8, 25, C.fog);
-    T(Math.round(100 * h.lit / h.n) + '% BRIGHT', 8, 34, C.steel);
+    T(bagged[cur] ? "1 枚砝码" : G.fmtText("{0} 个细胞", [G.fmt(h.n)]), 8, 25, C.fog);
+    T(G.fmtText("{0}% 发亮", [Math.round(100 * h.lit / h.n)]), 8, 34, C.steel);
   }
-  T('ON THE PANS', VW - 8, 15, C.mist, { a: 'right' });
-  T(nb === 0 ? G.fmt(grains) + ' GRAINS' : grains === 0 ? nb + ' WEIGHTS' : nb + ' + ' + G.fmt(grains), VW - 8, 25, C.white, { a: 'right' });
-  T(t.p < 0.001 ? 'P < 0.001' : 'P = ' + t.p.toFixed(t.p < 0.1 ? 3 : 2), VW - 8, 34, t.p < TR().ALPHA ? C.amber : C.steel, { a: 'right' });
+  T("秤盘上", VW - 8, 15, C.mist, { a: 'right' });
+  T(nb === 0 ? G.fmtText("{0} 粒谷子", [G.fmt(grains)]) : grains === 0 ? G.fmtText("{0} 枚砝码", [nb]) : nb + ' + ' + G.fmt(grains), VW - 8, 25, C.white, { a: 'right' });
+  T(t.p < 0.001 ? "P < 0.001" : G.fmtText("P = {0}", [t.p.toFixed(t.p < 0.1 ? 3 : 2)]), VW - 8, 34, t.p < TR().ALPHA ? C.amber : C.steel, { a: 'right' });
 }
 })();

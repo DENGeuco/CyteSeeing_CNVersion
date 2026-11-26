@@ -15,10 +15,10 @@ G.systems.brain.who = {
      different strength in every cell, some cells of the sixth are only part of the way there from the
      fifth, and the eighth is doublets, each the sum of a cell of the first and a cell of the fifth. */
   types: [
-    { id: 'DLN', name: 'DEEP-LAYER NEURONS', n: 62, size: 0.95 }, { id: 'NEW', name: 'NEWBORN NEURONS', n: 34, size: 0.95 },
-    { id: 'IPC', name: 'INTERMEDIATE PROGENITORS', n: 26, size: 1 }, { id: 'INH', name: 'INTERNEURONS', n: 36, size: 0.95 },
-    { id: 'VRG', name: 'RADIAL GLIA', n: 54, size: 1.1 }, { id: 'ORG', name: 'OUTER RADIAL GLIA', n: 20, size: 1.1 },
-    { id: 'OPC', name: 'OLIGODENDROCYTE PRECURSORS', n: 14, size: 1.05 }, { id: 'DBL', name: 'DOUBLETS', n: 12, size: 1 },
+    { id: 'DLN', name: "深层神经元", n: 62, size: 0.95 }, { id: 'NEW', name: "新生神经元", n: 34, size: 0.95 },
+    { id: 'IPC', name: "中间祖细胞", n: 26, size: 1 }, { id: 'INH', name: "中间神经元", n: 36, size: 0.95 },
+    { id: 'VRG', name: "放射状胶质细胞", n: 54, size: 1.1 }, { id: 'ORG', name: "外侧放射状胶质细胞", n: 20, size: 1.1 },
+    { id: 'OPC', name: "少突胶质前体细胞", n: 14, size: 1.05 }, { id: 'DBL', name: "双细胞", n: 12, size: 1 },
   ],
   /* name, kind, then the mean count in deep-layer neurons, newborn neurons, intermediate progenitors,
      interneurons, radial glia, outer radial glia and oligodendrocyte precursors at average depth.
@@ -61,7 +61,7 @@ G.systems.brain.who = {
   /* genes of the switch from progenitor to neuron, which intermediate progenitors carry too. Every
      newborn neuron is at its own point of switching them off. CPNE8 runs with them, but is the
      newborn neurons' own. */
-  programme: ['SLC17A6', 'SSTR2', 'NEUROD1', 'CPNE8', 'NEUROG2', 'PPP1R17', 'NEUROD4', 'NHLH1'],
+  programme: ["SLC17A6", "SSTR2", "NEUROD1", "CPNE8", "NEUROG2", "PPP1R17", "NEUROD4", "NHLH1"],
 
   /* ---- the references (js/data/atlas.js, the Oracle, the Chief) ---- */
   /* far is from the wrong age, fit matches the sample but has a gap (it was made from younger tissue,
@@ -71,24 +71,24 @@ G.systems.brain.who = {
      it has nothing to correlate with, and never wins.
      short and made are the cartridge and its sticker. The other words go into what Ida and the Chief say. */
   refs: {
-    far: { name: 'ADULT CORTEX ATLAS', short: 'ADULT CORTEX', made: ['MADE FROM: ADULT HUMAN CORTEX', 'LABELS: FINE'],
-      labels: ['EXCITATORY NEURON', 'INHIBITORY NEURON', 'ASTROCYTE', 'OLIGODENDROCYTE', 'MICROGLIA', 'ENDOTHELIAL CELL'],
+    far: { name: "成人皮层图谱", short: "成人皮层", made: ["来源：成人大脑皮层", "标签：精细"],
+      labels: ["兴奋性神经元", "抑制性神经元", "星形胶质细胞", "少突胶质细胞", "小胶质细胞", "内皮细胞"],
       /* an adult astrocyte does not divide, so its profile has none of the dividing genes */
       like: [[0, 1], [3], { TTYH1: 30, BCAN: 25, SOX9: 40, HOPX: 12, FAM107A: 6 }, null, null, null],
-      word: 'adult', wrong: 'age', cell: 'an adult cell' },
-    fit: { name: 'FETAL CORTEX ATLAS', short: 'FETAL CORTEX', made: ['MADE FROM: FETAL HUMAN CORTEX, A LITTLE YOUNGER', 'SAME KIT AS YOUR SAMPLE. LABELS: FINE'],
-      labels: ['DEEP-LAYER NEURON', 'NEWBORN NEURON', 'IPC', 'MGE INTERNEURON', 'VENTRICULAR RG', 'OUTER RG'],
+      word: "成人", wrong: "发育阶段", cell: "成年细胞" },
+    fit: { name: "胎儿皮层图谱", short: "胎儿皮层", made: ["来源：胎龄稍小的人类胎儿皮层", "与你的样本同款试剂盒。标签：精细"],
+      labels: ["深层神经元", "新生神经元", "IPC", "MGE 中间神经元", "脑室区放射状胶质细胞", "外侧放射状胶质细胞"],
       like: [[0], [1], [2], [3], [4], [5]],
-      word: 'fetal' },
-    broad: { name: 'WHOLE-BRAIN ATLAS', short: 'WHOLE BRAIN', made: ['MADE FROM: ALL REGIONS OF THE DEVELOPING BRAIN', 'LABELS: BROAD'],
-      labels: ['EXCITATORY NEURON', 'PROGENITOR', 'INHIBITORY NEURON', 'GLIA'],
+      word: "胎儿" },
+    broad: { name: "全脑图谱", short: "全脑", made: ["来源：发育中大脑的所有脑区", "标签：粗略"],
+      labels: ["兴奋性神经元", "祖细胞", "抑制性神经元", "胶质细胞"],
       like: [[0, 1], [2], [3], [4, 5, 6]],
-      blind: 'a radial glia cell from an OPC' },
+      blind: "放射状胶质细胞与 OPC" },
   },
 
   /* ---- the hall (js/stages/who/bureau.js) ---- */
   /* what an old file in the cold cases calls its cells */
-  hall: { vague: 'Neurons' },
+  hall: { vague: "神经元" },
 
   /* ---- the Line-up (js/stages/who/lineup.js) ---- */
   lineup: {
@@ -98,19 +98,19 @@ G.systems.brain.who = {
        bright: a gene that is brighter than the marker, and shared with the neighbours.
        none: no gene fits, because the cluster is doublets. */
     rounds: [
-      { role: 'INH', genes: ['SOX6', 'ACTB', 'ERBB4', 'NPAS3', 'GAD2'] },
-      { role: 'DLN', genes: ['RPS27', 'SNAP25', 'FEZF2', 'CRYM', 'ST18'], trap: 'FEZF2',
-        trapWhy: 'FEZF2 RNA is rarely caught, and radial glia make it too. A famous gene is not always a good marker.',
-        ok: 'Pinned. Not FEZF2, the famous one: its RNA is rarely caught, and radial glia make it too.' },
-      { role: 'ORG', genes: ['TTYH1', 'PAX6', 'FAM107A', 'HOPX', 'MOXD1'], bright: 'TTYH1' },
-      { role: 'DBL', genes: ['PDGFD', 'NEUROD6', 'FBXO32', 'TTYH1', 'TBR1'], none: true },
+      { role: "INH", genes: ['SOX6', 'ACTB', 'ERBB4', 'NPAS3', 'GAD2'] },
+      { role: "DLN", genes: ['RPS27', 'SNAP25', 'FEZF2', 'CRYM', 'ST18'], trap: "FEZF2",
+        trapWhy: "FEZF2 的 RNA 很少能被捕获到，而且放射状胶质细胞也会表达它。名气大的基因，未必就是好的标记基因。",
+        ok: "已钉上标记。选的不是名气最大的 FEZF2：它的 RNA 很少能被捕获到，而且放射状胶质细胞也会表达它。" },
+      { role: "ORG", genes: ['TTYH1', 'PAX6', 'FAM107A', 'HOPX', 'MOXD1'], bright: "TTYH1" },
+      { role: "DBL", genes: ['PDGFD', 'NEUROD6', 'FBXO32', 'TTYH1', 'TBR1'], none: true },
     ],
     /* pinned by Ida before the player arrives, so the board ends up complete */
-    given: { VRG: 'CRYAB', NEW: 'BHLHE22', IPC: 'EOMES', OPC: 'PDGFRA' },
+    given: { VRG: "CRYAB", NEW: "BHLHE22", IPC: "EOMES", OPC: "PDGFRA" },
     /* the two sets of genes a doublet shows at once */
-    both: 'Neuron genes and radial glia genes',
+    both: "神经元基因与放射状胶质细胞基因",
     /* the start of the note on famous markers */
-    rna: 'A gene can be famous for what it does and still be a poor marker. FEZF2 RNA is caught in few cells.',
+    rna: "一个基因可以因功能闻名，却未必是个好标记。FEZF2 的 RNA 只在极少数细胞中能被捕获到。",
   },
 
   /* ---- the Name desk (js/stages/who/namedesk.js) ---- */
@@ -119,42 +119,42 @@ G.systems.brain.who = {
        Names are kept short enough for a drawer front: IPC is an intermediate progenitor cell, RG is
        radial glia, OPC is an oligodendrocyte precursor cell. */
     tree: {
-      root: { opts: ['IPC', 'EXC', 'INH', 'GLIA'] },
-      EXC: { name: 'EXCITATORY NEURON', need: ['SATB2', 'NEUROD6', 'NEUROD2'], lack: ['TTYH1'], opts: ['NEW', 'DLN'] },
-      IPC: { name: 'IPC', need: ['SSTR2', 'PPP1R17', 'EOMES'], lack: ['SATB2'] },
-      INH: { name: 'INTERNEURON', need: ['ERBB4', 'GAD2', 'DLX2'], opts: ['CGE', 'MGE'] },
-      GLIA: { name: 'GLIA', need: ['TTYH1', 'BCAN', 'HOPX'], lack: ['SATB2'], opts: ['RG', 'OLIG', 'ASTRO'] },
-      DLN: { name: 'DEEP-LAYER NEURON', need: ['SEMA3E', 'CRYM'], lack: ['NRP1', 'BHLHE22'], opts: ['SUBPLATE'] },
-      NEW: { name: 'NEWBORN NEURON', need: ['NRP1', 'BHLHE22'] },
-      SUBPLATE: { name: 'SUBPLATE NEURON', need: ['NR4A2', 'ST18'] },
+      root: { opts: ["IPC", "EXC", "INH", "GLIA"] },
+      EXC: { name: "兴奋性神经元", need: ['SATB2', 'NEUROD6', 'NEUROD2'], lack: ["TTYH1"], opts: ["NEW", "DLN"] },
+      IPC: { name: "IPC", need: ['SSTR2', 'PPP1R17', 'EOMES'], lack: ["SATB2"] },
+      INH: { name: "中间神经元", need: ['ERBB4', 'GAD2', 'DLX2'], opts: ["CGE", "MGE"] },
+      GLIA: { name: "胶质细胞", need: ['TTYH1', 'BCAN', 'HOPX'], lack: ["SATB2"], opts: ["RG", "OLIG", "ASTRO"] },
+      DLN: { name: "深层神经元", need: ['SEMA3E', 'CRYM'], lack: ["NRP1", "BHLHE22"], opts: ["SUBPLATE"] },
+      NEW: { name: "新生神经元", need: ['NRP1', 'BHLHE22'] },
+      SUBPLATE: { name: "皮层底板神经元", need: ['NR4A2', 'ST18'] },
       /* interneurons are named by where they were born: the medial or the caudal ganglionic eminence */
-      MGE: { name: 'MGE INTERNEURON', need: ['LHX6', 'MAF'] },
-      CGE: { name: 'CGE INTERNEURON', need: ['NR2F2', 'SCGN'] },
-      RG: { name: 'RADIAL GLIA', need: ['PAX6', 'TAGLN2'], lack: ['PDGFRA'], opts: ['VRG', 'ORG'] },
-      VRG: { name: 'VENTRICULAR RG', need: ['PDGFD', 'CRYAB'] },
-      ORG: { name: 'OUTER RG', need: ['FAM107A', 'MOXD1'] },
-      OLIG: { name: 'OLIGODENDROGLIA', need: ['OLIG2', 'OLIG1'], opts: ['OPC', 'OL'] },
-      OPC: { name: 'OPC', need: ['PDGFRA'], lack: ['MBP'] },
-      OL: { name: 'OLIGODENDROCYTE', need: ['MBP'] },
-      ASTRO: { name: 'ASTROCYTE', need: ['AQP4'] },
+      MGE: { name: "MGE 中间神经元", need: ['LHX6', 'MAF'] },
+      CGE: { name: "CGE 中间神经元", need: ['NR2F2', 'SCGN'] },
+      RG: { name: "放射状胶质细胞", need: ['PAX6', 'TAGLN2'], lack: ["PDGFRA"], opts: ["VRG", "ORG"] },
+      VRG: { name: "脑室区放射状胶质细胞", need: ['PDGFD', 'CRYAB'] },
+      ORG: { name: "外侧放射状胶质细胞", need: ['FAM107A', 'MOXD1'] },
+      OLIG: { name: "少突胶质谱系", need: ['OLIG2', 'OLIG1'], opts: ["OPC", "OL"] },
+      OPC: { name: "OPC", need: ['PDGFRA'], lack: ["MBP"] },
+      OL: { name: "少突胶质细胞", need: ['MBP'] },
+      ASTRO: { name: "星形胶质细胞", need: ['AQP4'] },
     },
     /* the clusters the player files, in order. Each file has its lesson: a cluster that looks like its
        neighbour until a gene it should lack is checked (done is what Ida adds), one whose evidence goes a
        drawer deeper than its broad name, and one where a subtype would be a guess. */
     cases: [
-      { role: 'NEW', done: 'Filed. Intermediate progenitors carry the same differentiation genes. What they lack is SATB2.' },
-      { role: 'INH', broad: 'interneuron' },
-      { role: 'DLN' },
+      { role: "NEW", done: "已归档。中间祖细胞也携带同样的分化基因，但它们缺少的是 SATB2。" },
+      { role: "INH", broad: "中间神经元" },
+      { role: "DLN" },
     ],
     /* the name on every file: what the evidence supports. Ida files the ones the player does not, and
        leaves one of hers broad on purpose: see the Oracle. */
-    filed: { DLN: 'DEEP-LAYER NEURON', VRG: 'RADIAL GLIA', INH: 'MGE INTERNEURON', NEW: 'NEWBORN NEURON', IPC: 'IPC', ORG: 'OUTER RG', OPC: 'OPC', DBL: 'DOUBLETS' },
+    filed: { DLN: "深层神经元", VRG: "放射状胶质细胞", INH: "MGE 中间神经元", NEW: "新生神经元", IPC: "IPC", ORG: "外侧放射状胶质细胞", OPC: "OPC", DBL: "双细胞" },
     /* the start of the note on genes a cell type should lack, and a Cell Ontology term to quote */
-    neg: 'Newborn neurons and intermediate progenitors (IPCs) share SSTR2, NEUROD1 and NEUROG2. SATB2 is in most excitatory neurons and in few IPCs.',
-    onto: 'interneuron is CL:0000099',
+    neg: "新生神经元与中间祖细胞（IPC）共同表达 SSTR2、NEUROD1 和 NEUROG2。而 SATB2 存在于大多数兴奋性神经元中，在 IPC 中却很少见。",
+    onto: "中间神经元对应 CL:0000099",
     /* for the code: known markers by cell type, and the genes that decide between two names */
-    known: [['exc neuron', ['SATB2', 'NEUROD6']], ['IPC', ['EOMES', 'PPP1R17']], ['interneuron', ['ERBB4', 'GAD2']], ['glia', ['TTYH1', 'BCAN']]],
-    decide: ['SATB2', 'SSTR2', 'PPP1R17'],
+    known: [["兴奋性神经元", ["SATB2", "NEUROD6"]], ["IPC", ["EOMES", "PPP1R17"]], ["中间神经元", ["ERBB4", "GAD2"]], ["胶质细胞", ["TTYH1", "BCAN"]]],
+    decide: ["SATB2", "SSTR2", "PPP1R17"],
   },
 
   /* ---- the Oracle (js/stages/who/oracle.js) ---- */
@@ -163,23 +163,23 @@ G.systems.brain.who = {
        the genes to look at (their numbers are shown on the screen).
        take: the machine is right, because its name is narrower than the one on file.
        keep: the machine is wrong and sure of itself, because its reference has none of these cells. */
-    take: { role: 'VRG', genes: ['PDGFD', 'TAGLN2', 'MOXD1'] },
-    keep: { role: 'OPC', genes: ['PDGFRA', 'OLIG2', 'MOXD1'], missing: 'OPCs' },
+    take: { role: "VRG", genes: ['PDGFD', 'TAGLN2', 'MOXD1'] },
+    keep: { role: "OPC", genes: ['PDGFRA', 'OLIG2', 'MOXD1'], missing: 'OPCs' },
     /* what a gene is better known as, where a player may know the other name: none here */
     alias: {},
     /* for the code: a CellTypist model, the reference SingleR loads, and what CyteType is told about the study */
     model: 'Developing_Human_Brain.pkl',
     singler: { load: '', ref: '<span class="k">readRDS</span>(<span class="s">"fetal_cortex.rds"</span>)', labels: 'ref$cell_type' },
-    context: ['Human cortex at ', 'mid-gestation, from one donor.'],
+    context: ["妊娠中期的人类大脑皮层，", "来自一位供体。"],
   },
 
   /* ---- the Chief (js/stages/who/chief.js) ---- */
   chief: {
     /* rna: a cluster with more RNA than most that is not doublets. sure: the cluster the far reference
        is surest of. shared: two clusters and one gene they both carry. */
-    rna: 'INH', sure: 'VRG', shared: ['IPC', 'ORG', 'CCND2'],
+    rna: "INH", sure: "VRG", shared: ["IPC", "ORG", "CCND2"],
     /* where the sample is from, and what one sample cannot settle */
-    where: 'fetal cortex', whole: 'the human cortex',
+    where: "胎儿皮层", whole: "人类皮层",
   },
 };
 })();

@@ -11,68 +11,68 @@ const VERA = { skin: C.skin2, hair: '#3a2f3a', style: 'long', coat: '#7a2f45', s
 const IRON = '#565b68', DARK = '#23262e', RAIL = '#aab2c4', TIMBER = '#6b5134', SOOT = '#14161b', BRASS = C.oil, RED = '#c8413c';
 
 const ITEMS = [
-  { id: 'lift', kind: 'lift', x: 44, label: 'GO OUT' },
-  { id: 'notices', kind: 'prop', x: 108, label: 'READ' },
-  { id: 'jun', kind: 'npc', x: 176, label: 'TALK' },
-  { id: 'turntable', kind: 'station', x: 292, code: '5-1', name: 'THE TURNTABLE', col: C.cyan, ay: 40 },
-  { id: 'buffer', kind: 'prop', x: 386, label: 'LEAN ON' },
-  { id: 'track', kind: 'station', x: 480, code: '5-2', name: 'THE TRACK', col: C.mint, need: 'turntable', ay: 40 },
-  { id: 'wagon', kind: 'prop', x: 572, label: 'LOOK IN' },
-  { id: 'levers', kind: 'prop', x: 638, label: 'PULL' },
-  { id: 'timetable', kind: 'station', x: 728, code: '5-3', name: 'THE TIMETABLE', col: C.amber, need: 'track', ay: 40 },
-  { id: 'kettle', kind: 'prop', x: 818, label: 'LOOK' },
-  { id: 'clock', kind: 'station', x: 908, code: '5-4', name: 'THE CLOCK', col: C.lilac, need: 'timetable', ay: 40 },
-  { id: 'board', kind: 'station', x: 1024, code: 'VERA', name: 'DEPARTURES', col: C.coral, need: 'clock', ay: 40, label: 'FILL THE BOARD' },
+  { id: 'lift', kind: 'lift', x: 44, label: "出门" },
+  { id: 'notices', kind: 'prop', x: 108, label: "阅读" },
+  { id: 'jun', kind: 'npc', x: 176, label: "对话" },
+  { id: 'turntable', kind: 'station', x: 292, code: '5-1', name: "转盘", col: C.cyan, ay: 40 },
+  { id: 'buffer', kind: 'prop', x: 386, label: "靠一靠" },
+  { id: 'track', kind: 'station', x: 480, code: '5-2', name: "轨道", col: C.mint, need: 'turntable', ay: 40 },
+  { id: 'wagon', kind: 'prop', x: 572, label: "往里看" },
+  { id: 'levers', kind: 'prop', x: 638, label: "扳动" },
+  { id: 'timetable', kind: 'station', x: 728, code: '5-3', name: "时刻表", col: C.amber, need: 'track', ay: 40 },
+  { id: 'kettle', kind: 'prop', x: 818, label: "查看" },
+  { id: 'clock', kind: 'station', x: 908, code: '5-4', name: "时钟", col: C.lilac, need: 'timetable', ay: 40 },
+  { id: 'board', kind: 'station', x: 1024, code: 'VERA', name: "发车牌", col: C.coral, need: 'clock', ay: 40, label: "填写发车牌" },
 ];
 
 const LINES = {
   notices: [
-    "YARD NOTICE: 'Wagons are shunted into order. The wagons were not asked, and have not complained.'",
-    "YARD NOTICE: 'Staff must not ask a snapshot what time it is. It was not wearing a watch.'",
-    "YARD NOTICE: 'Lost: one root cell. Last seen at the start. If found, do not move it.'",
+    "编组站告示：“车厢一律按顺序调车编组。我们没征求过车厢的意见，车厢也没提过抗议。”",
+    "编组站告示：“严禁员工向单次快照打听时间。它根本没戴表。”",
+    "编组站告示：“寻物启事：遗失起点细胞一枚，最后一次露面是在轨迹开头。如有拾获，切勿挪动。”",
   ],
   buffer: [
-    'BUFFER STOP: The end of a siding. Somebody has chalked TERMINAL STATE on the beam. Somebody else has added a question mark.',
-    'BUFFER STOP: You lean on it. It has stopped heavier arguments than yours.',
-    "BUFFER STOP: A brass plate. 'Nothing has ever left by this end.' No one has checked the other.",
+    "车挡：侧线的尽头。有人用粉笔在横梁上写了“终末状态”，又有另一个人在后面添了个问号。",
+    "车挡：你靠了上去。比你的争论分量更重的东西它都稳稳挡住过。",
+    "车挡：一块黄铜铭牌，上面刻着：“从未有任何东西从这一端离开过。”至于另一端，倒是没人查过。",
   ],
   wagon: [
-    "WAGON: One wagon, alone on a siding. Chalked on its side: 'OUTLIER. DO NOT COUPLE.'",
-    'WAGON: You look in. One cell, a long way from its neighbours. It looks back.',
-    'WAGON: It has rolled a little since you last looked. Nobody saw it move, so nobody can say how fast.',
+    "车厢：一节孤零零停在侧线上的车厢。车侧用粉笔写着：“离群点，严禁连挂。”",
+    "车厢：你探头往里看。里面只有一个细胞，离它的近邻们远得要命。它也回望着你。",
+    "车厢：比起你上次看的时候，它往前溜了一小截。没人看见它是怎么动的，所以谁也说不清它跑得有多快。",
   ],
   levers: [
-    'LEVER FRAME: Six levers. Five have labels. The sixth has a label that reads DO NOT, and a shine on the handle.',
-    'LEVER FRAME: You pull one. Far down the yard a signal drops. That is all that happens, which is how a lever should behave.',
-    'LEVER FRAME: You pull the sixth. Nothing happens here. Somewhere, a cluster is renamed.',
+    "道岔扳道架：一共六根扳杆，五根贴着标签。第六根上的标签写着“切勿扳动”，手柄却被摸得油光锃亮。",
+    "道岔扳道架：你扳动了一根。编组站远处的一座信号臂落了下来。仅此而已——扳杆就该这么本分。",
+    "道岔扳道架：你扳动了第六根。眼前风平浪静。但不知在哪个角落，有一个细胞簇被悄然改了名。",
   ],
   kettle: [
-    "STOVE: Jun's kettle. It boils in its own time, which is the only kind of time this yard will vouch for.",
-    'STOVE: A tin mug with a tide mark for every shift. The marks are in order. How long each shift was, they do not say.',
-    'STOVE: The kettle clicks as it cools. You count the clicks for a while, and learn nothing about kettles.',
+    "炉子：俊的水壶。它按自己的节奏烧开——这也是整个编组站唯一肯担保的那种“时间”。",
+    "炉子：一只铁皮杯，每值一班就留下一圈茶垢。印子倒是按顺序排得齐齐整整，至于每班熬了多久，它们可没说。",
+    "炉子：水壶冷却时咔嗒咔嗒地响。你认真数了一阵咔嗒声，结果对水壶的了解毫无长进。",
   ],
   junIntro: [
-    'JUN: Jun. I keep the yard. Every wagon that comes in here goes out again in order, or it does not go out.',
-    'JUN: Your three samples are on the sidings. One line runs through all of them. Start at the turntable.',
+    "俊：我叫俊，管着这座编组站。凡是进站的车厢，要么排好顺序再发车，要么哪儿也别想去。",
+    "俊：你的三个样本都停在侧线上，有一条主线贯穿它们。先从转盘开始吧。",
   ],
   /* Jun only points the way. What each station teaches is said at the station, once. */
   jun: [
-    ['JUN: The turntable first. An engine has to start somewhere.'],
-    ['JUN: The track is next along. Bring a test wagon, and no opinions.'],
-    ['JUN: The timetable is on the wall past the lever frame. Mind the lever: it is stiff.'],
-    ['JUN: The clock, beyond the stove. Do not set your watch by it.'],
-    ['JUN: Vera is at the departure board, and wants it filled by Friday. Fill it with what the yard found.'],
+    ["俊：先去转盘。机车总得找个地方发车。"],
+    ["俊：接下来顺路去轨道。带上测试车厢，把先入为主的看法留在门外。"],
+    ["俊：越过道岔扳道架，时刻表就在那面墙上。扳杆有点涩，拉的时候留神。"],
+    ["俊：时钟在炉子后面。可别拿它对表。"],
+    ["俊：维拉守在发车牌那儿，催着周五前填完。把编组站查明的结果填上去就行。"],
     /* what comes next depends on the project: the pack of its cell system says */
-    [() => 'JUN: The board is up. The next stage ' + G.sys.order.next + '. The builders have only just staked out the ground.'],
+    [() => G.fmtText("俊：发车牌已经挂好了。下一个阶段{0}。施工队才刚把地界桩打好呢。", [G.sys.order.next])],
   ],
 };
 
 /* the stage's page in the notebook: its steps, and its field notes */
-const GOALS = [['turntable', '5-1 The Turntable: choose where the line starts'], ['track', '5-2 The Track: join only what the cells link'], ['timetable', '5-3 The Timetable: read the order in which genes come on'],
-  ['clock', '5-4 The Clock: check the order against real time'], ['board', 'Fill the departure board for Vera']];
+const GOALS = [['turntable', "5-1 转盘：选定轨迹的起点"], ['track', "5-2 轨道：只连接细胞真正相连的岛屿"], ['timetable', "5-3 时刻表：读出基因依次开启的顺序"],
+  ['clock', "5-4 时钟：用真实时间检验排序"], ['board', "为维拉填好发车牌"]];
 const NOTES = [
-  { id: 'y-one', open: true, html: 'Three samples of one tissue, at three ages. Each is a snapshot: its cells were caught at every point of a process that all of them go through. Everything in this yard is worked out from those cells.' },
-  { id: 'y-jump', open: true, html: 'Press <b>L</b>, or tap MAP, to step out to the map from anywhere. If a station has no data, Tomo can run the steps before it. No stars for work you did not do.' },
+  { id: 'y-one', open: true, html: "同一组织在三个不同胎龄采集的三个样本。每个样本都是一张快照：里面的细胞被定格在它们共同经历的发育过程的各个阶段。这座编组站里的一切结论，全都是从这些细胞中推导出来的。" },
+  { id: 'y-jump', open: true, html: "在任何地方按 <b>L</b> 或点击“地图”都能回到总览地图。如果某个站点缺少前置数据，托莫可以帮你代跑前面的步骤，但不是你亲手做的步骤不会给星。" },
 ];
 /* the first time in, Jun has something to say */
 const arrive = () => (G.state.met5 ? null : { say: LINES.junIntro, then: () => { G.state.met5 = true; G.save(); } });
@@ -86,7 +86,7 @@ function plate(it, x, y, locked) {
 /* how a station was left: stars, or a note that the student did it */
 function marks(it, x) {
   const room = G.state.rooms[it.id];
-  if (room.done && room.by) T('BY TOMO', x, 66, C.fog, { a: 'center' });
+  if (room.done && room.by) T("托莫代跑", x, 66, C.fog, { a: 'center' });
   else if (room.done) G.stars(x - 13, 66, room.stars);
 }
 /* a signal on a bracket over a station: the arm is level and the lamp red until the station is done */
@@ -179,7 +179,7 @@ function draw(it, x, o) {
       return true;
     }
     case 'jun':
-      G.panel(x - 14, 52, 28, 12, { border: BRASS, fill: C.ink }); T('JUN', x, 53, BRASS, { a: 'center' });
+      G.panel(x - 14, 52, 28, 12, { border: BRASS, fill: C.ink }); T("俊", x, 53, BRASS, { a: 'center' });
       G.person(x, WALL - 11, JUN, { dir: 1, t });
       /* the yardmaster's desk: a lamp, and a ledger of wagons */
       R(x - 24, 113, 48, 4, TIMBER); R(x - 24, 117, 48, 2, DARK); R(x - 20, 119, 3, 13, DARK); R(x + 17, 119, 3, 13, DARK);

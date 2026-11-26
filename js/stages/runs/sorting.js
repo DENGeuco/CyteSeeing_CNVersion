@@ -24,25 +24,25 @@ function lights() {
 }
 function showBook() {
   G.book.show({
-    floor: 'The Laundry · Station 4-1', room: 'The sorting table', aim: 'Find the islands that are one cell type, split in two by the run.',
+    floor: "洗衣房 · 4-1 站", room: "分拣台", aim: "找出同属一种细胞类型、却因批次不同而被拆成两座的细胞岛。",
     file: 'js/stages/runs/sorting.js',
     goals: [
-      { id: 'pair', text: 'Every shared cell type is tied across the two runs' },
-      { id: 'lone', text: 'An island with no partner is left alone' },
+      { id: 'pair', text: "把两个批次中所有共有的细胞类型都连线配对" },
+      { id: 'lone', text: "没有配对的孤立细胞岛保持不连" },
     ],
     notes: [
-      { id: 's-what', open: true, html: 'A <b>batch effect</b> is a difference that comes from handling, not from the cells: the day, the kit, the operator, the sequencer. Here Thursday\'s tubes waited on the bench, and every gene came out a little higher or lower than on Monday.' },
-      { id: 's-bio', html: 'A shift that every cell type shares is what handling looks like, but it is not proof. An infection or a drug can also change every cell type at once. Only the design of the study can say which it is.' },
-      { id: 's-look', open: true, html: 'Always draw the samples together <b>before</b> correcting anything. If they already overlap, there is nothing to correct, and a correction can only do harm.' },
-      { id: 's-mnn', html: 'Seurat\'s <b>anchors</b> and the MNN method find these pairs cell by cell: two cells from different runs that are each among the other\'s nearest neighbours (mutual nearest neighbours).' },
-      { id: 's-comp', html: 'Runs rarely hold the same cells. A cell type found in one run only, or in very different numbers, is not a batch effect. Methods that expect the runs to match will pull such cells toward the wrong partner.' },
-      { id: 's-toy', html: 'In this game two islands are partners when each is the other\'s best match: the correlation of their mean expression over the variable genes, after each run\'s own mean is subtracted.' },
+      { id: 's-what', open: true, html: "<b>批次效应</b>是由实验操作而非细胞本身带来的差异，来源包括测序日期、试剂盒、操作人员或测序仪。在这里，周四的试管在实验台上多放了一会儿，结果每个基因测出来都比周一略高或略低。" },
+      { id: 's-bio', html: "所有细胞类型共同出现一致的偏移，确实很像操作引入的批次效应，但这并非铁证——感染或药物同样可能同时改变所有细胞类型。究竟属于哪一种，只能由研究设计来判断。" },
+      { id: 's-look', open: true, html: "在做任何校正<b>之前</b>，务必先把各样本画在同一张图里查看。如果它们本就已经重合，就根本无需校正——强行校正只会适得其反。" },
+      { id: 's-mnn', html: "Seurat 的<b>锚点</b>（anchors）和 MNN 方法会逐细胞寻找这类配对：来自不同批次的两个细胞，如果各自都落在对方的最近邻之中，就互为最近邻（mutual nearest neighbours）。" },
+      { id: 's-comp', html: "不同批次包含的细胞组成很少完全一致。只出现在某一个批次中、或比例悬殊的细胞类型，并不是批次效应。假定各批次细胞组成相同的算法，会把这些细胞强行拉向错误的配对对象。" },
+      { id: 's-toy', html: "本游戏中，当两座细胞岛互为最佳匹配时即视为一对：先分别减去各自批次的整体均值，再计算它们在高变基因上平均表达量的相关性。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'Analyse the runs together with <b>no correction</b> first, and colour the map by run.',
+      title: "用代码完成同一步",
+      intro: "先在<b>不做校正</b>的情况下把多个批次合并分析，再按批次对图谱着色。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># variable genes, ranked inside each run</span>\n' +
           'sc.pp.<span class="k">highly_variable_genes</span>(\n    adata,\n    n_top_genes=2000,\n    batch_key=<span class="s">"batch"</span>,\n)\n' +
@@ -50,7 +50,7 @@ function showBook() {
           'sc.tl.<span class="k">leiden</span>(adata, flavor=<span class="s">"igraph"</span>,\n    n_iterations=2)\n\n' +
           '<span class="c"># look first: do the runs sit apart?</span>\n' +
           'sc.pl.<span class="k">umap</span>(\n    adata, color=[<span class="s">"batch"</span>, <span class="s">"leiden"</span>])</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           '<span class="c"># one layer of counts per run</span>\n' +
           'obj[[<span class="s">"RNA"</span>]] &lt;- <span class="k">split</span>(\n    obj[[<span class="s">"RNA"</span>]], f = obj$batch)\n' +
@@ -58,7 +58,7 @@ function showBook() {
           'obj &lt;- <span class="k">RunUMAP</span>(obj, dims = 1:30,\n    reduction = <span class="s">"pca"</span>,\n    reduction.name = <span class="s">"umap.unintegrated"</span>)\n\n' +
           '<span class="c"># look first: do the runs sit apart?</span>\n' +
           '<span class="k">DimPlot</span>(obj,\n    reduction = <span class="s">"umap.unintegrated"</span>,\n    group.by = <span class="s">"batch"</span>)</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="k">from</span> cytearc.plotting <span class="k">import</span> CellField\n\n' +
           '<span class="c"># the whole recipe with no correction, and\n# variable genes ranked inside each run</span>\n' +
           '<span class="c"># CyteArc 1.3 and older: pipeline.run</span>\nuncorrected = ds.pipeline.<span class="k">rna</span>(\n    label=<span class="s">"uncorrected"</span>,\n    hvg={<span class="s">"batch"</span>: <span class="s">"batch"</span>},\n)\n\n' +
@@ -89,7 +89,7 @@ function say(text) { tip = new G.Beats([{ say: text }]); }
 function thread() {
   if (held < 0) { if (partnerOf(cur) < 0) { held = cur; G.sfx('blip'); } else G.sfx('tick'); return; }
   if (cur === held) { held = -1; G.sfx('tick'); return; }
-  if (isl(cur).load === isl(held).load) { G.sfx('bad'); if (!saidSame) { saidSame = true; say('A thread joins an island from Monday to an island from Thursday.'); } return; }
+  if (isl(cur).load === isl(held).load) { G.sfx('bad'); if (!saidSame) { saidSame = true; say("丝线要把周一的一座细胞岛和周四的一座细胞岛连在一起。"); } return; }
   if (partnerOf(cur) >= 0) { G.sfx('tick'); return; }
   G.state.tries.sort++; G.save();
   if (isl(held).partner === cur) {
@@ -98,15 +98,15 @@ function thread() {
   }
   slips++; snap = { a: held, b: cur, t: G.t }; G.sfx('bad');
   const lone = isl(held).partner < 0 ? held : isl(cur).partner < 0 ? cur : -1;
-  say(lone >= 0 ? 'No island in the other run carries these genes. Some cells are in one run only, and have no partner.'
-    : closest(held) === cur || closest(cur) === held ? 'Those two are close on the map, but their genes differ. Closest is not the same as matching.'
-    : 'Not a pair. Partners carry the same marker genes.');
+  say(lone >= 0 ? "另一批次里没有任何一座细胞岛表达这些基因。有些细胞只出现在单个批次中，没有配对。"
+    : closest(held) === cur || closest(cur) === held ? "这两座岛在图谱上挨得很近，但表达的基因并不相同。距离最近，不等于彼此匹配。"
+    : "它们不是一对。真正的配对应该携带相同的标记基因。");
   held = -1;
 }
 function finish() {
   held = -1;
   G.state.tries.sort++; G.save();
-  if (ties.length < I.pairs.length) { slips++; G.sfx('bad'); say('Not yet. An island from Monday still has no thread.'); return; }
+  if (ties.length < I.pairs.length) { slips++; G.sfx('bad'); say("还没完呢。周一还有细胞岛没有连上丝线。"); return; }
   res = { stars: slips === 0 ? 3 : slips === 1 ? 2 : 1 }; phase = 'result'; rsel = 1; flash = G.t; onDone = false;
   ['s-bio', 's-mnn', 's-comp', 's-toy'].forEach(n => G.book.unlock(n)); lights(); G.sfx('star');
 }
@@ -124,9 +124,9 @@ G.scenes.sort = {
   enter() {
     phase = 'load'; load = 0; ties = []; held = -1; slips = 0; res = null; rsel = 0; tip = null; snap = null; flash = -9; onDone = false; saidSame = false;
     beats = new G.Beats([
-      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'Two runs of the same kind of sample, on one map. Blue cells were run on Monday, orange cells on Thursday.' },
-      { spot: [SX, 14, SW, 114], say: 'Every island has marker genes. An island from each run with the same genes is one cell type, in two places.' },
-      { say: 'Tie each island to its partner in the other run. When no partner is left to find, press NO MORE PAIRS.' },
+      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: "同一类样本的两个测序批次画在同一张图谱上。蓝色细胞来自周一，橙色细胞来自周四。" },
+      { spot: [SX, 14, SW, 114], say: "每座细胞岛都有自己的标记基因。如果两个批次中各有一座岛表达相同基因，它们就是同一种细胞类型，只是落在了两处。" },
+      { say: "用丝线把每座细胞岛连到另一批次中对应的配对上。等找不到其他配对时，按下“没有其他配对”。" },
     ]);
     showBook();
   },
@@ -157,21 +157,21 @@ G.scenes.sort = {
   },
   draw() {
     R(0, 0, VW, VH, '#16101c');
-    if (phase === 'load') { G.roomHeader('4-1  THE SORTING TABLE', C.cyan, true); T('TIPPING OUT TWO RUNS...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("4-1  分拣台", C.cyan, true); T("正在倒出两个批次的样本……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     drawMap(); drawSide();
-    G.roomHeader('4-1  THE SORTING TABLE', C.cyan, true);
+    G.roomHeader("4-1  分拣台", C.cyan, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, 'All five shifts match. What every cell type shares comes from the run. The island left over is real.', true, rsel, 'START AGAIN', 'KEEP THE PAIRS');
+      const act = G.resultDraw(y0, "五组批次偏移方向一致。所有细胞类型共有的偏移来自测序批次，而剩下的那座孤岛则是真实存在的细胞群。", true, rsel, "重新开始", "保留配对");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
       return;
     }
     G.strip(y0);
-    T('PAIRS TIED', 12, y0 + 5, C.fog); T(String(ties.length), 12, y0 + 14, C.white, { f: 'lg' });
-    T(G.kt('ARROWS: ISLAND', 'TAP AN ISLAND,'), 12, y0 + 30, C.steel); T(G.kt('SPACE: THREAD', 'THEN A BUTTON'), 12, y0 + 39, C.steel);
+    T("已连配对", 12, y0 + 5, C.fog); T(String(ties.length), 12, y0 + 14, C.white, { f: 'lg' });
+    T(G.kt("方向键：选岛", "先点一座岛，"), 12, y0 + 30, C.steel); T(G.kt("空格：拉丝线", "再点按钮"), 12, y0 + 39, C.steel);
     const live = phase === 'play' && !tip;
-    if (G.button('thread', 96, y0 + 8, 100, 28, held < 0 ? 'TAKE THE THREAD' : 'TIE IT HERE', { primary: true, focus: live && !onDone }) && live) { onDone = false; thread(); }
-    if (G.button('done', 204, y0 + 8, 108, 28, 'NO MORE PAIRS', { focus: live && onDone }) && live) finish();
+    if (G.button('thread', 96, y0 + 8, 100, 28, held < 0 ? "拿起丝线" : "系在这里", { primary: true, focus: live && !onDone }) && live) { onDone = false; thread(); }
+    if (G.button('done', 204, y0 + 8, 108, 28, "没有其他配对", { focus: live && onDone }) && live) finish();
     if (live && ties.length === I.pairs.length) G.cue(258, y0 + 7, true);
     if (phase === 'intro') beats.draw();
     if (tip) tip.draw();
@@ -186,7 +186,7 @@ function drawMap() {
   pos.forEach((q, i) => R(q[0], q[1], 2, 2, col(p.lab[i])));
   /* two islands that have just been tied blink once, together */
   if (phase !== 'result' && ties.length && G.t - flash < 0.45 && Math.floor((G.t - flash) * 12) % 2 === 0) ties[ties.length - 1].forEach(k => isl(k).cells.forEach(i => R(pos[i][0], pos[i][1], 2, 2, C.white)));
-  R(PX + 4, PY + 4, 4, 4, col(0)); T('MONDAY', PX + 11, PY + 2, C.fog); R(PX + 56, PY + 4, 4, 4, col(1)); T('THURSDAY', PX + 63, PY + 2, C.fog);
+  R(PX + 4, PY + 4, 4, 4, col(0)); T("周一", PX + 11, PY + 2, C.fog); R(PX + 56, PY + 4, 4, 4, col(1)); T("周四", PX + 63, PY + 2, C.fog);
   /* the threads: white once tied, and for a moment after a tie a little brighter */
   ties.forEach((q, n) => {
     const a = cent[q[0]], b = cent[q[1]], hot = phase === 'result' ? Math.floor((G.t - flash) * 6) % 2 === 0 && G.t - flash < 1.2 : n === ties.length - 1 && G.t - flash < 0.5;
@@ -205,7 +205,7 @@ function card(k, x, y, title) {
   const a = isl(k);
   T(title, x, y, C.mist);
   R(x, y + 11, 4, 4, col(a.load)); T(L().NAMES[a.load], x + 7, y + 9, C.white);
-  T(a.cells.length + ' CELLS', x, y + 19, C.fog);
+  T(G.fmtText("{0} 个细胞", [a.cells.length]), x, y + 19, C.fog);
   a.genes.slice(0, 4).forEach((g, i) => T(g.name, x, y + 33 + i * 10, C.amber, { f: 'smb' }));
 }
 function drawSide() {
@@ -213,23 +213,23 @@ function drawSide() {
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
   if (phase === 'result') {
     /* every pair's shift, drawn from one point: how far and which way Thursday sits from Monday */
-    T('THE FIVE SHIFTS', x + 6, 18, C.mist);
+    T("五组批次偏移", x + 6, 18, C.mist);
     const ox = x + 16, oy = 62, sc = 0.9;
     I.pairs.forEach((q, n) => {
       const dx = (cent[q.b][0] - cent[q.a][0]) * sc, dy = (cent[q.b][1] - cent[q.a][1]) * sc, ex = Math.round(ox + dx), ey = Math.round(oy + dy + (n - 2) * 5);
       G.line(ox, oy + (n - 2) * 5, ex, ey, C.white); R(ex - 1, ey - 1, 3, 3, C.amber);
     });
     R(ox - 2, oy - 12, 3, 25, col(0));
-    T('MONDAY', x + 6, 82, col(0)); T('THURSDAY', x + wd - 6, 82, col(1), { a: 'right' });
+    T("周一", x + 6, 82, col(0)); T("周四", x + wd - 6, 82, col(1), { a: 'right' });
     R(x + 5, 96, wd - 10, 1, C.slate);
-    G.stars(x + 6, 106, res.stars); T(slips + (slips === 1 ? ' SLIP' : ' SLIPS'), x + wd - 6, 106, C.steel, { a: 'right' });
+    G.stars(x + 6, 106, res.stars); T(slips + (slips === 1 ? " 次失误" : " 次失误"), x + wd - 6, 106, C.steel, { a: 'right' });
     return;
   }
-  card(cur, x + 6, 18, 'THIS ONE');
+  card(cur, x + 6, 18, "当前所选");
   R(x + 63, 18, 1, 106, C.slate);
-  if (held >= 0) card(held, x + 69, 18, 'THREAD');
-  else { T('THREAD', x + 69, 18, C.steel); T('NOT TAKEN', x + 69, 27, C.steel); }
+  if (held >= 0) card(held, x + 69, 18, "丝线");
+  else { T("丝线", x + 69, 18, C.steel); T("尚未拿起", x + 69, 27, C.steel); }
   /* a tied island says so */
-  if (partnerOf(cur) >= 0) T('TIED', x + 6, 116, C.mint);
+  if (partnerOf(cur) >= 0) T("已系好", x + 6, 116, C.mint);
 }
 })();

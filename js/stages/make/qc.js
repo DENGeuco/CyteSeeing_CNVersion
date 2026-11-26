@@ -18,17 +18,17 @@ const KIND = {
 };
 
 const INTRO = [
-  { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'Each dot is a called cell. Further right means more genes detected. Higher up means more mitochondrial reads.' },
-  { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'A damaged cell has leaked its RNA but kept its mitochondria. So damaged cells sit in the upper left.' },
-  { spot: [0, 130, VW, 50], say: 'Move the two lines to cut the damaged cells away. They start at numbers from another tutorial. Then press FILTER.' },
-  { spot: [0, 130, VW, 50], say: 'Or use SNAP TO MADS. It sets both lines from your own data: a few typical spreads away from the median cell.' },
+  { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: "每个点都是一个识别出的细胞。越靠右，说明检出的基因越多；越靠上，说明线粒体读段占比越高。" },
+  { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: "受损细胞会漏掉胞质 RNA，却把线粒体留了下来，因此它们集中在左上角。" },
+  { spot: [0, 130, VW, 50], say: "移动两条阈值线把受损细胞切掉。它们现在的初始值是从别的教程里照搬过来的。调好后点击“过滤”。" },
+  { spot: [0, 130, VW, 50], say: "你也可以点“按 MAD 对齐”，让系统直接根据你自己的数据定出两条线——也就是距离中位细胞几个典型离散幅度的位置。" },
 ];
 function verdict(s) {
-  if (!s.okA) return 'Too many damaged cells are still in. Later they would form a cluster of their own. Tighten the lines.';
-  if (s.busy < 0.8) return 'You removed healthy cells that naturally have a high mitochondrial share: the purple ones. Raise the mitochondrial line.';
-  if (s.small !== null && s.small < 0.8) return 'You removed the small healthy cells: the blue ones. Few genes is not damage. Their mitochondria are fine. Lower the gene line.';
-  if (s.stars === 3) return 'The damaged cells are out, and every healthy population is still in. Lenient lines, read off your own data.';
-  return 'Most damaged cells are out, but too many healthy cells went with them. Loosen the lines a little.';
+  if (!s.okA) return "留下的受损细胞太多了，后面它们会自己抱团形成一个假细胞簇。把阈值线收紧一点。";
+  if (s.busy < 0.8) return "你把天生线粒体占比就偏高的健康细胞（紫色的那群）给滤掉了。把线粒体阈值线调高一点。";
+  if (s.small !== null && s.small < 0.8) return "你把偏小的健康细胞（蓝色的那群）给滤掉了。检出基因少不等于受损，它们的线粒体占比完全正常。把基因数阈值线调低一点。";
+  if (s.stars === 3) return "受损细胞已经清干净了，所有健康细胞群也都完好留了下来——根据自身数据定出的宽松阈值就是管用。";
+  return "大部分受损细胞确实清掉了，但也连带误删了太多健康细胞。把阈值线稍微放宽一点。";
 }
 
 let phase, beats, pt, actors, minG, maxM, nmad, sel, stats, rsel, st, drag, lastSync, wc, nSmall;
@@ -71,7 +71,7 @@ function measure() {
   const pop = Math.min(small === null ? 1 : small, busy);
   s.okA = s.junkOut >= 0.9; s.okB = s.healthy >= 0.95; s.okC = pop >= 0.8;
   s.stars = s.okA && s.okB && s.okC ? 3 : s.okA && s.healthy >= 0.9 && pop >= 0.5 ? 2 : s.okA && s.healthy >= 0.8 ? 1 : 0;
-  s.lost = busy < 0.5 ? 'busy cells' : small !== null && small < 0.5 ? 'small cells' : '';
+  s.lost = busy < 0.5 ? "代谢活跃细胞" : small !== null && small < 0.5 ? "小细胞" : '';
   return s;
 }
 
@@ -87,23 +87,23 @@ function sync() {
 function showBook() {
   const num = (k, w, step) => '<input class="p" data-p="' + k + '" id="q-' + k + '-' + w + '" type="number" step="' + (step || 1) + '" inputmode="decimal" aria-label="' + k + '">';
   G.book.show({
-    floor: 'Core facility · Room 1-3', room: 'The QC gate', aim: 'Remove the damaged cells. Keep the healthy ones, even the unusual ones.', codeFirst: true, file: 'js/stages/make/qc.js',
+    floor: "核心设施 · 1-3 室", room: "质控门", aim: "剔除受损细胞，同时保住所有健康细胞——哪怕是看起来不太寻常的细胞群。", codeFirst: true, file: 'js/stages/make/qc.js',
     goals: [
-      { id: 'junk', text: 'Remove at least 90% of the damaged cells and debris' },
-      { id: 'healthy', text: 'Keep at least 95% of the healthy cells' },
-      { id: 'pop', text: 'Do not lose a whole population' },
+      { id: 'junk', text: "去除至少 90% 的受损细胞和碎片" },
+      { id: 'healthy', text: "保留至少 95% 的健康细胞" },
+      { id: 'pop', text: "不丢失任何完整细胞群" },
     ],
     notes: [
-      { id: 'q-why', open: true, html: 'A damaged cell leaks its cytoplasmic RNA but keeps its mitochondria: <b>few genes and a high mitochondrial share, together</b>. Look at both measures at once.' },
-      { id: 'q-tut', html: 'Thresholds copied from a tutorial fit that tutorial\'s tissue. Some healthy cells have few genes. Some naturally have a high mitochondrial share. <b>Read the cut-offs off your own data.</b>' },
-      { id: 'q-mad', html: 'Best practice: flag outliers by <b>median absolute deviations</b> (MADs) from the median, and stay lenient: about 5 MADs for genes and counts, a little tighter for the mitochondrial share. Strict cut-offs remove small populations first.' },
-      { id: 'q-after', html: 'QC is not final. If a cluster later turns out to be damaged cells, come back and tighten the thresholds. Ambient RNA and doublets are separate steps: rooms 1-4 and 1-5.' },
+      { id: 'q-why', open: true, html: "受损细胞会漏出胞质 RNA，但仍保留线粒体，表现为<b>检出基因少且线粒体占比高</b>。这两个指标必须结合起来一起看。" },
+      { id: 'q-tut', html: "从教程里照抄来的阈值只适合那篇教程用的组织。有些健康细胞天生检出基因就少，有些则天然具有较高的线粒体占比。<b>阈值必须根据你自己的数据来定。</b>" },
+      { id: 'q-mad', html: "推荐做法：用偏离中位数的<b>中位数绝对偏差（MAD）</b>来标记离群细胞，且阈值宜松不宜紧——基因数和总计数通常取 5 倍 MAD 左右，线粒体占比可略微收紧。过于严苛的阈值会最先把小细胞群误删掉。" },
+      { id: 'q-after', html: "质控并非一锤定音。如果后续分析发现某个细胞簇其实是受损细胞，随时可以回来收紧阈值。环境游离 RNA 和双细胞是另外两步，对应 1-4 室和 1-5 室。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'The <b>highlighted values</b> are live. Change them here or in the game.',
+      title: "用代码完成同一步",
+      intro: "<b>高亮数值</b>与游戏实时联动，在这里或画面中修改都会同步生效。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np, scanpy <span class="k">as</span> sc\n' +
           '<span class="k">from</span> scipy.stats <span class="k">import</span> median_abs_deviation <span class="k">as</span> mad\n\n' +
           'adata.var[<span class="s">"mt"</span>] = adata.var_names.str.startswith(<span class="s">"MT-"</span>)\n' +
@@ -116,20 +116,20 @@ function showBook() {
           'keep = (lg &gt; lg.median() - n * mad(lg, scale=<span class="s">"normal"</span>)) &amp; \\\n' +
           '       (m &lt; m.median() + n * mad(m, scale=<span class="s">"normal"</span>))</span>\n\n' +
           'adata = adata[keep].copy()</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           'obj[[<span class="s">"percent.mt"</span>]] &lt;- <span class="k">PercentageFeatureSet</span>(\n    obj, pattern = <span class="s">"^MT-"</span>)\n' +
           '<span class="k">VlnPlot</span>(obj, c(<span class="s">"nFeature_RNA"</span>, <span class="s">"percent.mt"</span>))\n\n' +
           '<span class="c"># the PBMC tutorial uses 200 genes and 5% here.\n# your tissue is not that tutorial.</span>\n' +
           'obj &lt;- <span class="k">subset</span>(obj, subset =\n    nFeature_RNA &gt;= ' + num('genes', 'se') + ' &amp;\n    percent.mt &lt;= ' + num('mito', 'se', 0.5) + ')</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="hl" data-on="mode=hand"><span class="c"># cut-offs set by hand</span>\n' +
           'kept = ds.qc.<span class="k">filter</span>(\n    attrs=[<span class="s">"RNA_nFeatures"</span>, <span class="s">"RNA_percentMito"</span>],\n' +
           '    lows=[' + num('genes', 'ca') + ', None],\n    highs=[None, ' + num('mito', 'ca', 0.5) + '],\n    cell_selection=cells,\n    keep_bounds=True)</span>\n\n' +
           '<span class="hl" data-on="mode=mad"><span class="c"># or robust bounds: n scaled MADs from the median</span>\n' +
           'kept = ds.qc.<span class="k">auto_filter</span>(\n    attrs=[<span class="s">"RNA_nFeatures"</span>, <span class="s">"RNA_percentMito"</span>],\n    cell_selection=cells, n_mads=' + num('nmad', 'ca') + ')</span></pre>' },
       ],
-      tip: 'The dimmed block is the one you are not using right now.',
+      tip: "变灰的代码块是你当前未启用的方案。",
     },
   });
   G.book.onParam = (k, v) => {
@@ -156,7 +156,7 @@ function keep() {
   s.qc = { kept: stats.kept, junkIn: stats.junkIn, lost: stats.lost, healthy: stats.healthy, minG: Math.round(minG), maxM: Math.round(maxM * 10) / 10, nmad };
   s.rooms.qc = { done: true, stars: Math.max(s.rooms.qc.stars, stats.stars) };
   G.save();
-  G.go('corridor', { from: 'qc', toast: G.fmt(stats.kept) + ' CELLS THROUGH THE GATE' });
+  G.go('corridor', { from: 'qc', toast: G.fmtText("已有 {0} 个细胞通过质控门", [G.fmt(stats.kept)]) });
 }
 
 G.scenes.qc = {
@@ -198,12 +198,12 @@ G.scenes.qc = {
   draw() {
     R(0, 0, VW, VH, '#0b1122');
     drawPlot(); drawSide();
-    G.roomHeader('1-3  QC GATE', C.amber, true);
+    G.roomHeader("1-3 质控门", C.amber, true);
     if (phase === 'intro') { drawControls(); beats.draw(); }
     else if (phase === 'set') drawControls();
     else {
       const s = stats, msg = verdict(s);
-      const act = G.resultDraw(130, msg, s.stars > 0, rsel, 'MOVE THE LINES', 'KEEP THESE CELLS');
+      const act = G.resultDraw(130, msg, s.stars > 0, rsel, "重新调整阈值线", "保留这些细胞");
       if (act === 'keep') keep(); else if (act === 'retry') retry();
     }
   },
@@ -213,14 +213,14 @@ function drawPlot() {
   R(PX - 1, PY - 1, PW + 2, PH + 2, C.slate); R(PX, PY, PW, PH, '#0e1630');
   [[100, '100'], [300, '300'], [1000, '1K'], [3000, '3K']].forEach(k => { R(gx(k[0]), PY, 1, PH, '#16224a'); T(k[1], gx(k[0]), PY + PH + 2, C.steel, { a: 'center' }); });
   [0, 5, 10, 20, 40].forEach(m => { R(PX, my(m), PW, 1, '#16224a'); T(String(m), PX - 3, my(m) - 5, C.steel, { a: 'right' }); });
-  T('MITO %', 3, PY - 7, C.mist);
-  T('GENES DETECTED PER CELL', PX + PW / 2, PY + PH + 11, C.mist, { a: 'center' });
+  T("线粒体 %", 3, PY - 7, C.mist);
+  T("单细胞检出基因数", PX + PW / 2, PY + PH + 11, C.mist, { a: 'center' });
   const set = phase === 'set', shown = phase === 'result', lx = Math.round(gx(minG)), ly = Math.round(my(maxM));
   if (phase !== 'intro') {
     R(PX, PY, lx - PX, PH, 'rgba(240,101,95,.10)'); R(lx, PY, PX + PW - lx, ly - PY, 'rgba(240,101,95,.10)');
     /* where 3 to 6 MADs fall, as ticks on each axis */
     for (let n = 3; n <= 6; n++) { R(gx(madG(n)), PY + PH - 3, 1, 3, C.amber); R(PX + PW - 3, my(madM(n)), 3, 1, C.amber); }
-    T('MADS', PX + PW - 3, my(madM(6)) - 9, C.amber, { a: 'right' });
+    T("MAD 标尺", PX + PW - 3, my(madM(6)) - 9, C.amber, { a: 'right' });
   }
   const blink = Math.floor(G.t * 4) % 2 === 0;
   actors.forEach(o => {
@@ -234,8 +234,8 @@ function drawPlot() {
   if (phase !== 'intro') {
     R(lx, PY, 1, PH, C.cyan); R(PX, ly, PW, 1, C.amber);
     if (set) { R(lx - 2, PY - 3, 5, 4, C.cyan); R(PX + PW - 1, ly - 2, 4, 5, C.amber); }
-    T('TOO FEW GENES', Math.max(PX + 2, lx - 72), PY + PH - 10, '#b8605c');
-    T('TOO MUCH MITO', PX + PW - 3, PY + 3, '#b8605c', { a: 'right' });
+    T("基因数过少", Math.max(PX + 2, lx - 72), PY + PH - 10, '#b8605c');
+    T("线粒体占比过高", PX + PW - 3, PY + 3, '#b8605c', { a: 'right' });
   }
 }
 
@@ -245,12 +245,12 @@ function drawSide() {
   if (phase !== 'result') {
     let kept = 0;
     actors.forEach(o => { if (o.g >= minG && o.m <= maxM) kept++; });
-    T('KEEPING', x + 6, 18, C.mist); T(G.fmt(kept * wc), x + 6, 27, C.mint, { f: 'smb' });
-    T('REMOVING', x + 6, 41, C.mist); T(G.fmt((actors.length - kept) * wc), x + 6, 50, C.coral, { f: 'smb' });
+    T("保留", x + 6, 18, C.mist); T(G.fmt(kept * wc), x + 6, 27, C.mint, { f: 'smb' });
+    T("去除", x + 6, 41, C.mist); T(G.fmt((actors.length - kept) * wc), x + 6, 50, C.coral, { f: 'smb' });
     R(x + 5, 63, w - 10, 1, C.slate);
-    T('THE MEDIAN CELL', x + 6, 68, C.mist);
-    T(G.fmt(Math.exp(st.lg)) + ' GENES', x + 6, 78, C.fog); T(st.m.toFixed(1) + '% MITO', x + 6, 87, C.fog);
-    T('ONE MAD IS THE', x + 6, 102, C.steel); T('TYPICAL SPREAD', x + 6, 111, C.steel);
+    T("中位细胞", x + 6, 68, C.mist);
+    T(G.fmtText("{0} 个基因", [G.fmt(Math.exp(st.lg))]), x + 6, 78, C.fog); T(G.fmtText("{0}% 线粒体", [st.m.toFixed(1)]), x + 6, 87, C.fog);
+    T("1 个 MAD 代表", x + 6, 102, C.steel); T("典型离散幅度", x + 6, 111, C.steel);
     return;
   }
   const s = stats, pc = v => Math.floor(v * 100) + '%';
@@ -258,26 +258,26 @@ function drawSide() {
     R(x + 6, y + 3, 3, 3, col); T(label, x + 12, y, C.mist);
     T(val, x + 6, y + 9, ok ? C.mint : C.coral, { f: 'smb' }); if (goal) T(goal, x + w - 6, y + 9, C.steel, { a: 'right' });
   };
-  row(17, 'DAMAGED OUT', C.coral, pc(s.junkOut), s.okA, '90%+');
-  row(39, 'HEALTHY IN', C.mint, pc(s.healthy), s.okB, '95%+');
-  row(61, 'SMALL CELLS', C.cyan, s.small === null ? 'NONE' : pc(s.small), s.small === null || s.small >= 0.8, s.small === null ? '' : '80%+');
-  row(83, 'ACTIVE CELLS', C.lilac, pc(s.busy), s.busy >= 0.8, '80%+');
+  row(17, "已去除受损细胞", C.coral, pc(s.junkOut), s.okA, '90%+');
+  row(39, "已保留健康细胞", C.mint, pc(s.healthy), s.okB, '95%+');
+  row(61, "小细胞", C.cyan, s.small === null ? "无" : pc(s.small), s.small === null || s.small >= 0.8, s.small === null ? '' : '80%+');
+  row(83, "活跃细胞", C.lilac, pc(s.busy), s.busy >= 0.8, '80%+');
   G.stars(x + 6, 110, s.stars);
-  if (s.small === null) T('LOST AT 1-2', x + w - 6, 110, C.steel, { a: 'right' });
+  if (s.small === null) T("已在 1-2 室丢失", x + w - 6, 110, C.steel, { a: 'right' });
 }
 
 function drawControls() {
   const y0 = 130;
   G.strip(y0);
-  T('MIN GENES', 14, y0 + 5, sel === 0 ? C.white : C.mist);
+  T("最低基因数", 14, y0 + 5, sel === 0 ? C.white : C.mist);
   const lg = G.slider('qg', 88, y0 + 8, 96, Math.log10(minG), Math.log10(50), Math.log10(1700), 0.01, { focus: sel === 0 });
   if (Math.abs(lg - Math.log10(minG)) > 1e-6) { minG = Math.round(Math.pow(10, lg)); nmad = null; sel = 0; }
   T(G.fmt(minG), 246, y0 + 5, C.cyan, { a: 'right', f: 'smb' });
-  T('MAX MITO %', 14, y0 + 19, sel === 1 ? C.white : C.mist);
+  T("最高线粒体 %", 14, y0 + 19, sel === 1 ? C.white : C.mist);
   const mm = G.slider('qm', 88, y0 + 22, 96, maxM, 2, 40, 0.5, { focus: sel === 1, c: C.amber });
   if (Math.abs(mm - maxM) > 1e-6) { maxM = mm; nmad = null; sel = 1; }
   T((Math.round(maxM * 10) / 10) + '%', 246, y0 + 19, C.amber, { a: 'right', f: 'smb' });
-  T('SNAP TO MADS', 14, y0 + 34, sel === 2 ? C.white : C.mist);
+  T("按 MAD 对齐", 14, y0 + 34, sel === 2 ? C.white : C.mist);
   if (sel === 2 && Math.floor(G.t * 3) % 2 === 0) T('>', 6, y0 + 34, C.cyan);
   for (let n = 3; n <= 6; n++) {
     const bx = 88 + (n - 3) * 25, over = G.over(bx, y0 + 31, 22, 13), on = nmad === n;
@@ -285,6 +285,6 @@ function drawControls() {
     G.panel(bx, y0 + 31, 22, 13, { border: on ? C.amber : over ? C.cyan : C.slate, fill: on ? '#3a2f12' : C.ink });
     T(String(n), bx + 11, y0 + 33, on ? C.amber : C.mist, { a: 'center' });
   }
-  if (G.button('qf', 256, y0 + 4, 58, 28, 'FILTER', { primary: true, focus: true })) filter();
+  if (G.button('qf', 256, y0 + 4, 58, 28, "过滤", { primary: true, focus: true })) filter();
 }
 })();

@@ -9,9 +9,9 @@ const PX = 6, PY = 16, PW = 180, PH = 110, SX = 190, SW = 126;
 const RAMP = ['#22355f', '#3f6fa8', '#7fc4e8', '#ffffff'];
 
 const TOUR = [
-  { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'Each dot is a cell. Similar cells sit together. Bright dots were sequenced deeply: more RNA was counted in them.' },
-  { spot: [SX, 14, SW, 114], say: () => 'Right now depth decides where a cell sits, not its type. The bars compare a deep and a shallow ' + G.sys.norm.cell + '.' },
-  { spot: [0, 130, VW, 50], say: 'Flip the two switches and watch what changes. When both meters are green, press CHECK.' },
+  { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: "每个点代表一个细胞，相似的细胞聚在一起。越亮的点测序越深，也就是在里面计数的 RNA 分子越多。" },
+  { spot: [SX, 14, SW, 114], say: () => G.fmtText("眼下决定细胞位置的是测序深度，而不是细胞类型。柱状图对比的是深测序与浅测序的两个{0}。", [G.sys.norm.cell]) },
+  { spot: [0, 130, VW, 50], say: "拨动这两个开关，观察画面的变化。等两项指标都变绿后，点击“检查”。" },
 ];
 
 let phase, beats, depthOn, logOn, sel, pts, met, res, rsel, checks, lastSync, mono, vals, level;
@@ -40,10 +40,10 @@ function compute() {
 }
 
 function verdict() {
-  if (res.pass) return 'Each group is one cell type now. Depth no longer shapes the picture. The 8 rare cells are a job for the next station.';
-  if (!met.okD) return 'Depth still decides where the cells sit. Switch on DIVIDE BY DEPTH.';
-  if (!met.okR) return 'Depth is gone, but a few very abundant genes have taken over. Switch on TAKE LOGS. Logs shrink large values.';
-  return 'The cell types still overlap. Use both steps.';
+  if (res.pass) return "现在每一群都对应一种细胞类型，测序深度不再左右画面。至于那 8 个稀有细胞，留给下一站处理。";
+  if (!met.okD) return "测序深度仍在决定细胞的位置。请打开“除以深度”。";
+  if (!met.okR) return "深度的影响已经消除了，但少数超高丰度基因占据了主导。请打开“取对数”——对数变换可以压缩过大的数值。";
+  return "细胞类型仍然混叠在一起。两步开关都要打开。";
 }
 
 function sync() {
@@ -56,24 +56,24 @@ function sync() {
 
 function showBook() {
   G.book.show({
-    floor: 'The Cloud · Station 2-1', room: 'The Leveller', aim: 'Remove the effect of sequencing depth, so that the differences left between cells are biological.',
+    floor: "点云楼 · 2-1 站", room: "均衡器", aim: "消除测序深度的影响，让细胞间保留下来的差异真正反映生物学区别。",
     codeFirst: true, file: 'js/stages/map/norm.js',
     goals: [
-      { id: 'depth', text: 'Sequencing depth explains less than 25% of the picture' },
-      { id: 'ribo', text: 'A few abundant genes explain less than 50% of it' },
-      { id: 'kind', text: 'Each of the four large cell types forms its own group' },
+      { id: 'depth', text: "测序深度对整体分布的解释度低于 25%" },
+      { id: 'ribo', text: "少数高丰度基因对其解释度低于 50%" },
+      { id: 'kind', text: "四种主要细胞类型各自聚成独立群体" },
     ],
     notes: [
-      { id: 'n-what', open: true, html: '<b>Sequencing depth</b> is the number of RNA molecules counted in a cell. A cell sequenced twice as deeply has about twice the counts for every gene. Until that is removed, depth is the largest difference between cells.' },
-      { id: 'n-depth', html: '<b>Step 1.</b> Divide each cell\'s counts by the cell\'s total, then multiply by a common number (here the median total). Two cells of the same type now have similar values, however deeply each was sequenced.' },
-      { id: 'n-log', html: '<b>Step 2.</b> Take log(1 + x). Without it, the few most abundant genes have by far the largest values and dominate every comparison between cells.' },
-      { id: 'n-alt', html: 'These two steps are the most common default. Other methods model depth more carefully, for example <b>scran</b> size factors and <b>Pearson residuals</b> (sctransform). In one benchmark the plain log transform did as well as the alternatives, or better.' },
+      { id: 'n-what', open: true, html: "<b>测序深度</b>是指在单个细胞中计数到的 RNA 分子总数。测序深度翻倍的细胞，每个基因的计数也大致翻倍。在消除这一影响之前，测序深度会成为细胞间最大的差异来源。" },
+      { id: 'n-depth', html: "<b>第 1 步：</b>将每个细胞中各基因的计数除以该细胞的总计数，再乘以一个统一常数（此处取总计数的中位数）。这样一来，无论各自测序多深，同类型的两个细胞都会拥有相近的表达值。" },
+      { id: 'n-log', html: "<b>第 2 步：</b>取 log(1 + x)。如果不做对数变换，少数丰度最高的基因就会拥有极其悬殊的数值，从而主导所有细胞间的比较。" },
+      { id: 'n-alt', html: "这两步是最常见的默认归一化流程。还有其他方法会更精细地对测序深度建模，例如 <b>scran</b> 的大小因子（size factors）和 <b>Pearson 残差</b>（sctransform）。在一项基准测试中，朴素的对数变换表现不亚于、甚至优于这些替代方法。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'The dimmed lines are the steps you have switched off.',
+      title: "用代码完成同一步",
+      intro: "变灰的代码行对应你尚未开启的步骤。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># keep the raw counts: later steps need them</span>\n' +
           'adata.layers[<span class="s">"counts"</span>] = adata.X.copy()\n\n' +
@@ -81,13 +81,13 @@ function showBook() {
           'sc.pp.<span class="k">normalize_total</span>(adata)</span>\n\n' +
           '<span class="hl" data-on="logt=on"><span class="c"># log(1 + x)</span>\n' +
           'sc.pp.<span class="k">log1p</span>(adata)</span></pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           '<span class="c"># both steps in one call</span>\n' +
           'obj &lt;- <span class="k">NormalizeData</span>(obj,\n    normalization.method = <span class="s">"LogNormalize"</span>,\n    scale.factor = 10000)\n\n' +
           '<span class="c"># or model depth with Pearson residuals</span>\n' +
           'obj &lt;- <span class="k">SCTransform</span>(obj)</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># CyteArc selects the variable genes first\n# (station 2-2), then normalises by library\n# size over those genes and takes logs</span>\n' +
           'features   = ds.features.<span class="k">hvgs</span>(cells)\n' +
           'normalized = ds.features.<span class="k">normalize</span>(cells, features)</pre>' },
@@ -111,7 +111,7 @@ function keep() {
   s.cloud = Object.assign({}, s.cloud, { depth: true, log: true });
   s.rooms.norm = { done: true, stars: Math.max(s.rooms.norm.stars, res.stars) };
   G.save();
-  G.go('corridor', { from: 'norm', toast: 'COUNTS NORMALISED' });
+  G.go('corridor', { from: 'norm', toast: "计数已归一化" });
 }
 function toggle(i) { if (i === 0) depthOn = !depthOn; else logOn = !logOn; compute(); G.sfx('tick'); }
 
@@ -149,10 +149,10 @@ G.scenes.norm = {
   draw() {
     R(0, 0, VW, VH, '#0b1122');
     drawPlot(); drawSide();
-    G.roomHeader('2-1  THE LEVELLER', C.cyan, true);
+    G.roomHeader("2-1 均衡器", C.cyan, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, verdict(), res.pass, rsel, 'TRY AGAIN', 'KEEP THIS MATRIX');
+      const act = G.resultDraw(y0, verdict(), res.pass, rsel, "再试一次", "保留此矩阵");
       if (act === 'keep') keep(); else if (act === 'retry') retry();
       return;
     }
@@ -167,9 +167,9 @@ G.scenes.norm = {
         T(txt, bx + 27, y + 2, act ? C.amber : C.mist, { a: 'center' });
       });
     };
-    sw(0, y0 + 6, 'DIVIDE BY DEPTH', depthOn);
-    sw(1, y0 + 24, 'TAKE LOGS', logOn);
-    if (G.button('chk', 250, y0 + 8, 62, 28, 'CHECK', { primary: true, focus: sel === 2 })) check();
+    sw(0, y0 + 6, "除以深度", depthOn);
+    sw(1, y0 + 24, "取对数", logOn);
+    if (G.button('chk', 250, y0 + 8, 62, 28, "检查", { primary: true, focus: sel === 2 })) check();
     /* an arrow at the next thing to press */
     if (phase === 'set') { if (!depthOn) G.cue(118, y0 + 12); else if (!logOn) G.cue(118, y0 + 30); else G.cue(281, y0 + 7, true); }
     if (phase === 'intro') beats.draw();
@@ -179,13 +179,13 @@ G.scenes.norm = {
 function drawPlot() {
   const cl = G.cloud, shown = phase === 'result';
   R(PX - 1, PY - 1, PW + 2, PH + 2, C.slate); R(PX, PY, PW, PH, '#0e1630');
-  T('PC 2', PX + 3, PY + 3, C.steel); T('PC 1', PX + PW - 3, PY + PH - 10, C.steel, { a: 'right' });
+  T("PC 2", PX + 3, PY + 3, C.steel); T("PC 1", PX + PW - 3, PY + PH - 10, C.steel, { a: 'right' });
   pts.forEach((p, i) => R(p.x - 1, p.y - 1, 2, 2, shown ? cl.TYPES[cl.cells[i].type].col : RAMP[level[i]]));
   if (!shown) {
     /* the colour key */
-    T('DEPTH:', PX + 34, PY + 3, C.steel); T('LOW', PX + 70, PY + 3, RAMP[1]);
+    T("深度：", PX + 34, PY + 3, C.steel); T("低", PX + 70, PY + 3, RAMP[1]);
     for (let k = 0; k < 4; k++) R(PX + 92 + k * 6, PY + 5, 5, 4, RAMP[k]);
-    T('HIGH', PX + 119, PY + 3, RAMP[3]);
+    T("高", PX + 119, PY + 3, RAMP[3]);
   }
 }
 
@@ -193,25 +193,25 @@ function drawSide() {
   const x = SX, w = SW, cl = G.cloud;
   G.panel(x, 14, w, 114, { border: C.slate, fill: '#0e1630' });
   if (phase === 'result') {
-    T('NEIGHBOURS OF THE', x + 6, 18, C.mist); T('SAME CELL TYPE', x + 6, 27, C.mist);
+    T("同细胞类型", x + 6, 18, C.mist); T("近邻占比", x + 6, 27, C.mist);
     cl.TYPES.forEach((t, i) => {
       const y = 40 + i * 11, v = met.by[i];
-      R(x + 6, y + 2, 4, 4, t.col); T(i === 4 ? 'RARE CELLS' : t.name, x + 13, y, C.fog);
-      T(i === 4 ? 'LATER' : Math.floor(v * 100) + '%', x + w - 6, y, i === 4 ? C.steel : v >= 0.95 ? C.mint : C.coral, { a: 'right' });
+      R(x + 6, y + 2, 4, 4, t.col); T(i === 4 ? "稀有细胞" : t.name, x + 13, y, C.fog);
+      T(i === 4 ? "稍后处理" : Math.floor(v * 100) + '%', x + w - 6, y, i === 4 ? C.steel : v >= 0.95 ? C.mint : C.coral, { a: 'right' });
     });
     R(x + 5, 98, w - 10, 1, C.slate);
-    if (res.pass) { G.stars(x + 6, 106, res.stars); T(checks + (checks === 1 ? ' CHECK' : ' CHECKS'), x + w - 6, 106, C.steel, { a: 'right' }); }
-    else T('AIM: 95% OR MORE', x + 6, 106, C.steel);
+    if (res.pass) { G.stars(x + 6, 106, res.stars); T(checks + (checks === 1 ? " 次检查" : " 次检查"), x + w - 6, 106, C.steel, { a: 'right' }); }
+    else T("目标：95% 及以上", x + 6, 106, C.steel);
     return;
   }
-  T('CELL POSITIONS ARE', x + 6, 18, C.mist); T('EXPLAINED BY', x + 6, 27, C.mist);
+  T("细胞位置分布的", x + 6, 18, C.mist); T("主要解释因素", x + 6, 27, C.mist);
   const bar = (y, label, v, ok, aim) => {
     T(label, x + 6, y, C.fog); T(Math.round(v * 100) + '%', x + w - 6, y, ok ? C.mint : C.coral, { a: 'right', f: 'smb' });
     R(x + 6, y + 10, w - 12, 3, C.slate); R(x + 6, y + 10, Math.round((w - 12) * Math.min(1, v)), 3, ok ? C.mint : C.coral);
     T(aim, x + 6, y + 15, C.steel);
   };
-  bar(38, 'SEQUENCING DEPTH', met.depth, met.okD, 'AIM: UNDER 25%');
-  bar(63, 'ABUNDANT GENES', met.ribo, met.okR, 'AIM: UNDER 50%');
+  bar(38, "测序深度", met.depth, met.okD, "目标：低于 25%");
+  bar(63, "高丰度基因", met.ribo, met.okR, "目标：低于 50%");
   R(x + 5, 87, w - 10, 1, C.slate);
   T(G.sys.norm.title, x + 6, 90, C.mist);
   const top = Math.max.apply(null, vals[0].concat(vals[1])) || 1;
@@ -219,7 +219,7 @@ function drawSide() {
     const bx = x + 8 + k * 60;
     v.forEach((q, j) => { const h = Math.round(q / top * 16); R(bx + j * 9, 117 - h, 7, h, k ? C.amber : '#d99a2e'); });
     R(bx - 1, 117, 46, 1, C.slate);
-    T(k ? 'SHALLOW' : 'DEEP', bx, 119, C.steel);
+    T(k ? "浅测序" : "深测序", bx, 119, C.steel);
   });
 }
 })();

@@ -17,7 +17,7 @@ const N_PC = cfg.pcs, K = cfg.k;
 
 /* TYPES: what the cells really are, and how many of each kind every load holds. The pack's table, taken when the matrix is built. */
 const loads = G.loads = { TYPES: [], genes: [], cells: [], X: [], K, N_PC, cfg };
-loads.NAMES = ['MONDAY', 'THURSDAY', 'NEW'];
+loads.NAMES = ["周一", "周四", "新批次"];
 loads.COLS = [C.cyan, C.amber, C.pink];
 /* one colour for every kind of cell, wherever a map is coloured by kind */
 loads.KIND = [C.cyan, '#6f8ff0', C.mint, C.orange, C.amber, C.coral, C.pink];

@@ -11,10 +11,10 @@ G.systems.immune.who = {
      different strength in every cell, some cells of the sixth are only part of the way there from the
      fifth, and the eighth is doublets, each the sum of a cell of the first and a cell of the fifth. */
   types: [
-    { id: 'CD4T', name: 'CD4 T CELLS', n: 62, size: 0.95 }, { id: 'CD8T', name: 'CD8 T CELLS', n: 34, size: 0.95 },
-    { id: 'NK', name: 'NK CELLS', n: 26, size: 1 }, { id: 'B', name: 'B CELLS', n: 36, size: 0.95 },
-    { id: 'MONO14', name: 'CD14 MONOCYTES', n: 54, size: 1.1 }, { id: 'MONO16', name: 'CD16 MONOCYTES', n: 20, size: 1.1 },
-    { id: 'DC', name: 'DENDRITIC CELLS', n: 14, size: 1.05 }, { id: 'DBL', name: 'DOUBLETS', n: 12, size: 1 },
+    { id: 'CD4T', name: "CD4 T 细胞", n: 62, size: 0.95 }, { id: 'CD8T', name: "CD8 T 细胞", n: 34, size: 0.95 },
+    { id: 'NK', name: "NK 细胞", n: 26, size: 1 }, { id: 'B', name: "B 细胞", n: 36, size: 0.95 },
+    { id: 'MONO14', name: "CD14 单核细胞", n: 54, size: 1.1 }, { id: 'MONO16', name: "CD16 单核细胞", n: 20, size: 1.1 },
+    { id: 'DC', name: "树突状细胞", n: 14, size: 1.05 }, { id: 'DBL', name: "双细胞", n: 12, size: 1 },
   ],
   /* name, kind, then the mean count in CD4 T, CD8 T, NK, B, CD14 monocytes, CD16 monocytes and
      dendritic cells at average depth. A doublet gets the sum of a CD4 T cell and a CD14 monocyte. */
@@ -51,7 +51,7 @@ G.systems.immune.who = {
     ['IL2RA', 'mark', 0.1, 0, 0, 0, 0, 0, 0], ['MZB1', 'mark', 0, 0, 0, 0.03, 0, 0, 0], ['TNFRSF17', 'mark', 0, 0, 0, 0.03, 0, 0, 0], ['LILRA4', 'mark', 0, 0, 0, 0, 0, 0, 0],
   ],
   /* genes of the killing programme, which runs at a different strength in every CD8 T cell */
-  programme: ['CCL5', 'NKG7', 'GZMA', 'GZMK', 'CST7', 'GNLY', 'PRF1', 'KLRD1'],
+  programme: ["CCL5", "NKG7", "GZMA", "GZMK", "CST7", "GNLY", "PRF1", "KLRD1"],
 
   /* ---- the references (js/data/atlas.js, the Oracle, the Chief) ---- */
   /* far is from the wrong tissue, fit matches the sample but has a gap, broad has labels too coarse to help.
@@ -60,23 +60,23 @@ G.systems.immune.who = {
      it has nothing to correlate with, and never wins.
      short and made are the cartridge and its sticker. The other words go into what Ida and the Chief say. */
   refs: {
-    far: { name: 'LUNG ATLAS', short: 'LUNG ATLAS', made: ['MADE FROM: HUMAN LUNG', 'LABELS: FINE'],
-      labels: ['T CELL', 'B CELL', 'ALVEOLAR MACROPHAGE', 'AT2 CELL', 'FIBROBLAST', 'ENDOTHELIAL CELL'],
+    far: { name: "肺部图谱", short: "肺部图谱", made: ["来源：人类肺组织", "标签：精细"],
+      labels: ["T 细胞", "B 细胞", "肺泡巨噬细胞", "AT2 细胞", "成纤维细胞", "内皮细胞"],
       like: [[0, 1], [3], { LYZ: 30, CST3: 25, CD74: 40, 'HLA-DRA': 35, 'HLA-DQA1': 8, AIF1: 12, TYROBP: 14, FCER1G: 10, MS4A7: 6, FTL: 0 }, null, null, null],
-      word: 'lung', wrong: 'tissue', cell: 'a lung cell' },
-    fit: { name: 'SORTED BLOOD CELLS', short: 'SORTED BLOOD', made: ['MADE FROM: HUMAN BLOOD, SORTED BY CELL TYPE', 'SAME KIT AS YOUR SAMPLE. LABELS: FINE'],
-      labels: ['CD4 T CELL', 'CD8 T CELL', 'NK CELL', 'NAIVE B CELL', 'CD14 MONOCYTE', 'CD16 MONOCYTE'],
+      word: "肺部", wrong: "组织", cell: "肺细胞" },
+    fit: { name: "分选血细胞", short: "分选血液", made: ["来源：按细胞类型分选的人类血液", "与你的样本同款试剂盒。标签：精细"],
+      labels: ["CD4 T 细胞", "CD8 T 细胞", "NK 细胞", "初始 B 细胞", "CD14 单核细胞", "CD16 单核细胞"],
       like: [[0], [1], [2], [3], [4], [5]],
-      word: 'blood' },
-    broad: { name: 'WHOLE-BODY ATLAS', short: 'WHOLE BODY', made: ['MADE FROM: 30 HUMAN TISSUES', 'LABELS: BROAD'],
-      labels: ['T CELL', 'NK CELL', 'B CELL', 'MYELOID CELL'],
+      word: "血液" },
+    broad: { name: "全身图谱", short: "全身", made: ["来源：30 种人类组织", "标签：粗略"],
+      labels: ["T 细胞", "NK 细胞", "B 细胞", "髓系细胞"],
       like: [[0, 1], [2], [3], [4, 5, 6]],
-      blind: 'a monocyte from a dendritic cell' },
+      blind: "单核细胞与树突状细胞" },
   },
 
   /* ---- the hall (js/stages/who/bureau.js) ---- */
   /* what an old file in the cold cases calls its cells */
-  hall: { vague: 'T cells' },
+  hall: { vague: "T 细胞" },
 
   /* ---- the Line-up (js/stages/who/lineup.js) ---- */
   lineup: {
@@ -87,59 +87,59 @@ G.systems.immune.who = {
        none: no gene fits, because the cluster is doublets. */
     rounds: [
       { role: 'B', genes: ['CD74', 'ACTB', 'MS4A1', 'HLA-DRA', 'CD79A'] },
-      { role: 'CD4T', genes: ['RPS27', 'LTB', 'CD4', 'MAL', 'IL2RA'], trap: 'CD4',
-        trapWhy: 'CD4 RNA is rarely caught, and monocytes make it too. The protein marks these cells. The RNA does not.',
-        ok: 'Pinned. Not CD4, the famous one: its RNA is rarely caught, and monocytes make it too.' },
-      { role: 'MONO16', genes: ['LYZ', 'FCN1', 'MS4A7', 'AIF1', 'CDKN1C'], bright: 'LYZ' },
-      { role: 'DBL', genes: ['CD14', 'CD3D', 'S100A9', 'LYZ', 'TCF7'], none: true },
+      { role: "CD4T", genes: ['RPS27', 'LTB', 'CD4', 'MAL', 'IL2RA'], trap: "CD4",
+        trapWhy: "CD4 的 RNA 很少能被捕获到，而且单核细胞也会表达它。标记这类细胞靠的是 CD4 蛋白，而不是 RNA。",
+        ok: "已钉上。选的不是大名鼎鼎的 CD4：它的 RNA 很难被捕获到，而且单核细胞也会表达它。" },
+      { role: "MONO16", genes: ['LYZ', 'FCN1', 'MS4A7', 'AIF1', 'CDKN1C'], bright: "LYZ" },
+      { role: "DBL", genes: ['CD14', 'CD3D', 'S100A9', 'LYZ', 'TCF7'], none: true },
     ],
     /* pinned by Ida before the player arrives, so the board ends up complete */
-    given: { MONO14: 'S100A12', CD8T: 'CD8B', NK: 'KLRF1', DC: 'FCER1A' },
+    given: { MONO14: 'S100A12', CD8T: "CD8B", NK: "KLRF1", DC: "FCER1A" },
     /* the two sets of genes a doublet shows at once */
-    both: 'T-cell genes and monocyte genes',
+    both: "T 细胞基因和单核细胞基因",
     /* the start of the note on famous markers */
-    rna: 'Markers known from flow cytometry are proteins. Their RNA can be hard to catch, as with CD4.',
+    rna: "流式细胞术里熟知的标记物都是蛋白质。它们对应的 RNA 往往很难被捕获到，CD4 就是典型例子。",
   },
 
   /* ---- the Name desk (js/stages/who/namedesk.js) ---- */
   name: {
     /* need: genes that should be in most of the cluster. lack: genes that should be in few. opts: the drawers inside. */
     tree: {
-      root: { opts: ['NK', 'T', 'B', 'MYE'] },
-      T: { name: 'T CELL', need: ['CD3D', 'CD3E'], lack: ['LYZ'], opts: ['CD8T', 'CD4T'] },
-      NK: { name: 'NK CELL', need: ['NKG7', 'GNLY', 'KLRF1'], lack: ['CD3D'] },
-      B: { name: 'B CELL', need: ['CD79A', 'CD74'], opts: ['PLASMA', 'NAIVEB'] },
-      MYE: { name: 'MYELOID CELL', need: ['CST3'], lack: ['CD3D'], opts: ['MONO', 'DC'] },
-      CD4T: { name: 'CD4 T CELL', need: ['LTB'], lack: ['CD8A', 'CD8B'], opts: ['TREG'] },
-      CD8T: { name: 'CD8 T CELL', need: ['CD8A', 'CD8B'] },
-      TREG: { name: 'REGULATORY T CELL', need: ['FOXP3', 'IL2RA'] },
-      NAIVEB: { name: 'NAIVE B CELL', need: ['MS4A1', 'TCL1A', 'IGHD'] },
-      PLASMA: { name: 'PLASMA CELL', need: ['MZB1', 'TNFRSF17'], lack: ['MS4A1'] },
-      MONO: { name: 'MONOCYTE', need: ['FCN1', 'S100A9'], lack: ['FCER1A'], opts: ['MONO14', 'MONO16'] },
-      MONO14: { name: 'CD14 MONOCYTE', need: ['CD14', 'S100A12'] },
-      MONO16: { name: 'CD16 MONOCYTE', need: ['FCGR3A', 'MS4A7'] },
-      DC: { name: 'DENDRITIC CELL', need: ['HLA-DQA1', 'CD74'], opts: ['CDC2', 'CDC1', 'PDC'] },
-      CDC2: { name: 'CD1C+ DENDRITIC CELL', need: ['FCER1A', 'CLEC10A'] },
-      CDC1: { name: 'CLEC9A+ DENDRITIC CELL', need: ['CLEC9A'] },
-      PDC: { name: 'PLASMACYTOID DC', need: ['LILRA4'] },
+      root: { opts: ["NK", "T", "B", "MYE"] },
+      T: { name: "T 细胞", need: ['CD3D', 'CD3E'], lack: ["LYZ"], opts: ["CD8T", "CD4T"] },
+      NK: { name: "NK 细胞", need: ['NKG7', 'GNLY', 'KLRF1'], lack: ["CD3D"] },
+      B: { name: "B 细胞", need: ['CD79A', 'CD74'], opts: ["PLASMA", "NAIVEB"] },
+      MYE: { name: "髓系细胞", need: ['CST3'], lack: ["CD3D"], opts: ["MONO", "DC"] },
+      CD4T: { name: "CD4 T 细胞", need: ['LTB'], lack: ["CD8A", "CD8B"], opts: ["TREG"] },
+      CD8T: { name: "CD8 T 细胞", need: ['CD8A', 'CD8B'] },
+      TREG: { name: "调节性 T 细胞", need: ['FOXP3', 'IL2RA'] },
+      NAIVEB: { name: "初始 B 细胞", need: ['MS4A1', 'TCL1A', 'IGHD'] },
+      PLASMA: { name: "浆细胞", need: ['MZB1', 'TNFRSF17'], lack: ["MS4A1"] },
+      MONO: { name: "单核细胞", need: ['FCN1', 'S100A9'], lack: ["FCER1A"], opts: ["MONO14", "MONO16"] },
+      MONO14: { name: "CD14 单核细胞", need: ['CD14', 'S100A12'] },
+      MONO16: { name: "CD16 单核细胞", need: ['FCGR3A', 'MS4A7'] },
+      DC: { name: "树突状细胞", need: ['HLA-DQA1', 'CD74'], opts: ["CDC2", "CDC1", "PDC"] },
+      CDC2: { name: "CD1C+ 树突状细胞", need: ['FCER1A', 'CLEC10A'] },
+      CDC1: { name: "CLEC9A+ 树突状细胞", need: ['CLEC9A'] },
+      PDC: { name: "浆细胞样树突状细胞", need: ['LILRA4'] },
     },
     /* the clusters the player files, in order. Each file has its lesson: a cluster that looks like its
        neighbour until a gene it should lack is checked (done is what Ida adds), one whose evidence goes a
        drawer deeper than its broad name, and one where a subtype would be a guess. */
     cases: [
-      { role: 'CD8T', done: 'Filed. NK cells carry the same killing genes. What they lack is CD3D.' },
-      { role: 'B', broad: 'B cell' },
-      { role: 'CD4T' },
+      { role: "CD8T", done: "已归档。NK 细胞同样带有这些杀伤基因，它们缺少的是 CD3D。" },
+      { role: 'B', broad: "B 细胞" },
+      { role: "CD4T" },
     ],
     /* the name on every file: what the evidence supports. Ida files the ones the player does not, and
        leaves one of hers broad on purpose: see the Oracle. */
-    filed: { CD4T: 'CD4 T CELL', MONO14: 'MONOCYTE', B: 'NAIVE B CELL', CD8T: 'CD8 T CELL', NK: 'NK CELL', MONO16: 'CD16 MONOCYTE', DC: 'CD1C+ DENDRITIC CELL', DBL: 'DOUBLETS' },
+    filed: { CD4T: "CD4 T 细胞", MONO14: "单核细胞", B: "初始 B 细胞", CD8T: "CD8 T 细胞", NK: "NK 细胞", MONO16: "CD16 单核细胞", DC: "CD1C+ 树突状细胞", DBL: "双细胞" },
     /* the start of the note on genes a cell type should lack, and a Cell Ontology term to quote */
-    neg: 'Cytotoxic T cells and NK cells share NKG7, GNLY and the granzymes. CD3D is in most T cells and in few NK cells. CD3E is no use here: a quarter of NK cells carry its RNA.',
-    onto: 'B cell is CL:0000236',
+    neg: "细胞毒性 T 细胞和 NK 细胞都会表达 NKG7、GNLY 以及各类颗粒酶基因。绝大多数 T 细胞表达 CD3D，而 NK 细胞中极少表达。CD3E 在这里派不上用场：约四分之一的 NK 细胞也能检出它的 RNA。",
+    onto: "B 细胞对应 CL:0000236",
     /* for the code: known markers by cell type, and the genes that decide between two names */
-    known: [['T cell', ['CD3D', 'CD3E']], ['NK cell', ['NKG7', 'GNLY', 'KLRF1']], ['B cell', ['MS4A1', 'CD79A']], ['myeloid', ['LYZ', 'CST3']]],
-    decide: ['CD3D', 'NKG7', 'GNLY'],
+    known: [["T 细胞", ["CD3D", "CD3E"]], ["NK 细胞", ["NKG7", "GNLY", "KLRF1"]], ["B 细胞", ["MS4A1", "CD79A"]], ["髓系细胞", ["LYZ", "CST3"]]],
+    decide: ["CD3D", "NKG7", "GNLY"],
   },
 
   /* ---- the Oracle (js/stages/who/oracle.js) ---- */
@@ -148,23 +148,23 @@ G.systems.immune.who = {
        the genes to look at (their numbers are shown on the screen).
        take: the machine is right, because its name is narrower than the one on file.
        keep: the machine is wrong and sure of itself, because its reference has none of these cells. */
-    take: { role: 'MONO14', genes: ['CD14', 'S100A8', 'FCGR3A'] },
-    keep: { role: 'DC', genes: ['FCER1A', 'CD1C', 'FCGR3A'], missing: 'dendritic cells' },
+    take: { role: "MONO14", genes: ['CD14', 'S100A8', 'FCGR3A'] },
+    keep: { role: "DC", genes: ['FCER1A', 'CD1C', 'FCGR3A'], missing: "树突状细胞" },
     /* what a gene is better known as, where a player may know the other name */
-    alias: { FCGR3A: 'FCGR3A=CD16' },
+    alias: { FCGR3A: "FCGR3A=CD16" },
     /* for the code: a CellTypist model, the reference SingleR loads, and what CyteType is told about the study */
     model: 'Immune_All_Low.pkl',
     singler: { load: '<span class="k">library</span>(celldex)\n', ref: 'celldex::<span class="k">MonacoImmuneData</span>()', labels: 'ref$label.fine' },
-    context: ['Peripheral blood mononuclear ', 'cells from a healthy human donor.'],
+    context: ["外周血单个核细胞（PBMC），", "来自一位健康人类供体。"],
   },
 
   /* ---- the Chief (js/stages/who/chief.js) ---- */
   chief: {
     /* rna: a cluster with more RNA than most that is not doublets. sure: the cluster the far reference
        is surest of. shared: two clusters and one gene they both carry. */
-    rna: 'B', sure: 'MONO14', shared: ['NK', 'MONO16', 'FCGR3A'],
+    rna: 'B', sure: "MONO14", shared: ["NK", "MONO16", "FCGR3A"],
     /* where the sample is from, and what one sample cannot settle */
-    where: 'blood', whole: 'human blood',
+    where: 'blood', whole: "人类血液",
   },
 };
 })();

@@ -16,7 +16,7 @@ const { R, T, C, VW } = G;
 const WALL = 132, FY = 154, PITCH = 42, GAP = 24, DROP = FY - 2 - (WALL - 1);
 const GILT = '#d8b45a', GILT2 = '#8a6c40', GLOW = '#f6dc8c', MAT = '#101831', WOOD = '#6b5134', DARK = '#2a1a16', INK = '#14100c', VELVET = '#8a2f3a';
 const BAND = [6, 80, 308, 30], TEXTX = 48;
-const SPEAKER = /^[A-Z0-9 .'-]{2,16}: /;
+const SPEAKER = /^[^:：\n]{1,24}[:：]\s*/u;
 
 /* somebody who asks a question in every project, and is in no other stage */
 const CAST = { VISITOR: { skin: C.skin2, hair: '#6b4a2a', style: 'long', coat: '#b98f2a', shirt: '#3d5a80', pants: '#2c3a5e' } };
@@ -27,81 +27,81 @@ const SHADE = { skin: '#0b0912', hair: '#05040a', style: 'short', coat: '#0b0912
    when a question is brought to a frame that does not answer it. The stations of a project's own
    stage are in the pack of its cell system, and a pack can say any of these in its own words. */
 const RULES = {
-  droplets: 'The droplet bay set how many cells went into each lane. That decides how many doublets to expect, and nothing more.',
-  cliff: 'The Cliff told droplets that hold a cell from empty ones. It rules out counting an empty droplet as a cell.',
-  qc: 'The QC gate took out damaged cells. It rules out a group of cells that is only cells falling apart.',
-  soup: 'The soup kitchen measured the loose RNA in every droplet and took it out. It rules out genes a cell never made.',
-  doublet: 'The doublet hunt took out droplets that held two cells. It rules out a cell type that is two cells in one droplet.',
-  review: 'That is Reviewer 2. Nothing was made in that room. You defended what the rooms before it made.',
-  norm: 'The Leveller divided every cell by its depth. It rules out a map sorted by how deeply each cell was sequenced.',
-  hvg: 'The Gene picker kept the genes that differ between cell types. It rules out a map drowned by genes that only add noise.',
-  pca: 'The Rotator kept the components that still separate groups. It rules out distances measured mostly in noise.',
-  knn: 'Neighbours set how many links each cell gets. It rules out a cell type torn to pieces, or a rare one swallowed.',
-  umap: 'The Map table drew one graph twice. It rules out reading the place, the distance or the size of an island.',
-  club: 'That is journal club. Nothing was made there. You judged claims about the map against what the stations showed.',
-  cut: 'The Cut set the resolution and checked each split for genes behind it. It rules out a split that no gene supports.',
-  lineup: 'The line-up pinned a marker gene on each cluster. It rules out a marker that is only a small p-value.',
-  name: 'The name desk filed each cluster as deep as its genes went. It rules out a name finer than the evidence.',
-  oracle: "The Oracle set a machine's labels against yours. It rules out a confident label from a reference that does not fit.",
-  chief: "That is the Chief's office. Nothing was made there. You defended the case with what the stations made.",
-  sort: 'The sorting table tied each island to its partner in the other run. It rules out washing out cells only one run holds.',
-  wash: 'The Wash set how hard the runs are pulled together. It rules out islands that are runs, and a wash that joins what differs.',
-  lost: 'Lost and found checked the labels of a new run against marker genes. It rules out a label for cells no reference held.',
-  counter: 'The counter planned the next study, so that run and condition can be told apart. It changed nothing in this one.',
+  droplets: "液滴舱设定了每个通道的上样细胞数。这只决定了预期会产生多少双细胞，仅此而已。",
+  cliff: "悬崖把含细胞的液滴与空液滴区分开来。它排除了把空液滴误当成细胞的可能。",
+  qc: "质控门剔除了受损细胞。它排除了某一细胞群其实只是一堆破损细胞的可能。",
+  soup: "滤汤厨房估算了每个液滴中的环境游离 RNA 并予以扣除。它排除了细胞自身根本没表达过的基因污染。",
+  doublet: "双细胞缉捕剔除了包裹着两个细胞的液滴。它排除了把“两个细胞挤进同一液滴”误认成新细胞类型的可能。",
+  review: "那是审稿人 2 的房间。那里没有产出任何新数据，你只是替前面几个房间的结果做了辩护。",
+  norm: "均衡器按每个细胞的测序深度做了归一化。它排除了图谱只是按测序深浅排出来的可能。",
+  hvg: "基因筛选器保留了在不同细胞类型间有差异的高变基因。它排除了图谱被只会添乱的噪声基因淹没的可能。",
+  pca: "旋转仪保留了仍能区分细胞群的主成分。它排除了细胞间距离主要是在噪声维度上量出来的可能。",
+  knn: "近邻站设定了每个细胞连接的近邻数。它排除了同一细胞类型被拆得支离破碎，或稀有细胞群被周围吞并的可能。",
+  umap: "制图台把同一个近邻图画了两遍。它排除了去硬解读某个细胞岛的位置、岛间距离或岛屿面积的可能。",
+  club: "那是期刊俱乐部。那里没有产出任何新数据，你只是对照前面各站的结果，评判了关于图谱的种种论断。",
+  cut: "分群切分设定了分辨率，并核查了每一次拆分背后是否有基因支撑。它排除了没有任何基因依据的硬拆。",
+  lineup: "列队辨认为每个细胞簇找出了可靠的标记基因。它排除了光靠 p 值小却缺乏特异性的假标记基因。",
+  name: "命名台只按基因证据能支撑到的层级为每个细胞簇定名。它排除了超出证据精度的过度细分命名。",
+  oracle: "神谕机把机器的注释标签和你的判断摆在一起对照。它排除了来自不匹配参考图谱的“盲目自信”标签。",
+  chief: "那是局长办公室。那里没有产出任何新数据，你只是用前面各站拿到的证据替整桩案子做了结案陈词。",
+  sort: "分拣台把每个细胞岛与另一测序批次中的对应群配对起来。它排除了把只存在于单个批次中的细胞白白洗掉的可能。",
+  wash: "洗涤区设定了把不同批次拉拢在一起的力度。它既排除了“细胞岛其实只是测序批次”，也排除了用力过猛把不同细胞洗混的可能。",
+  lost: "失物招领处用标记基因核验了新批次迁移来的标签。它排除了给参考图谱里压根不存在的细胞乱贴标签的可能。",
+  counter: "柜台规划的是下一项研究，好让测序批次与实验条件能区分开来。它并没有改动当前这项研究的任何数据。",
 };
 /* what the people of the shared stages say when they are spoken to. They only point the way. */
 const MENTOR = {
-  MIKA: ['MIKA: The core facility, framed. If a question lands on one of mine, I shall say what that room was for.',
-    'MIKA: They hung the Cliff a little crooked. I have decided that it is deliberate.'],
-  NOOR: ['NOOR: This stretch of wall is the Cloud. Ask at the frames. They have the numbers, and I only have opinions.',
-    'NOOR: Your map looks better in a frame. Do not tell anybody I said so.'],
-  IDA: ['IDA: The Bureau, on a wall. Every frame of it is evidence. Point at the right piece when somebody asks.',
-    'IDA: I have stood in worse line-ups than this one.'],
-  BEA: ['BEA: The Laundry hangs here. Somebody has framed the washing line, which I take as a compliment.',
-    'BEA: Clean work, pegged up where everyone can see it. That is all a review is.'],
+  MIKA: ["米卡：整个核心设施都装框上墙了。要是有人把问题带到我负责的画框前，我会替你点明那个房间是干什么用的。",
+    "米卡：他们把“悬崖”挂歪了一点。我决定认定这是刻意设计的。"],
+  NOOR: ["努尔：这一段墙都是点云楼的展品。有事去问画框吧，数字在它们那儿，我这儿只有主观看法。",
+    "努尔：你画的图谱装进画框里顺眼多了。别到处说这话是我讲的。"],
+  IDA: ["艾达：整个身份鉴定局都搬上墙了。每一幅画框都是呈堂证供，有人发问时，记得指对证据。",
+    "艾达：比这场面难堪得多的列队辨认，我也站过不少。"],
+  BEA: ["贝娅：洗衣房挂在这儿。居然有人把晾衣绳都装裱上墙了，我就当这是在夸我吧。",
+    "贝娅：干干净净的活儿，用衣夹挂出来给大家瞧瞧——项目评审说白了就是这么回事。"],
 };
 /* the things to poke: one before the first frames, and one between each group and the next */
 const PROPS = [
-  { id: 'g-book', label: 'READ', w: 46 }, { id: 'g-bench', label: 'SIT', w: 60 }, { id: 'g-crate', label: 'OPEN', w: 52 },
-  { id: 'g-plinth', label: 'READ', w: 46 }, { id: 'g-rope', label: 'UNHOOK', w: 60 },
+  { id: 'g-book', label: "阅读", w: 46 }, { id: 'g-bench', label: "坐下", w: 60 }, { id: 'g-crate', label: "打开", w: 52 },
+  { id: 'g-plinth', label: "阅读", w: 46 }, { id: 'g-rope', label: "解开", w: 60 },
 ];
 const LINES = {
   'g-book': [
-    "VISITORS' BOOK: 'Very nice. Which one is the result?' The entry is not signed.",
-    "VISITORS' BOOK: 'I liked the map. I am told that I should not.' Somebody has underlined 'told'.",
-    "VISITORS' BOOK: The last entry is a methods section. It runs on to the inside of the back cover.",
+    "访客留言簿：“很不错。请问哪一幅才是结果？”留言没有署名。",
+    "访客留言簿：“我挺喜欢那张图谱的，不过有人叮嘱我不该喜欢。”有人在“叮嘱”二字下面画了道横线。",
+    "访客留言簿：最后一条留言是一整段方法学，密密麻麻一直写到了封底内页。",
   ],
   'g-bench': [
-    'BENCH: A bench for looking at one figure for a long time. There is a dip worn in it, opposite the map.',
-    'BENCH: You sit. The figures stay exactly as they were. In this building that is called reproducibility.',
-    "BENCH: Under the seat, in pencil. 'Reviewer 2 sat here. For hours.'",
+    "长凳：专供人长时间端详一幅图的长凳。正对着图谱的那头，凳面已经被坐出了一道凹坑。",
+    "长凳：你坐了下来。墙上的图表纹丝不动、分毫不差。在这栋楼里，这就叫“可重复性”。",
+    "长凳：凳子底下用铅笔写着一行小字：“审稿人 2 曾坐在此处。坐了好几个小时。”",
   ],
   'g-crate': [
-    'CRATE: Figures that did not make the wall. The stencil on the side reads SUPPLEMENTARY.',
-    'CRATE: You lift the lid. One plot, forty-one times, in forty-one colour schemes. The data are the same in each.',
-    'CRATE: At the bottom, a pie chart. You close the lid quietly.',
+    "木箱：装着没能上墙的图表。箱子侧面用模板印着“补充材料”。",
+    "木箱：你掀开盖子。里面全是同一张图，足足印了四十一份，换了四十一种配色方案——数据却分毫不差。",
+    "木箱：箱底压着一张饼图。你默默地把盖子合上了。",
   ],
   'g-plinth': [
-    "PLINTH: Empty, under a spotlight. The plate reads 'THE MECHANISM. ON LOAN.'",
-    "PLINTH: A second plate, smaller. 'Expected back after the next grant.'",
-    'PLINTH: A ring in the dust where something stood. It is the size of a coffee cup.',
+    "展台：聚光灯下空空如也。铭牌上写着“作用机制（已外借）”。",
+    "展台：旁边还有块小一号的铭牌：“预计待下笔基金获批后归还。”",
+    "展台：灰尘里留着一圈曾经放过什么东西的印子，大小刚好和一只咖啡杯一样。",
   ],
   'g-rope': [
-    'ROPE: A velvet rope across a bare stretch of wall. The sign on the post says FUTURE WORK.',
-    'ROPE: You unhook it. Nothing is behind it yet. You hook it up again, out of respect.',
-    'ROPE: People have been queueing here. Nobody could say what for.',
+    "围栏绳：一根丝绒围栏绳拦在一段空荡荡的白墙前。立柱上的牌子写着“未来工作”。",
+    "围栏绳：你解开挂钩，后面目前空无一物。出于敬意，你又悄悄把它挂了回去。",
+    "围栏绳：之前一直有人在这儿排队，只是谁也说不清到底在排什么。",
   ],
   /* what Vera says the first time in: before the project is finished, and on the day of the review */
   hung: [
-    'VERA: This is the long gallery. A project is reviewed here when all of it is done, and yours is not.',
-    'VERA: Every station you finish gets a frame. The empty ones are owed. Come back when the wall is full.',
+    "维拉：这里是长廊。一个项目要全部做完才会在这里接受评审，而你的项目还没完成。",
+    "维拉：你每完成一个站点，墙上就会多挂一幅画框。空着的都是还欠着的。等整面墙挂满了再来吧。",
   ],
   review: [
-    'VERA: Review day. Your work is on the wall, a frame for each station, and five people here have a question.',
-    'VERA: Every step you took is there to rule out one way of being wrong. A question is answered by the step that rules it out.',
-    'VERA: Hear a question, walk whoever asked to the frame that answers it, and say so there. Then find me at the lectern.',
+    "维拉：今天是评审日。你的成果都挂上墙了，每个站点一幅画框，现场有五个人带着问题来了。",
+    "维拉：你走过的每一步，都是为了排除一种出错的可能。能排除对应疑虑的那一步，就是那个问题的答案。",
+    "维拉：先听清问题，再把提问者带到能解答该问题的画框前并指明答案。全部答完后，到讲台来找我。",
   ],
-  called: ['VERA: That is all five. The lectern, when you are ready.'],
+  called: ["维拉：五个问题全都解决了。准备好了就来讲台吧。"],
 };
 
 /* ---------- the wall, made when the hall opens ---------- */
@@ -128,7 +128,7 @@ function open() {
   const pack = G.sys.gallery;
   Q = pack.questions;
   Object.assign(G.LOOKS, CAST, pack.cast || {});
-  ITEMS = [{ id: 'lift', kind: 'lift', x: 44, label: 'GO OUT' }, Object.assign({ kind: 'prop', x: 104 }, PROPS[0])];
+  ITEMS = [{ id: 'lift', kind: 'lift', x: 44, label: "出门" }, Object.assign({ kind: 'prop', x: 104 }, PROPS[0])];
   FRAMES = []; GROUPS = []; ASKERS = []; hold = -1; inHand = null; tapAt = null;
   /* things stand side by side along the wall: each takes its own width, or the width of its name tag if that is more */
   let edge = 104 + PROPS[0].w / 2;
@@ -157,10 +157,10 @@ function open() {
 
 /* ---------- what the player does here ---------- */
 /* what somebody with a question says before the review has started, and while another question is in hand */
-const WAITS = ': I have a question about this project. It will keep until the wall is full.', KEEPS = ': One question at a time. Mine will keep.';
+const WAITS = "：我有个关于这个项目的问题，等整面墙都挂满画框了再问你吧。", KEEPS = "：问题一个一个来，我的先留着。";
 /* what is said at a frame that does not answer the question in hand */
 function wrong(q, f) {
-  const line = (q.near && q.near[f.room]) || (G.sys.gallery.rules || {})[f.room] || RULES[f.room] || 'That station answers another question.';
+  const line = (q.near && q.near[f.room]) || (G.sys.gallery.rules || {})[f.room] || RULES[f.room] || "那个站点回答的是别的问题。";
   return SPEAKER.test(line) ? line : G.STAGES[f.stage].mentor + ': ' + line;
 }
 function answer(f, api) {
@@ -198,23 +198,23 @@ function useAsker(a, api) {
 }
 function useMentor(it, api) {
   const owed = roomsOf(it.stage).filter(r => !done(r)).length;
-  if (owed) { api.say([it.who + ': ' + (owed === 1 ? 'One of my frames hangs empty.' : owed + ' of my frames hang empty.') + ' The station is where you left it.']); return true; }
-  const lines = MENTOR[it.who] || G.sys.gallery.mentor || [it.who + ': These frames are mine. Bring a question to the wrong one, and I shall say so.'];
+  if (owed) { api.say([G.fmtText("{0}：{1}站点还在原地等着你呢。", [it.who, owed === 1 ? "我还有一幅画框空着。" : G.fmtText("我还有{0}幅画框空着。", [owed])])]); return true; }
+  const lines = MENTOR[it.who] || G.sys.gallery.mentor || [G.fmtText("{0}：这几幅画框归我管。要是你把问题带到了错误的画框前，我会提醒你的。", [it.who])];
   it.n = (it.n || 0) + 1;
   api.say([lines[(it.n - 1) % lines.length]]);
   return true;
 }
 /* a stage's name as it is said in a sentence, and a small number as a word */
-const proper = name => name.toLowerCase().replace(/(^|\s)[a-z]/g, c => c.toUpperCase()), COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const proper = name => name.toLowerCase().replace(/(^|\s)[a-z]/g, c => c.toUpperCase()), COUNT = ["零", "一", "二", "三", "四", "五", "六"];
 function useLectern(api) {
   if (!complete()) {
     /* which stations are still owed, stage by stage: one short sentence for each, so that a long list turns the page */
     const owed = stages().map(id => [G.STAGES[id].name, roomsOf(id).filter(r => !done(r)).length]).filter(o => o[1]);
-    api.say(['VERA: No review until the wall is full. ' + owed.map(o => proper(o[0]) + ' owes ' + (COUNT[o[1]] || o[1]) + (o[1] === 1 ? ' station.' : ' stations.')).join(' ')]);
+    api.say([G.fmtText("维拉：整面墙挂满之前不能开始评审。{0}", [owed.map(o => proper(o[0]) + ' owes ' + (COUNT[o[1]] || o[1]) + (o[1] === 1 ? ' station.' : ' stations.')).join(' ')])]);
     return true;
   }
   const n = settledCount();
-  if (n < Q.length) { api.say(['VERA: The floor comes first. ' + (n ? n + ' of the ' + Q.length + ' questions ' + (n === 1 ? 'is' : 'are') + ' settled. Settle the others, then come back.' : 'None of the ' + Q.length + ' questions is settled yet.')]); return true; }
+  if (n < Q.length) { api.say([G.fmtText("维拉：先听现场提问。{0}", [n ? G.fmtText("共{1}个问题，目前有{0}个{2}解决。把其余问题都解决后再来吧。", [n, Q.length, n === 1 ? "已" : "已"]) : G.fmtText("这{0}个问题目前一个都还没解决。", [Q.length])])]); return true; }
   G.sfx('door'); G.go('close', {});
   return true;
 }
@@ -244,9 +244,9 @@ function next() {
 }
 function label(it) {
   /* a frame shows its plate without being asked, so it has a prompt only while a question is in hand */
-  if (it.kind === 'frame') return hold >= 0 && done(it.room) ? G.kt('THIS ANSWERS IT', 'TAP IT AGAIN: THIS ANSWERS IT') : null;
-  if (it.kind === 'asker') return hold === it.q ? 'ASK AGAIN' : 'TALK';
-  if (it.kind === 'lectern') return complete() && settledCount() === Q.length ? 'HEAR THE CLOSE' : 'TALK TO VERA';
+  if (it.kind === 'frame') return hold >= 0 && done(it.room) ? G.kt("这幅能解答", "再次点击：这幅能解答") : null;
+  if (it.kind === 'asker') return hold === it.q ? "重听问题" : "对话";
+  if (it.kind === 'lectern') return complete() && settledCount() === Q.length ? "听取结语" : "与维拉对话";
   return null;
 }
 const mark = it => (it.kind === 'frame' ? (done(it.room) ? it.col : C.slate) : it.kind === 'lectern' ? C.white : null);
@@ -281,10 +281,10 @@ function words(html) {
 }
 function plateText(f) {
   const room = G.state.rooms[f.room];
-  if (!room || !room.done) return 'Not hung yet. This station is still to do.';
+  if (!room || !room.done) return "尚未挂上墙。这个站点还没有完成。";
   const line = G.book.line(f.room);
   /* a step that Tomo ran says so, on a line of its own, before whatever the notebook has to say of it */
-  return room.by ? 'Tomo ran this step, with default settings.' + (line ? '\n' + line : '') : line;
+  return room.by ? G.fmtText("这一步是托莫按默认设置代跑的。{0}", [line ? '\n' + line : '']) : line;
 }
 /* a text set in lines no wider than the band: each line a list of words with where they start. A new line in the text starts one here. */
 function setLines(text) {
@@ -357,19 +357,19 @@ const ART = {
   qc: (x, y) => { [[20, 17], [23, 14], [17, 19], [24, 19], [20, 21], [16, 15], [26, 16]].forEach(q => R(x + q[0], y + q[1], 2, 2, C.cyan)); [[6, 5], [9, 8], [5, 9]].forEach(q => R(x + q[0], y + q[1], 2, 2, C.coral)); R(x + 13, y + 3, 1, 20, C.amber); R(x + 3, y + 12, 24, 1, C.amber); },
   soup: (x, y) => { for (let i = 0; i < 6; i++) R(x + 6 + i, y + 13 + i, 18 - 2 * i, 1, C.paper); R(x + 7, y + 13, 16, 2, C.oil); R(x + 4, y + 12, 22, 1, C.paper); R(x + 11, y + 20, 8, 2, C.paper); [10, 15, 20].forEach((dx, i) => R(x + dx, y + 5 + (i % 2) * 2, 1, 5, 'rgba(255,255,255,.55)')); },
   doublet: (x, y) => { G.cell(x + 3, y + 4, C.cyan, 6); G.cell(x + 22, y + 17, C.amber, 6); G.ring(x + 15, y + 13, 8, C.coral); G.cell(x + 10, y + 10, C.cyan, 6); G.cell(x + 15, y + 10, C.amber, 6); },
-  review: face('REVIEWER 2'),
+  review: face("审稿人 2"),
   norm: (x, y) => { [15, 6, 19, 9, 13].forEach((h, i) => R(x + 4 + i * 5, y + 23 - h, 3, h, i % 2 ? C.steel : C.cyan)); R(x + 3, y + 11, 24, 1, C.amber); },
   hvg: (x, y) => { const r = G.rng(7); G.line(x + 3, y + 22, x + 26, y + 14, C.steel); for (let i = 0; i < 9; i++) { const u = r(), v = r(); R(x + 3 + Math.round(u * 22), y + 20 - Math.round(u * 8 + v * 3), 2, 2, '#6f82ad'); } [[7, 8], [13, 5], [19, 8], [24, 3]].forEach(q => R(x + q[0], y + q[1], 3, 3, C.amber)); },
   pca: (x, y) => { const r = G.rng(11); for (let i = 0; i < 11; i++) { const u = r() * 21, v = (r() - 0.5) * 8; R(x + 4 + Math.round(u), y + 19 - Math.round(u * 0.6 + v), 2, 2, C.lilac); } G.line(x + 3, y + 22, x + 27, y + 6, C.amber); G.line(x + 3, y + 23, x + 27, y + 7, C.amber); },
   knn: (x, y) => { const P = [[6, 7], [14, 4], [23, 9], [10, 17], [19, 20], [25, 17]]; [[0, 1], [1, 2], [0, 3], [3, 4], [4, 5], [2, 5], [1, 3]].forEach(l => G.line(x + P[l[0]][0], y + P[l[0]][1], x + P[l[1]][0], y + P[l[1]][1], C.steel)); P.forEach(p => R(x + p[0] - 1, y + p[1] - 1, 3, 3, C.mint)); },
   /* the map is drawn from the player's own seed */
   umap: (x, y, s) => { const r = G.rng(((s.cloud || {}).seed || 3) * 97 + 5), a = r() * 6.3; G.TYPES.forEach((c, k) => { const u = a + k * 1.257, d = k ? 8 + r() * 3 : 2; G.disc(x + 15 + Math.round(Math.cos(u) * d * 1.2), y + 13 + Math.round(Math.sin(u) * d), k === 4 ? 2 : 3, c); }); },
-  club: face('TOMO'),
+  club: face("托莫"),
   cut: (x, y) => { G.disc(x + 9, y + 13, 6, C.steel); G.disc(x + 9, y + 13, 4, C.ink); G.line(x + 9, y + 13, x + 12, y + 9, C.amber); [C.cyan, C.lilac, C.amber, C.mint, C.pink, C.coral, C.orange, C.teal].forEach((c, k) => R(x + 18 + (k % 2) * 5, y + 3 + Math.floor(k / 2) * 5, 4, 4, c)); },
   lineup: (x, y) => { for (let i = 0; i < 4; i++) R(x + 3, y + 5 + i * 5, 24, 1, '#2a3966'); [C.cyan, C.amber, C.mint, C.lilac].forEach((c, i) => G.cell(x + 4 + i * 6, y + 16 - (i % 2) * 2, c, 5)); R(x + 17, y + 5, 3, 3, C.coral); R(x + 18, y + 8, 1, 5, C.fog); },
   name: (x, y) => { R(x + 5, y + 3, 20, 20, C.wood); for (let i = 0; i < 3; i++) { R(x + 7, y + 5 + i * 6, 16, 4, '#5a3a28'); R(x + 12, y + 6 + i * 6, 6, 2, C.paper); } },
   oracle: (x, y) => { R(x + 6, y + 4, 18, 18, '#3d4a70'); R(x + 6, y + 4, 18, 1, 'rgba(255,255,255,.4)'); G.disc(x + 15, y + 11, 4, C.ink); G.disc(x + 15, y + 11, 2, C.mint); R(x + 9, y + 18, 12, 2, C.ink); R(x + 10, y + 17, 5, 2, C.amber); },
-  chief: face('CHIEF'),
+  chief: face("局长"),
   sort: (x, y) => { const sock = (sx, sy, c) => { R(sx, sy, 4, 9, c); R(sx, sy + 7, 8, 4, c); R(sx, sy, 4, 2, C.paper); }; sock(x + 4, y + 5, C.cyan); sock(x + 17, y + 9, C.amber); G.line(x + 8, y + 8, x + 17, y + 12, C.paper); },
   wash: (x, y) => { R(x + 6, y + 3, 18, 20, '#d8d2bf'); R(x + 6, y + 3, 18, 4, '#8f8a7c'); R(x + 20, y + 4, 2, 2, C.amber); G.disc(x + 15, y + 15, 6, C.ink); G.disc(x + 15, y + 15, 4, '#3f8fb5'); R(x + 13, y + 13, 2, 2, C.cyan); R(x + 16, y + 16, 2, 2, C.amber); },
   lost: (x, y) => { for (let i = 0; i < 7; i++) R(x + 9 - i, y + 5 + i * 2, 3 + 2 * i, 2, 'rgba(246,220,140,.22)'); R(x + 8, y + 2, 5, 3, C.oil); [[5, 14], [9, 17], [13, 13], [20, 16], [24, 14], [21, 20]].forEach((q, i) => R(x + q[0], y + q[1], 2, 2, i < 3 ? C.pink : C.steel)); R(x + 22, y + 4, 1, 9, C.fog); R(x + 23, y + 4, 4, 3, C.coral); },
@@ -425,12 +425,12 @@ function draw(it, x, o) {
       const st = G.state.rooms.close, vx = x - 30;
       /* a screen on its roller, let down a little way, with a sign under it; a low platform, Vera, and the lectern with its lamp */
       R(x - 34, 28, 68, 4, '#8f8a7c'); R(x - 34, 28, 68, 1, 'rgba(255,255,255,.35)'); R(x - 31, 32, 62, 14, '#e6dfcc'); R(x - 31, 45, 62, 1, '#b9b3a2'); R(x - 1, 46, 2, 4, '#8f8a7c');
-      const w = Math.ceil(G.tw('THE REVIEW', 'sm')) + 10;
-      G.panel(Math.round(x - w / 2), 52, w, 12, { border: C.paper, fill: C.ink }); T('THE REVIEW', x, 53, C.fog, { a: 'center' });
+      const w = Math.ceil(G.tw("项目评审", 'sm')) + 10;
+      G.panel(Math.round(x - w / 2), 52, w, 12, { border: C.paper, fill: C.ink }); T("项目评审", x, 53, C.fog, { a: 'center' });
       if (st.done) G.stars(x - 13, 67, st.stars);
       R(x - 44, 128, 72, 4, WOOD); R(x - 44, 128, 72, 1, 'rgba(255,255,255,.25)');
-      if (!inHand) nameTag('VERA', vx, 93, C.oil);
-      figure('VERA', vx, WALL - 4, { dir: facing(it.x - 30), t });
+      if (!inHand) nameTag("维拉", vx, 93, C.oil);
+      figure("维拉", vx, WALL - 4, { dir: facing(it.x - 30), t });
       R(x - 9, 106, 18, 22, DARK); R(x - 8, 107, 16, 21, WOOD); R(x - 8, 107, 16, 1, 'rgba(255,255,255,.25)'); R(x - 12, 102, 24, 5, '#8a6c40'); R(x - 12, 102, 24, 1, 'rgba(255,255,255,.35)');
       R(x - 7, 99, 12, 3, C.paper); R(x + 8, 92, 1, 10, GILT2); R(x + 4, 91, 6, 2, Math.floor(t * 2) % 7 ? GLOW : GILT);
       return true;
@@ -515,16 +515,16 @@ function fore(cx) {
 function book(found, total) {
   const n = settledCount(), full = complete();
   G.book.show({
-    floor: 'The long gallery', room: 'The review', file: 'js/stages/gallery/hall.js', fileText: 'hang something in this gallery', fileTail: ' yourself.', methods: true,
-    aim: full ? 'Five people have a question about your project. Walk each of them to the frame that answers it.'
-      : 'The review starts when every station of the project is done. The empty frames are the ones still owed.',
-    goals: [{ id: 'wall', text: 'Every frame on the wall is hung' }, { id: 'five', text: 'Settle every question: ' + n + ' of ' + Q.length },
-      { id: 'close', text: 'Hear the close at the lectern' }, { id: 'e', text: 'Poke around: ' + found + ' of ' + total + ' things found' }],
+    floor: "长廊", room: "项目评审", file: 'js/stages/gallery/hall.js', fileText: "在长廊里挂上自己的作品", fileTail: "，亲自参与。", methods: true,
+    aim: full ? "有五个人对你的项目提出了疑问。请逐一将他们带到能够解答对应问题的画框前。"
+      : "项目中的所有站点都完成后，评审才会开始。墙上空着的画框就是尚未完成的站点。",
+    goals: [{ id: 'wall', text: "墙上所有画框均已挂满" }, { id: 'five', text: G.fmtText("解答全部提问：{0} / {1}", [n, Q.length]) },
+      { id: 'close', text: "在讲台听取结语" }, { id: 'e', text: G.fmtText("四处逛逛：已发现 {0} / {1} 处彩蛋", [found, total]) }],
     notes: [
-      { id: 'g-why', open: true, html: 'A review asks one thing of every claim: what would make it wrong, and which step ruled that out. The answer is a step and the setting it was run with, which is what a methods section is for.' },
-      { id: 'g-jump', open: true, html: 'Press <b>L</b>, or tap MAP, to step out to the map from anywhere. A frame hangs empty until its station is done, and a frame for a step that Tomo ran says so.' },
+      { id: 'g-why', open: true, html: "评审对每一项论断归根结底只问一件事：什么情况下它可能是错的，而又是哪一步排除了这种可能。答案正是那个步骤及其所用的参数设置——这也正是论文方法学章节存在的意义。" },
+      { id: 'g-jump', open: true, html: "在任何地方按 <b>L</b> 或点击“地图”都能回到总览地图。在对应站点完成前，画框会一直空着；如果是托莫代跑的步骤，画框上也会如实标明。" },
     ],
-    term: null, termNote: 'No code in this hall. The code for each step is in the terminal of its own station.',
+    term: null, termNote: "本大厅不提供代码。每个步骤对应的代码都在各自站点的终端里。",
   });
   G.book.goal('wall', full ? true : null); G.book.goal('five', Q.length && n === Q.length ? true : null);
   G.book.goal('close', G.state.rooms.close.done ? true : null); G.book.goal('e', found === total ? true : null);

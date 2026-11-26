@@ -21,15 +21,15 @@ const good = g => g.in >= IN_MIN && g.out <= OUT_MAX;
 /* why a gene is not the marker. The numbers are on the screen, so Ida gives the reason only. */
 function why(g) {
   if (g.name === round().trap) return round().trapWhy;
-  if (g.in < IN_MIN) return g.name + ' is in too few of these cells. It marks a handful of cells, not the cluster.';
-  if (g.out > 0.9) return g.name + ' is in every cell on the board. It picks nothing out.';
-  return g.name + ' lights up other clusters too.';
+  if (g.in < IN_MIN) return G.fmtText("表达 {0} 的细胞太少了。它只标记了零星几个细胞，代表不了整个簇。", [g.name]);
+  if (g.out > 0.9) return G.fmtText("案情板上的每个细胞都表达 {0}，它什么也区分不出来。", [g.name]);
+  return G.fmtText("{0} 也会点亮其他细胞簇。", [g.name]);
 }
 
 /* what Ida adds once the marker is pinned, if the player has not already heard it by pinning the wrong gene */
 function added(r) {
   if (r.trap && !tried[r.trap]) return r.ok;
-  if (r.bright && !tried[r.bright]) return 'Pinned. ' + r.bright + ' is brighter, but a marker has to tell a cluster from its neighbours.';
+  if (r.bright && !tried[r.bright]) return G.fmtText("已钉选。{0} 的信号确实更亮，但合格的标记基因必须能把这个簇和邻居区分开。", [r.bright]);
   return null;
 }
 
@@ -58,11 +58,11 @@ function pin() {
 }
 function none() {
   const r = round(), c = cluster();
-  if (!r.none) { slip(); tell('One of these does fit.', false); return; }
+  if (!r.none) { slip(); tell("这些基因里确实有一个符合条件。", false); return; }
   pins[c] = null; G.sfx('ok');
   say = new G.Beats([
-    { say: 'No gene of its own. ' + G.sys.who.lineup.both + ' in the same cells, and ' + at().depth(c).toFixed(1) + ' times the usual RNA.' },
-    { say: 'Two cells in one droplet. Doublets get no name. They leave the board.' },
+    { say: G.fmtText("没有自己独有的基因。同一批细胞里同时表达着{0}，而且 RNA 含量是常规水平的 {1} 倍。", [G.sys.who.lineup.both, at().depth(c).toFixed(1)]) },
+    { say: "一个液滴里裹进了两个细胞。双细胞不配拥有姓名，把它们从案情板上撤掉。" },
   ]);
   after = true; phase = 'said';
 }
@@ -94,24 +94,24 @@ function sync() {
 function showBook() {
   const c = '<span class="p" data-b="lu"></span>';
   G.book.show({
-    floor: 'The Bureau · Station 3-2', room: 'The line-up', aim: 'Pin a marker gene on each cluster. If no gene fits a cluster, say so.',
+    floor: "身份鉴定局 · 站点 3-2", room: "列队辨认", aim: "为每个细胞簇钉选一个标记基因。如果某个簇没有合适的基因，请指出来。",
     codeFirst: true, file: 'js/stages/who/lineup.js',
     goals: [
-      { id: 'pin', text: 'In at least 60% of the cluster, and at most 20% of other cells' },
-      { id: 'few', text: 'No more than 1 wrong pin' },
+      { id: 'pin', text: "在簇内至少 60% 的细胞中表达，且在其他细胞中不超过 20%" },
+      { id: 'few', text: "误标次数不超过 1 次" },
     ],
     notes: [
-      { id: 'm-what', open: true, html: 'Tools test every gene in a cluster against all other cells, usually with a Wilcoxon rank-sum test, and report the share of cells with the gene inside and outside the cluster. The 60% and 20% used here are a rule of thumb: Scanpy\'s filter defaults to 25% inside and 50% outside.' },
-      { id: 'm-p', html: 'A small p-value is not enough. The clusters were made from the same data the test uses, so the p-values are far too small, and with thousands of cells even a slight difference is significant.' },
-      { id: 'm-rna', html: G.sys.who.lineup.rna + ' Prefer markers that were established in RNA data.' },
-      { id: 'm-dbl', html: 'Doublets that slip past the filter in the core facility often gather in a small cluster of their own. The signs are the markers of two cell types at once, no gene of their own, and more RNA per cell.' },
-      { id: 'm-plot', html: 'A <b>dot plot</b> shows every cluster at once: dot size is the share of cells with the gene, and colour is the average level.' },
+      { id: 'm-what', open: true, html: "分析工具通常使用 Wilcoxon 秩和检验，将某个簇中的每个基因与其余所有细胞进行对比，并报告该基因在簇内与簇外细胞中的表达比例。这里采用的 60% 与 20% 只是经验标准：Scanpy 的过滤默认阈值为簇内 25%、簇外 50%。" },
+      { id: 'm-p', html: "单看 p 值很小远远不够。由于分群和差异检验用的是同一份数据，算出的 p 值会严重偏小；而且面对成千上万个细胞时，哪怕极其微小的差异也会呈现“统计显著”。" },
+      { id: 'm-rna', html: G.fmtText("{0} 优先选用在 RNA 层面经过验证的标记基因。", [G.sys.who.lineup.rna]) },
+      { id: 'm-dbl', html: "在核心设施漏网的双细胞，往往会自成一小簇。它们的典型特征是：同时表达两种细胞类型的标记基因、缺乏自身独有的基因，且单个细胞的 RNA 总量偏高。" },
+      { id: 'm-plot', html: "<b>点图</b>能一次性呈现所有细胞簇的表达情况：圆点大小代表表达该基因的细胞占比，颜色深浅代表平均表达水平。" },
     ],
     term: {
-      title: 'Same step, in code',
-      intro: 'The <b>highlighted number</b> is the cluster in the line-up. Every tool reports the two fractions you are reading on the screen.',
+      title: "用代码完成同一步",
+      intro: "<b>高亮编号</b>对应当前正在辨认的细胞簇。各类工具都会输出你在屏幕上看到的这两个表达比例。",
       tabs: [
-        { id: 'sc', label: 'Python · Scanpy', html:
+        { id: 'sc', label: "Python · Scanpy", html:
           '<pre class="code"><span class="k">import</span> scanpy <span class="k">as</span> sc\n\n' +
           '<span class="c"># every cluster against all other cells</span>\n' +
           'sc.tl.<span class="k">rank_genes_groups</span>(\n    adata, groupby=<span class="s">"leiden"</span>,\n    method=<span class="s">"wilcoxon"</span>,\n    pts=True)  <span class="c"># also report the fractions</span>\n\n' +
@@ -120,13 +120,13 @@ function showBook() {
           '<span class="c"># the table for one cluster</span>\n' +
           'sc.get.<span class="k">rank_genes_groups_df</span>(\n    adata, group=<span class="s">"' + c + '"</span>, pval_cutoff=0.05)\n\n' +
           'sc.pl.<span class="k">rank_genes_groups_dotplot</span>(\n    adata, n_genes=3,\n    key=<span class="s">"rank_genes_groups_filtered"</span>)</pre>' },
-        { id: 'se', label: 'R · Seurat', html:
+        { id: 'se', label: "R · Seurat", html:
           '<pre class="code"><span class="k">library</span>(Seurat)\n' +
           'markers &lt;- <span class="k">FindAllMarkers</span>(obj,\n    only.pos = TRUE,\n    test.use = <span class="s">"wilcox"</span>)\n\n' +
           '<span class="c"># pct.1: fraction of cells inside the cluster\n# pct.2: fraction of all other cells</span>\n' +
           'good &lt;- <span class="k">subset</span>(markers,\n    cluster == <span class="s">"' + c + '"</span> &amp;\n    pct.1 &gt;= 0.6 &amp; pct.2 &lt;= 0.2)\n\n' +
           '<span class="k">DotPlot</span>(obj, features = <span class="k">unique</span>(good$gene))</pre>' },
-        { id: 'ca', label: 'Python · CyteArc', html:
+        { id: 'ca', label: "Python · CyteArc", html:
           '<pre class="code"><span class="c"># each cluster against the other cells</span>\n' +
           'markers = ds.markers.<span class="k">search</span>(\n    clusters,\n    features=run[<span class="s">"feature_universe"</span>])\n\n' +
           '<span class="c"># every gene for one cluster, filters off</span>\n' +
@@ -145,8 +145,8 @@ G.scenes.lineup = {
     ROUNDS = G.sys.who.lineup.rounds; GIVEN = G.sys.who.lineup.given;
     phase = 'load'; load = 0; ri = 0; gi = 0; btn = 0; mistakes = 0; res = null; rsel = 1; say = null; lastSync = null; f = null; tried = {}; bars = [0, 0];
     beats = new G.Beats([
-      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: 'One cluster is marked. Before it can be named it needs a marker: a gene that lights up that cluster and little else.' },
-      { spot: [SX, 14, SW, 114], say: 'Move through its genes and watch the map. Pin the marker. If no gene fits, say so.' },
+      { spot: [PX - 1, PY - 1, PW + 2, PH + 2], say: "已标出一个细胞簇。在给它命名之前，先得找个标记基因——也就是能点亮这个簇、但在别处几乎不亮的基因。" },
+      { spot: [SX, 14, SW, 114], say: "逐个浏览候选基因并观察图谱，钉选出真正的标记基因。如果哪个基因都不合适，就直接指出来。" },
     ]);
     showBook();
   },
@@ -177,23 +177,23 @@ G.scenes.lineup = {
   },
   draw() {
     R(0, 0, VW, VH, '#150f0d');
-    if (phase === 'load') { G.roomHeader('3-2  THE LINE-UP', C.lilac, true); T('BRINGING IN THE SUSPECTS...', VW / 2, 84, C.fog, { a: 'center' }); return; }
+    if (phase === 'load') { G.roomHeader("3-2 列队辨认", C.lilac, true); T("正在带入嫌疑细胞……", VW / 2, 84, C.fog, { a: 'center' }); return; }
     if (phase === 'result') drawDots(); else drawMap();
     drawSide();
-    G.roomHeader('3-2  THE LINE-UP', C.lilac, true);
+    G.roomHeader("3-2 列队辨认", C.lilac, true);
     const y0 = 130;
     if (phase === 'result') {
-      const act = G.resultDraw(y0, 'One large dot in each row, and small ones elsewhere. That is what good markers look like.', true, rsel, 'START AGAIN', 'KEEP THESE MARKERS');
+      const act = G.resultDraw(y0, "每一行只有一个大圆点，其余位置都是小点——这才是理想标记基因该有的样子。", true, rsel, "重新开始", "保留这些标记基因");
       if (act === 'keep') keep(); else if (act === 'retry') restart();
       return;
     }
     G.strip(y0);
-    T('LINE-UP ' + (ri + 1) + ' OF ' + ROUNDS.length, 12, y0 + 7, C.white);
+    T(G.fmtText("第 {0}{1} / {2} 轮辨认", [ri + 1, '', ROUNDS.length]), 12, y0 + 7, C.white);
     for (let i = 0; i < ROUNDS.length; i++) R(12 + i * 9, y0 + 20, 7, 4, i < ri ? C.mint : i === ri ? C.amber : C.slate);
-    T(G.kt('UP, DOWN: OTHER GENE', 'TAP A GENE TO SEE IT'), 12, y0 + 34, C.steel);
+    T(G.kt("上下键：切换基因", "点击基因查看"), 12, y0 + 34, C.steel);
     const live = phase === 'pick';
-    if (G.button('pin', 120, y0 + 8, 92, 28, 'PIN THIS GENE', { primary: true, focus: btn === 0 && live }) && live) { btn = 0; pin(); }
-    if (G.button('none', 218, y0 + 8, 94, 28, 'NO GENE FITS', { focus: btn === 1 && live }) && live) { btn = 1; none(); }
+    if (G.button('pin', 120, y0 + 8, 92, 28, "钉选此基因", { primary: true, focus: btn === 0 && live }) && live) { btn = 0; pin(); }
+    if (G.button('none', 218, y0 + 8, 94, 28, "无合适基因", { focus: btn === 1 && live }) && live) { btn = 1; none(); }
     if (phase === 'intro') beats.draw();
     if (phase === 'said') say.draw();
   },
@@ -208,7 +208,7 @@ function drawMap() {
   const done = (phase === 'pinned' || phase === 'said') && after !== false, out = done && round().none, tag = done && pins[c];
   if (out) { cells.forEach(i => R(pos[i][0], pos[i][1], 2, 2, at().GONE)); G.line(b[0], b[1], b[0] + b[2], b[1] + b[3], C.coral); G.line(b[0], b[1] + b[3], b[0] + b[2], b[1], C.coral); }
   else at().corners(b, Math.floor(G.t * 4) % 2 ? C.white : C.fog);
-  const lab = out ? 'DOUBLETS' : tag;
+  const lab = out ? "双细胞" : tag;
   if (lab) {
     const lw = Math.ceil(G.tw(lab, 'sm')) + (tag ? 11 : 4), lx = G.clamp(b[0] + b[2] / 2 - lw / 2, PX + 2, PX + PW - lw - 2), ly = b[1] > PY + 24 ? b[1] - 11 : b[1] + b[3] + 2;
     R(lx, ly, lw, 10, tag ? C.paper : 'rgba(10,15,30,.85)'); T(lab, lx + (tag ? 9 : 2), ly, tag ? C.ink : C.coral);
@@ -216,7 +216,7 @@ function drawMap() {
   }
   T(round().genes[gi], PX + 5, PY + 3, C.amber, { f: 'smb' });
   for (let i = 0; i < 5; i++) R(PX + PW - 60 + i * 5, PY + 5, 5, 4, RAMP[i]);
-  T('NONE', PX + PW - 62, PY + 3, C.steel, { a: 'right' }); T('HIGH', PX + PW - 5, PY + 3, C.steel, { a: 'right' });
+  T("无", PX + PW - 62, PY + 3, C.steel, { a: 'right' }); T("高", PX + PW - 5, PY + 3, C.steel, { a: 'right' });
 }
 
 /* the result: genes down the side, the clusters still on the board along the top. Dot size is the share of cells with the gene. */
@@ -240,17 +240,17 @@ function drawSide() {
   const x = SX, wd = SW;
   G.panel(x, 14, wd, 114, { border: C.slate, fill: '#0e1630' });
   if (phase === 'result') {
-    T('THE DOT PLOT', x + 6, 18, C.mist);
-    T('SIZE OF A DOT:', x + 6, 32, C.fog); T('SHARE OF THE', x + 6, 41, C.fog); T('CLUSTER WITH THE GENE', x + 6, 50, C.fog);
+    T("点图", x + 6, 18, C.mist);
+    T("圆点大小：", x + 6, 32, C.fog); T("表达该基因的", x + 6, 41, C.fog); T("簇内细胞占比", x + 6, 50, C.fog);
     [0.2, 0.6, 1].forEach((v, i) => G.disc(x + 14 + i * 22, 68, Math.round(v * 5), RAMP[3]));
     T('20%', x + 22, 76, C.steel, { a: 'right' }); T('60%', x + 44, 76, C.steel, { a: 'right' }); T('100%', x + 70, 76, C.steel, { a: 'right' });
     R(x + 5, 90, wd - 10, 1, C.slate);
-    T('WRONG PINS', x + 6, 95, C.fog); T(String(mistakes), x + wd - 6, 95, mistakes ? C.amber : C.mint, { a: 'right' });
+    T("误标次数", x + 6, 95, C.fog); T(String(mistakes), x + wd - 6, 95, mistakes ? C.amber : C.mint, { a: 'right' });
     G.stars(x + 6, 111, res.stars);
     return;
   }
   const c = cluster(), col = at().COLS[c];
-  T('CLUSTER ' + (c + 1), x + 6, 18, col, { f: 'smb' }); T(f.mem[c].length + ' CELLS', x + wd - 6, 18, C.fog, { a: 'right' });
+  T(G.fmtText("簇 {0}{1}", [c + 1, '']), x + 6, 18, col, { f: 'smb' }); T(G.fmtText("{0} 个细胞", [f.mem[c].length]), x + wd - 6, 18, C.fog, { a: 'right' });
   R(x + 5, 29, wd - 10, 1, C.slate);
   round().genes.forEach((n, k) => {
     const y = 31 + k * 11, on = k === gi;
@@ -261,9 +261,9 @@ function drawSide() {
   });
   R(x + 5, 88, wd - 10, 1, C.slate);
   const g = gene(), bw = wd - 12;
-  T('IN THE CLUSTER', x + 6, 91, C.fog); T(pc(g.in), x + wd - 6, 91, C.white, { a: 'right' });
+  T("簇内细胞", x + 6, 91, C.fog); T(pc(g.in), x + wd - 6, 91, C.white, { a: 'right' });
   R(x + 6, 101, bw, 4, C.slate); R(x + 6, 101, Math.round(bw * bars[0]), 4, col); R(x + 6 + Math.round(bw * IN_MIN), 99, 1, 8, C.white);
-  T('IN OTHER CELLS', x + 6, 108, C.fog); T(pc(g.out), x + wd - 6, 108, C.white, { a: 'right' });
+  T("其他细胞", x + 6, 108, C.fog); T(pc(g.out), x + wd - 6, 108, C.white, { a: 'right' });
   R(x + 6, 118, bw, 4, C.slate); R(x + 6, 118, Math.round(bw * bars[1]), 4, C.mist); R(x + 6 + Math.round(bw * OUT_MAX), 116, 1, 8, C.white);
 }
 })();
