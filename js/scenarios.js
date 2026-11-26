@@ -10,7 +10,7 @@
 (function () {
 'use strict';
 const C = G.C;
-G.VERSION = '14-zh-CN-1';
+G.VERSION = '14-zh-CN-2';
 G.STAGES = {
   /* not a stage of any project: the hall where a project is chosen */
   bay: { n: 0, name: "到达大厅", mentor: 'VERA', rooms: [], makes: [], hall: [], scenes: {} },

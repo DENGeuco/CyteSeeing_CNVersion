@@ -185,7 +185,7 @@ function drawScreen() {
 function drawPeople() {
   const t = G.t, talking = phase !== 'end' && phase !== 'read' ? !beats.full : phase === 'read';
   /* Vera behind the lectern, the player beside it, and everybody else in a row under the screen */
-  kit().figure("维拉", 13, FEET, { dir: 1, t });
+  kit().figure('VERA', 13, FEET, { dir: 1, t });
   R(23, 104, 20, 21, '#2a1a16'); R(24, 105, 18, 20, '#6b5134'); R(24, 105, 18, 1, 'rgba(255,255,255,.25)'); R(20, 100, 26, 5, '#8a6c40'); R(20, 100, 26, 1, 'rgba(255,255,255,.35)');
   R(25, 97, 12, 3, C.paper); R(42, 90, 1, 10, '#8a6c40'); R(38, 89, 6, 2, talking && Math.floor(t * 3) % 2 ? '#f6dc8c' : '#d8b45a');
   G.person(62, FEET + 2, HERO, { dir: 1, t });

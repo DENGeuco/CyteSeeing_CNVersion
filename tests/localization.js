@@ -29,6 +29,13 @@ assert.match(G.book.line('review'),/<b>4<\/b>/);assert.match(G.book.line('club')
 for(const sys of ['immune','brain']){run('js/systems/'+sys+'.js');for(const name of fs.readdirSync(path.join(root,'js/systems')).filter(f=>f.startsWith(sys+'.')&&f!==sys+'.js'))run('js/systems/'+name);}
 G.setScenario('response');
 assert.equal(G.sys.id,'immune');assert.equal(G.systems.immune.gallery.questions[0].who,'TOMO');assert.equal(G.systems.immune.gallery.questions[1].room,'umap');
+run('js/stages/gallery/hall.js');
+G.kits.gallery.open();
+for(const room of ['review','club','chief']){
+  const frame=G.kits.gallery.ITEMS.find(it=>it.kind==='frame'&&it.room===room);
+  assert(frame,`missing gallery frame: ${room}`);
+  assert.doesNotThrow(()=>G.kits.gallery.draw(frame,frame.x,{since(){return 99}}),`gallery portrait failed: ${room}`);
+}
 const scripts=[];function collect(dir){for(const ent of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const p=dir+'/'+ent.name;if(ent.isDirectory())collect(p);else if(p.endsWith('.js'))scripts.push(p)}}collect('js');
 for(const p of scripts)new vm.Script(fs.readFileSync(path.join(root,p),'utf8'),{filename:p});
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.match(html,/<html lang="zh-CN">/);assert.match(html,/fonts-zh\.js/);assert.match(html,/CyteSeeing Han/);

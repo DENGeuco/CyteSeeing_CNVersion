@@ -336,7 +336,7 @@ function drawTag() {
 /* somebody standing or walking: x is the middle, y the feet */
 function figure(who, x, y, o) {
   o = o || {};
-  const k = G.LOOKS[who] || G.LOOKS.TOMO, L = BODY[who] || (BODY[who] = k.shade ? SHADE : Object.assign({ pants: '#2b2a3a', shoes: C.ink }, k));
+  const id = G.speakerId(who), k = G.LOOKS[id] || G.LOOKS.TOMO, L = BODY[id] || (BODY[id] = k.shade ? SHADE : Object.assign({ pants: '#2b2a3a', shoes: C.ink }, k));
   G.person(x, y, L, o);
   const dir = o.dir || 1, px = Math.round(x) - 5, py = Math.round(y) - 20 + (o.walk && Math.floor((o.t || 0) * 9) % 2 ? -1 : 0);
   if (k.shade) { R(dir > 0 ? px + 4 : px + 3, py + 3, 1, 1, C.coral); R(dir > 0 ? px + 6 : px + 5, py + 3, 1, 1, C.coral); }
@@ -350,26 +350,26 @@ function nameTag(name, x, y, col) {
 const facing = x => (hero && hero.x < x ? -1 : 1);
 
 /* the picture in each frame: a small emblem of its station, 30 by 26, with (x, y) its top left corner */
-const face = who => (x, y) => { R(x, y, 30, 26, '#1b2647'); G.face(x + 7, y + 5, G.LOOKS[who], false); };
+const face = who => (x, y) => { const look = G.LOOKS[G.speakerId(who)] || G.LOOKS.TOMO; R(x, y, 30, 26, '#1b2647'); G.face(x + 7, y + 5, look, false); };
 const ART = {
   droplets: (x, y) => { R(x, y + 11, 30, 5, '#1b2647'); R(x + 13, y + 2, 4, 9, C.oil); [5, 15, 25].forEach((dx, i) => { G.disc(x + dx, y + 13, 4, '#31457e'); if (i !== 1) G.cell(x + dx - 2, y + 11, i ? C.amber : C.cyan, 4); }); },
   cliff: (x, y) => { R(x + 3, y + 3, 1, 20, C.steel); R(x + 3, y + 22, 24, 1, C.steel); R(x + 4, y + 6, 10, 2, C.cyan); G.line(x + 14, y + 7, x + 17, y + 17, C.cyan); R(x + 17, y + 18, 9, 2, C.cyan); G.vdash(x + 15, y + 3, y + 22, C.amber, 2, 2); },
   qc: (x, y) => { [[20, 17], [23, 14], [17, 19], [24, 19], [20, 21], [16, 15], [26, 16]].forEach(q => R(x + q[0], y + q[1], 2, 2, C.cyan)); [[6, 5], [9, 8], [5, 9]].forEach(q => R(x + q[0], y + q[1], 2, 2, C.coral)); R(x + 13, y + 3, 1, 20, C.amber); R(x + 3, y + 12, 24, 1, C.amber); },
   soup: (x, y) => { for (let i = 0; i < 6; i++) R(x + 6 + i, y + 13 + i, 18 - 2 * i, 1, C.paper); R(x + 7, y + 13, 16, 2, C.oil); R(x + 4, y + 12, 22, 1, C.paper); R(x + 11, y + 20, 8, 2, C.paper); [10, 15, 20].forEach((dx, i) => R(x + dx, y + 5 + (i % 2) * 2, 1, 5, 'rgba(255,255,255,.55)')); },
   doublet: (x, y) => { G.cell(x + 3, y + 4, C.cyan, 6); G.cell(x + 22, y + 17, C.amber, 6); G.ring(x + 15, y + 13, 8, C.coral); G.cell(x + 10, y + 10, C.cyan, 6); G.cell(x + 15, y + 10, C.amber, 6); },
-  review: face("审稿人 2"),
+  review: face('REVIEWER 2'),
   norm: (x, y) => { [15, 6, 19, 9, 13].forEach((h, i) => R(x + 4 + i * 5, y + 23 - h, 3, h, i % 2 ? C.steel : C.cyan)); R(x + 3, y + 11, 24, 1, C.amber); },
   hvg: (x, y) => { const r = G.rng(7); G.line(x + 3, y + 22, x + 26, y + 14, C.steel); for (let i = 0; i < 9; i++) { const u = r(), v = r(); R(x + 3 + Math.round(u * 22), y + 20 - Math.round(u * 8 + v * 3), 2, 2, '#6f82ad'); } [[7, 8], [13, 5], [19, 8], [24, 3]].forEach(q => R(x + q[0], y + q[1], 3, 3, C.amber)); },
   pca: (x, y) => { const r = G.rng(11); for (let i = 0; i < 11; i++) { const u = r() * 21, v = (r() - 0.5) * 8; R(x + 4 + Math.round(u), y + 19 - Math.round(u * 0.6 + v), 2, 2, C.lilac); } G.line(x + 3, y + 22, x + 27, y + 6, C.amber); G.line(x + 3, y + 23, x + 27, y + 7, C.amber); },
   knn: (x, y) => { const P = [[6, 7], [14, 4], [23, 9], [10, 17], [19, 20], [25, 17]]; [[0, 1], [1, 2], [0, 3], [3, 4], [4, 5], [2, 5], [1, 3]].forEach(l => G.line(x + P[l[0]][0], y + P[l[0]][1], x + P[l[1]][0], y + P[l[1]][1], C.steel)); P.forEach(p => R(x + p[0] - 1, y + p[1] - 1, 3, 3, C.mint)); },
   /* the map is drawn from the player's own seed */
   umap: (x, y, s) => { const r = G.rng(((s.cloud || {}).seed || 3) * 97 + 5), a = r() * 6.3; G.TYPES.forEach((c, k) => { const u = a + k * 1.257, d = k ? 8 + r() * 3 : 2; G.disc(x + 15 + Math.round(Math.cos(u) * d * 1.2), y + 13 + Math.round(Math.sin(u) * d), k === 4 ? 2 : 3, c); }); },
-  club: face("托莫"),
+  club: face('TOMO'),
   cut: (x, y) => { G.disc(x + 9, y + 13, 6, C.steel); G.disc(x + 9, y + 13, 4, C.ink); G.line(x + 9, y + 13, x + 12, y + 9, C.amber); [C.cyan, C.lilac, C.amber, C.mint, C.pink, C.coral, C.orange, C.teal].forEach((c, k) => R(x + 18 + (k % 2) * 5, y + 3 + Math.floor(k / 2) * 5, 4, 4, c)); },
   lineup: (x, y) => { for (let i = 0; i < 4; i++) R(x + 3, y + 5 + i * 5, 24, 1, '#2a3966'); [C.cyan, C.amber, C.mint, C.lilac].forEach((c, i) => G.cell(x + 4 + i * 6, y + 16 - (i % 2) * 2, c, 5)); R(x + 17, y + 5, 3, 3, C.coral); R(x + 18, y + 8, 1, 5, C.fog); },
   name: (x, y) => { R(x + 5, y + 3, 20, 20, C.wood); for (let i = 0; i < 3; i++) { R(x + 7, y + 5 + i * 6, 16, 4, '#5a3a28'); R(x + 12, y + 6 + i * 6, 6, 2, C.paper); } },
   oracle: (x, y) => { R(x + 6, y + 4, 18, 18, '#3d4a70'); R(x + 6, y + 4, 18, 1, 'rgba(255,255,255,.4)'); G.disc(x + 15, y + 11, 4, C.ink); G.disc(x + 15, y + 11, 2, C.mint); R(x + 9, y + 18, 12, 2, C.ink); R(x + 10, y + 17, 5, 2, C.amber); },
-  chief: face("局长"),
+  chief: face('CHIEF'),
   sort: (x, y) => { const sock = (sx, sy, c) => { R(sx, sy, 4, 9, c); R(sx, sy + 7, 8, 4, c); R(sx, sy, 4, 2, C.paper); }; sock(x + 4, y + 5, C.cyan); sock(x + 17, y + 9, C.amber); G.line(x + 8, y + 8, x + 17, y + 12, C.paper); },
   wash: (x, y) => { R(x + 6, y + 3, 18, 20, '#d8d2bf'); R(x + 6, y + 3, 18, 4, '#8f8a7c'); R(x + 20, y + 4, 2, 2, C.amber); G.disc(x + 15, y + 15, 6, C.ink); G.disc(x + 15, y + 15, 4, '#3f8fb5'); R(x + 13, y + 13, 2, 2, C.cyan); R(x + 16, y + 16, 2, 2, C.amber); },
   lost: (x, y) => { for (let i = 0; i < 7; i++) R(x + 9 - i, y + 5 + i * 2, 3 + 2 * i, 2, 'rgba(246,220,140,.22)'); R(x + 8, y + 2, 5, 3, C.oil); [[5, 14], [9, 17], [13, 13], [20, 16], [24, 14], [21, 20]].forEach((q, i) => R(x + q[0], y + q[1], 2, 2, i < 3 ? C.pink : C.steel)); R(x + 22, y + 4, 1, 9, C.fog); R(x + 23, y + 4, 4, 3, C.coral); },
@@ -430,7 +430,7 @@ function draw(it, x, o) {
       if (st.done) G.stars(x - 13, 67, st.stars);
       R(x - 44, 128, 72, 4, WOOD); R(x - 44, 128, 72, 1, 'rgba(255,255,255,.25)');
       if (!inHand) nameTag("维拉", vx, 93, C.oil);
-      figure("维拉", vx, WALL - 4, { dir: facing(it.x - 30), t });
+      figure('VERA', vx, WALL - 4, { dir: facing(it.x - 30), t });
       R(x - 9, 106, 18, 22, DARK); R(x - 8, 107, 16, 21, WOOD); R(x - 8, 107, 16, 1, 'rgba(255,255,255,.25)'); R(x - 12, 102, 24, 5, '#8a6c40'); R(x - 12, 102, 24, 1, 'rgba(255,255,255,.35)');
       R(x - 7, 99, 12, 3, C.paper); R(x + 8, 92, 1, 10, GILT2); R(x + 4, 91, 6, 2, Math.floor(t * 2) % 7 ? GLOW : GILT);
       return true;
