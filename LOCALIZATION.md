@@ -4,7 +4,7 @@
 
 中文显示采用本地嵌入的 8px / 12px 像素字体，详情见 licenses/CHINESE-FONTS.md。Canvas 支持中英文混排折行、长句完整分页和动态数值。角色内部 ID 保持英文，显示姓名使用中文。
 
-源代码链接指向 https://github.com/DENGeuco/CyteSeeing。
+源代码链接指向 https://github.com/DENGeuco/CyteSeeing_CNVersion。
 
 GitHub Pages：仓库 Settings → Pages → Source 选择 GitHub Actions。main 分支的页面和脚本更新会运行原有 GitHub Pages 工作流。测试时首次打开页面，或强制刷新以更新缓存。
 

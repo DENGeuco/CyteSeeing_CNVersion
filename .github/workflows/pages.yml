@@ -45,7 +45,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: https://dengeuco.github.io/CyteSeeing/
+      url: https://dengeuco.github.io/CyteSeeing_CNVersion/
     steps:
       - name: Deploy GitHub Pages
         id: deployment

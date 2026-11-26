@@ -2,9 +2,9 @@
 
 > **简体中文本地化版**：本 Fork 已完成游戏界面、走廊与房间对话、实验笔记和图表文本的中文回填，并内嵌中文像素字体。终端中的 Scanpy / Seurat 示例代码及专业工具名保持原文。
 >
-> **[在线试玩简体中文版](https://dengeuco.github.io/CyteSeeing/)**
+> **[在线试玩简体中文版](https://dengeuco.github.io/CyteSeeing_CNVersion/)**
 >
-> 本地化改动仅提交在 `DENGeuco/CyteSeeing`，不会自动合并或提交到原作者的仓库。原项目作者与许可证信息见文末。
+> 本地化改动仅提交在 `DENGeuco/CyteSeeing_CNVersion`，不会自动合并或提交到原作者的仓库。原项目作者与许可证信息见文末。
 
 A pixel-art game for learning single-cell analysis. You take a project, walk a research institute from one stage of it to the next, poke at everything, and play each analysis step as a small hands-on puzzle. The aim is to make an abstract subject visible, and to have some fun on the way.
 
@@ -12,7 +12,7 @@ It is built for people who learn by doing: students, clinicians, postdocs, and a
 
 ## Play
 
-**[Play the Simplified Chinese version in your browser](https://dengeuco.github.io/CyteSeeing/)**, or open `index.html` from a copy of this repository. There is nothing to install and no build step.
+**[Play the Simplified Chinese version in your browser](https://dengeuco.github.io/CyteSeeing_CNVersion/)**, or open `index.html` from a copy of this repository. There is nothing to install and no build step.
 
 | Key | Does |
 | --- | --- |
@@ -40,7 +40,7 @@ You start in the arrivals bay, where you pick a parcel. Nobody asks for a name: 
 | Why do some patients respond? | Immune cells in blood | Core facility, the Cloud, the Bureau, the Laundry, the Weigh House, and the review in the Long Gallery | Who signals |
 | How does a cortex build itself? | The developing brain | Core facility, the Cloud, the Bureau, the Laundry, the Marshalling Yard, and the review in the Long Gallery | Cell fate |
 
-Every project starts the same way, because the data is made the same way. The two share their first four stages, each played on its own cells: T cells and monocytes in one, neurons and radial glia in the other. The fifth is where they part. Comparing patients is a question the blood project has, and the cortex project does not. The cortex project asks in what order its cells arise, and has a fifth stage of its own for that. Both end in the same place, the Long Gallery, where the project is reviewed. More tissues and more kinds of project are planned. To ask for one in this localized Fork, use the request board in the game or open an [issue](https://github.com/DENGeuco/CyteSeeing/issues).
+Every project starts the same way, because the data is made the same way. The two share their first four stages, each played on its own cells: T cells and monocytes in one, neurons and radial glia in the other. The fifth is where they part. Comparing patients is a question the blood project has, and the cortex project does not. The cortex project asks in what order its cells arise, and has a fifth stage of its own for that. Both end in the same place, the Long Gallery, where the project is reviewed. More tissues and more kinds of project are planned. To ask for one in this localized Fork, use the request board in the game or open an [issue](https://github.com/DENGeuco/CyteSeeing_CNVersion/issues).
 
 Stage 1, the core facility: from a tube of cells to a clean count matrix.
 
@@ -139,7 +139,7 @@ The game is open source and meant to be changed. Fork this repository to make yo
 - **Add something to a hall.** A prop, a line, a figure.
 - **Add a tissue.** A cell system is a file of cell types, genes and words (`js/systems/`), and a pack for each later stage it can play. The shared stations read them.
 - **Build a station or a stage.** The stages still to come are building sites on the map.
-- **Report a problem with this localized Fork.** Open an [issue](https://github.com/DENGeuco/CyteSeeing/issues).
+- **Report a problem with this localized Fork.** Open an [issue](https://github.com/DENGeuco/CyteSeeing_CNVersion/issues).
 
 A fork should set `G.REPO` in `js/engine/core.js` to its own address, so the links in the game point at the fork.
 

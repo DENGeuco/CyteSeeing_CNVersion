@@ -29,7 +29,7 @@ const graphemes = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segme
 G.chars = text => graphemes ? Array.from(graphemes.segment(String(text)), item => item.segment) : Array.from(String(text));
 
 /* where the game's source lives. A fork should point this at itself. */
-G.REPO = 'https://github.com/DENGeuco/CyteSeeing';
+G.REPO = 'https://github.com/DENGeuco/CyteSeeing_CNVersion';
 G.setScale = setScale;
 G.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* true on phones and tablets: hints name taps instead of keys, and tap targets get a little slack */

@@ -9,7 +9,7 @@ const sandbox={console,Intl,Math,JSON,String,Number,Array,Object,Map,Set,Float32
 sandbox.window=sandbox;const cx=vm.createContext(sandbox),run=p=>vm.runInContext(fs.readFileSync(path.join(root,p),'utf8'),cx,{filename:p});
 run('js/engine/core.js');run('js/scenarios.js');run('js/engine/book.js');
 const G=sandbox.G;
-assert.equal(G.REPO,'https://github.com/DENGeuco/CyteSeeing');
+assert.equal(G.REPO,'https://github.com/DENGeuco/CyteSeeing_CNVersion');
 assert.equal(G.STAGES.make.mentor,'MIKA');assert.equal(G.speakerId('米卡'),'MIKA');assert.equal(G.speakerLabel('MIKA'),'米卡');
 assert.equal(G.fmtText('{1}：{0} / {1}',[4,8]),'8：4 / 8');
 const samples=['这是一段完全没有空格的中文长句，用于检查环境游离 RNA、双细胞、条形码与质控。'.repeat(8),'Scanpy Seurat scDblFinder UMI 与中文混排。'.repeat(6),'一个特别长的ASCII_identifier_without_any_spaces_123456789012345678901234567890','第一行\n\n第三行：中文标点（不会丢失），还包含 🧬。'];
