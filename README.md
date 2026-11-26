@@ -4,7 +4,7 @@
 >
 > **[在线试玩简体中文版](https://dengeuco.github.io/CyteSeeing_CNVersion/)**
 >
-> 本地化改动仅提交在 `DENGeuco/CyteSeeing_CNVersion`，不会自动合并或提交到原作者的仓库。原项目作者与许可证信息见文末。
+> 原项目作者与许可证信息见文末。
 
 A pixel-art game for learning single-cell analysis. You take a project, walk a research institute from one stage of it to the next, poke at everything, and play each analysis step as a small hands-on puzzle. The aim is to make an abstract subject visible, and to have some fun on the way.
 
