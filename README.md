@@ -12,7 +12,7 @@ It is built for people who learn by doing: students, clinicians, postdocs, and a
 
 ## Play
 
-**[Play the Simplified Chinese version in your browser](https://dengeuco.github.io/CyteSeeing_CNVersion/)**, or open `index.html` from a copy of this repository. There is nothing to install and no build step.
+**Play it in your browser,(https://docs.nygen.io/CyteSeeing/)**, or open `index.html` from a copy of this repository. There is nothing to install and no build step.
 
 | Key | Does |
 | --- | --- |
