@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const { R, T, C, VW, VH } = G;
-const KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(["删除", "确定"]), COLSN = 7, MAX = 8;
+const KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(['DEL', 'OK']), KEY_LABELS = { DEL: "删除", OK: "确定" }, COLSN = 7, MAX = 8;
 const GX = 150, GY = 58, CW = 22, CH = 20;
 const HERO = { skin: C.skin1, hair: '#3a2a22', style: 'short', coat: C.paper, shirt: C.cyan, pants: '#2c3a5e', shoes: C.ink };
 
@@ -23,13 +23,13 @@ function finish() {
 function typed(e) {
   if (e.metaKey || e.ctrlKey || e.altKey) return false;
   if (/^[a-zA-Z]$/.test(e.key)) { press(e.key.toUpperCase()); return true; }
-  if (e.key === 'Backspace') { press("删除"); return true; }
-  if (e.key === 'Enter') { press("确定"); return true; }
+  if (e.key === 'Backspace') { press('DEL'); return true; }
+  if (e.key === 'Enter') { press('OK'); return true; }
   return false;
 }
 
 G.scenes.start = {
-  dbg: { name: () => name, set: s => { name = s; }, ok: () => finish() },
+  dbg: { name: () => name, set: s => { name = s; }, ok: () => finish(), keys: () => KEYS.slice(), press },
   enter() {
     name = G.profile.name || ''; cur = 0; t0 = G.t; out = 0; G.rawKey = typed;
     G.book.show({
@@ -65,9 +65,9 @@ G.scenes.start = {
     T("博士后", bx + 52, by + 96, '#6b6456', { a: 'center' });
     if (out) { T("已打印", GX + 76, 100, C.mint, { a: 'center', f: 'lg' }); return; }
     KEYS.forEach((k, i) => {
-      const x = GX + (i % COLSN) * CW, y = GY + Math.floor(i / COLSN) * CH, on = i === cur, wide = k.length > 1;
+      const x = GX + (i % COLSN) * CW, y = GY + Math.floor(i / COLSN) * CH, on = i === cur, label = KEY_LABELS[k] || k, wide = label.length > 1;
       G.panel(x, y, CW - 2, CH - 2, { border: on ? C.cyan : C.slate, fill: k === 'OK' ? C.teal : on ? '#17224a' : C.night });
-      T(k, x + (CW - 2) / 2, y + 5, on ? C.white : C.fog, { a: 'center', f: wide ? 'sm' : 'smb' });
+      T(label, x + (CW - 2) / 2, y + 5, on ? C.white : C.fog, { a: 'center', f: wide ? 'sm' : 'smb' });
     });
   },
 };
